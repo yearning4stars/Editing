@@ -17,17 +17,17 @@
       "character": "Character A",
       "song": "Song One",
       "series": "Series X",
-      "youtube": "dQw4w9WgXcQ",
+      "youtube": "",
       "date": "2026-12-01",
       "tags": ["AMV", "4K"],
-      "description": "แก้คำอธิบายตรงนี้ได้เลย ใส่ได้ทั้งเรื่องเทคนิคหรือที่มาของคลิป"
+      "description": "ตัวอย่างนี้ยังไม่มีวิดีโอ ใส่รหัส YouTube ในช่อง youtube แล้วจะเล่นได้ทันที"
     },
     {
       "title": "ตัวอย่าง Edit #2",
       "character": "Character B",
       "song": "Song Two",
       "series": "Series X",
-      "youtube": "dQw4w9WgXcQ",
+      "youtube": "",
       "date": "2026-12-05",
       "tags": ["Phonk"],
       "description": "ถ้าไม่ใส่ thumbnail ระบบจะดึงภาพปกจาก YouTube ให้อัตโนมัติ"
@@ -48,7 +48,7 @@
       "character": "Character C",
       "song": "Song One",
       "series": "Series Y",
-      "youtube": "dQw4w9WgXcQ",
+      "youtube": "",
       "date": "2026-12-15",
       "tags": ["Slow", "Cinematic"],
       "description": "เพิ่มผลงานใหม่โดยคัดลอกบล็อก { ... } แล้ววางต่อท้ายในรายการ"
