@@ -1,0 +1,57 @@
+{
+  "site": {
+    "title": "My Edits",
+    "tagline": "รวมผลงาน Edit แยกตามตัวละคร เพลง และซีรีส์",
+    "accent": "#8b5cf6",
+    "accent2": "#ec4899",
+    "footer": "© 2026 My Edits",
+    "links": {
+      "youtube": "https://youtube.com/",
+      "tiktok": "https://tiktok.com/",
+      "github": "https://github.com/"
+    }
+  },
+  "edits": [
+    {
+      "title": "ตัวอย่าง Edit #1",
+      "character": "Character A",
+      "song": "Song One",
+      "series": "Series X",
+      "youtube": "dQw4w9WgXcQ",
+      "date": "2026-12-01",
+      "tags": ["AMV", "4K"],
+      "description": "แก้คำอธิบายตรงนี้ได้เลย ใส่ได้ทั้งเรื่องเทคนิคหรือที่มาของคลิป"
+    },
+    {
+      "title": "ตัวอย่าง Edit #2",
+      "character": "Character B",
+      "song": "Song Two",
+      "series": "Series X",
+      "youtube": "dQw4w9WgXcQ",
+      "date": "2026-12-05",
+      "tags": ["Phonk"],
+      "description": "ถ้าไม่ใส่ thumbnail ระบบจะดึงภาพปกจาก YouTube ให้อัตโนมัติ"
+    },
+    {
+      "title": "ตัวอย่าง Edit #3 (TikTok)",
+      "character": "Character A",
+      "song": "Song Three",
+      "series": "Series Y",
+      "url": "https://www.tiktok.com/",
+      "thumbnail": "",
+      "date": "2026-12-10",
+      "tags": ["Short"],
+      "description": "ลิงก์ที่ไม่ใช่ YouTube ใส่ในช่อง url จะขึ้นปุ่มเปิดลิงก์แทน"
+    },
+    {
+      "title": "ตัวอย่าง Edit #4",
+      "character": "Character C",
+      "song": "Song One",
+      "series": "Series Y",
+      "youtube": "dQw4w9WgXcQ",
+      "date": "2026-12-15",
+      "tags": ["Slow", "Cinematic"],
+      "description": "เพิ่มผลงานใหม่โดยคัดลอกบล็อก { ... } แล้ววางต่อท้ายในรายการ"
+    }
+  ]
+}
