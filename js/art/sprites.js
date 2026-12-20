@@ -22,11 +22,12 @@ G.SPRITES = {
     '<circle cx="60" cy="54" r="16" fill="#b79a82"/><path d="M42 52 Q60 28 80 52 Z" fill="#222"/><circle cx="54" cy="56" r="2" fill="#c0392b"/><circle cx="66" cy="56" r="2" fill="#c0392b"/>' +
     '<rect x="100" y="40" width="6" height="100" fill="#7a7f85" transform="rotate(12 103 90)"/>'),
 
-  hound: _sv(_sh +
-    '<ellipse cx="55" cy="138" rx="42" ry="24" fill="#2b2220"/><rect x="24" y="148" width="9" height="44" fill="#2b2220"/><rect x="42" y="150" width="9" height="42" fill="#2b2220"/><rect x="66" y="150" width="9" height="42" fill="#2b2220"/><rect x="82" y="148" width="9" height="44" fill="#2b2220"/>' +
-    '<path d="M86 124 L116 104 L118 126 L92 142 Z" fill="#2b2220"/><path d="M104 104 L108 90 L114 106 Z" fill="#2b2220"/>' +
-    '<circle cx="108" cy="114" r="3" fill="#e0442f"/><path d="M12 128 Q2 108 16 100" stroke="#2b2220" stroke-width="7" fill="none"/>' +
-    '<path d="M40 116 Q55 108 70 116" stroke="#e0762f" stroke-width="2" fill="none" opacity=".7"/>'),
+  strays: _sv(_sh +
+    '<rect x="44" y="144" width="12" height="48" fill="#2c2420"/><rect x="64" y="144" width="12" height="48" fill="#2c2420"/>' +
+    '<path d="M34 72 L86 72 L96 150 L24 150 Z" fill="#5a4636"/><path d="M26 150 L34 168 L44 150 M50 150 L58 170 L68 150 M76 150 L86 166 L94 150" fill="#5a4636"/>' +
+    '<circle cx="60" cy="50" r="13" fill="#caa98c"/><path d="M46 44 Q60 28 74 44 Z" fill="#1a1a1a"/><rect x="46" y="38" width="28" height="8" fill="#8a2a2a"/>' +
+    '<circle cx="55" cy="52" r="2" fill="#111"/><circle cx="65" cy="52" r="2" fill="#111"/><path d="M54 60 L66 60" stroke="#3a2a1a" stroke-width="2"/>' +
+    '<rect x="96" y="40" width="7" height="96" fill="#7a5a3a" transform="rotate(14 100 88)"/>'),
 
   freelancer: _sv(_sh +
     '<rect x="46" y="136" width="11" height="56" fill="#222a33"/><rect x="63" y="136" width="11" height="56" fill="#222a33"/>' +
@@ -100,10 +101,13 @@ G.SPRITES = {
     '<rect x="34" y="96" width="52" height="16" fill="#4a5a2f"/><path d="M60 96 L60 70 L84 80 Z" fill="#d8cdb0"/>'),
 
 
-  rat: _sv(_sh +
-    '<ellipse cx="56" cy="168" rx="38" ry="20" fill="#7d7f86"/><circle cx="92" cy="160" r="14" fill="#7d7f86"/><path d="M96 144 L102 128 L108 148 Z" fill="#9a9ca4"/><path d="M84 146 L84 130 L94 146 Z" fill="#9a9ca4"/>' +
-    '<circle cx="100" cy="162" r="3" fill="#e8a0b0"/><circle cx="94" cy="156" r="2" fill="#111"/><path d="M18 170 Q-2 150 8 130" stroke="#c99aa4" stroke-width="5" fill="none"/>' +
-    '<rect x="40" y="184" width="8" height="10" fill="#6a6c72"/><rect x="70" y="184" width="8" height="10" fill="#6a6c72"/>'),
+  rats: _sv(_sh +
+    '<rect x="46" y="146" width="11" height="46" fill="#26262c"/><rect x="63" y="146" width="11" height="46" fill="#26262c"/>' +
+    '<path d="M40 74 L80 74 L90 152 L30 152 Z" fill="#55555e"/><path d="M34 152 L40 166 L48 152 M56 152 L62 168 L70 152 M76 152 L82 164 L88 152" fill="#55555e"/>' +
+    '<path d="M42 66 Q60 20 78 66 Z" fill="#44444c"/><circle cx="60" cy="58" r="11" fill="#caa98c"/><rect x="48" y="60" width="24" height="9" fill="#2a2a30"/>' +
+    '<circle cx="55" cy="56" r="2" fill="#e0442f"/><circle cx="65" cy="56" r="2" fill="#e0442f"/>' +
+    '<rect x="52" y="96" width="16" height="10" fill="#7a7a84"/>' +
+    '<line x1="90" y1="122" x2="110" y2="88" stroke="#cfd6dd" stroke-width="3"/><rect x="86" y="120" width="10" height="5" fill="#6b5a3a"/>'),
   golem: _sv(_sh +
     '<rect x="28" y="96" width="64" height="92" rx="8" fill="#6d7075"/><rect x="14" y="110" width="18" height="52" rx="6" fill="#5d6065"/><rect x="88" y="110" width="18" height="52" rx="6" fill="#5d6065"/>' +
     '<path d="M36 110 L52 104 L60 122 L44 130 Z M64 140 L84 134 L88 154 L68 160 Z" fill="#85888e"/><rect x="42" y="124" width="10" height="8" fill="#111"/><rect x="68" y="124" width="10" height="8" fill="#111"/>' +
