@@ -27,3 +27,60 @@
 .efig.dead{opacity:.15;pointer-events:none;filter:grayscale(1)}
 
 @media(max-width:560px){.efig .elabel{font-size:.55rem}}
+
+/* ---------- ท่าศัตรู / แถบ HP ผู้เล่นบนฉาก ---------- */
+.fig,.efig{will-change:translate}
+.fig .pbar{position:absolute;top:-18px;left:12%;right:12%;height:7px;margin:0;z-index:3}
+.efig{padding-top:46px}
+.efig .elabel{top:0}
+.efig .eskill{position:absolute;top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.68rem;padding:1px 6px;background:rgba(0,0,0,.65);border:1px solid currentColor}
+.efig .bar{top:34px}
+.efig.dead .eskill{display:none}
+
+/* สีตามประเภทการโจมตี */
+.t-slash{color:#e07a6b}
+.t-pierce{color:#6fb3e0}
+.t-blunt{color:#e8c06a}
+
+/* ---------- Clash ---------- */
+.clashbox{position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:6;display:flex;align-items:flex-start;gap:14px;padding:8px 14px;
+  background:rgba(8,6,8,.94);border:1px solid var(--gold);box-shadow:0 0 18px rgba(217,178,95,.35);animation:popin .25s ease-out}
+.cside{min-width:112px;text-align:center;border:1px solid transparent;padding:2px 6px;transition:all .2s}
+.cname{font-size:.78rem;font-weight:700}
+.pips{min-height:20px;font-size:.95rem;letter-spacing:3px}
+.pip{display:inline-block;color:var(--gold)}
+.pip.broken{color:#555;animation:breakpip .5s forwards}
+.cpow{font-size:1.9rem;font-weight:700;line-height:1.1}
+.cheads{font-size:.72rem;color:var(--dim);min-height:1.1em}
+.cside.win{border-color:var(--green);background:rgba(95,165,106,.18);transform:scale(1.08)}
+.cside.lose{border-color:#7a3b32;opacity:.6}
+.cvs{align-self:center;min-width:76px;text-align:center;font-size:1.1rem;color:var(--gold)}
+.cvs.flash{animation:sparkle .5s}
+.cvs.final{font-size:1.05rem;font-weight:700}
+.cvs.good{color:var(--green)} .cvs.bad{color:#e07a6b}
+
+/* ตัวเลขดาเมจลอย */
+.floatnum{position:absolute;z-index:7;transform:translateX(-50%);font-weight:700;font-size:1.15rem;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:none;animation:floatup 1s ease-out forwards;white-space:nowrap}
+.floatnum.dmg{color:#ffd37a}
+.floatnum.crit{color:#ff9d3d;font-size:1.45rem}
+.floatnum.dmg-p{color:#ff6b5a}
+.floatnum.heal{color:#7be08e}
+.floatnum.dodge{color:#9ad7ff}
+
+/* เอฟเฟกต์การโจมตี */
+.fx{position:absolute;z-index:6;width:90px;height:90px;transform:translate(-50%,-50%);pointer-events:none}
+.fx-slash::before{content:"";position:absolute;left:-10%;top:48%;width:120%;height:5px;background:linear-gradient(90deg,transparent,#fff,transparent);transform:rotate(-38deg);box-shadow:0 0 12px #ff8a7a;animation:slashfx .35s ease-out forwards}
+.fx-pierce::before{content:"";position:absolute;left:-30%;top:46%;width:150%;height:6px;background:linear-gradient(90deg,transparent,#aee1ff 70%,#fff);box-shadow:0 0 10px #6fb3e0;animation:piercefx .3s ease-out forwards}
+.fx-blunt::before{content:"";position:absolute;inset:10%;border:5px solid #ffd37a;border-radius:50%;box-shadow:0 0 14px #e8c06a;animation:bluntfx .38s ease-out forwards}
+
+.skipbtn{position:absolute;right:8px;top:8px;z-index:8;opacity:.85}
+#main.busy .action-panel{pointer-events:none;opacity:.55}
+.efig.dead{transition:opacity .5s}
+
+@keyframes popin{from{transform:translateX(-50%) scale(.7);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes breakpip{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(15deg);color:#e07a6b}100%{transform:scale(.7);opacity:.35}}
+@keyframes sparkle{0%{transform:scale(.6);filter:brightness(3)}60%{transform:scale(1.35)}100%{transform:scale(1);filter:none}}
+@keyframes floatup{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-52px}}
+@keyframes slashfx{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:0;clip-path:inset(0 0 0 0)}}
+@keyframes piercefx{from{opacity:1;transform:translateX(-40px)}to{opacity:0;transform:translateX(30px)}}
+@keyframes bluntfx{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}

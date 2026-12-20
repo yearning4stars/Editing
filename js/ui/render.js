@@ -12,12 +12,13 @@ G.UI = {
   /* ---------- ฉาก ----------
      o.left     : id ตัวละครฝั่งซ้าย (ผู้เล่น)
      o.right    : id NPC ฝั่งขวา (เหตุการณ์)
-     o.enemies  : [{ uid, sprite, name, hp, max, boss, heavy, selected, dead }] (ต่อสู้)
+     o.enemies  : [{ uid, sprite, name, hp, max, boss, skill:{name,type,coins,danger}, selected, dead }] (ต่อสู้)
+     o.pbar     : { hp, max } แถบ HP เหนือหัวผู้เล่น (ต่อสู้)
      o.shop     : id ฉากร้าน · o.dim : ทำฉากให้มืดลง · o.caption : ข้อความมุมซ้ายล่าง */
   stage(o) {
     let h = '<div class="stage bg-alley' + (o.dim ? " dim" : "") + '">';
     if (o.shop) h += '<div class="shopbox">' + this.art(o.shop, "shops") + "</div>";
-    if (o.left) h += '<div class="fig left">' + this.art(o.left, "chars") + "</div>";
+    if (o.left) h += '<div class="fig left">' + (o.pbar ? '<div class="bar hp pbar"><i style="width:' + Math.round(G.clamp(o.pbar.hp / o.pbar.max, 0, 1) * 100) + '%"></i></div>' : "") + this.art(o.left, "chars") + "</div>";
     if (o.right) h += '<div class="fig right">' + this.art(o.right, "chars") + "</div>";
     if (o.enemies) {
       const n = o.enemies.length;
@@ -25,7 +26,8 @@ G.UI = {
       o.enemies.forEach(e => {
         const pct = Math.round(Math.max(0, e.hp) / e.max * 100);
         h += '<div class="efig' + (e.boss ? " boss" : "") + (e.selected ? " sel" : "") + (e.dead ? " dead" : "") + '" data-uid="' + e.uid + '">' +
-          '<div class="elabel">' + (e.heavy && !e.dead ? "⚠ " : "") + e.name + "</div>" +
+          '<div class="elabel">' + e.name + "</div>" +
+          (e.skill ? '<div class="eskill t-' + e.skill.type + '">' + (e.skill.danger ? "⚠ " : "") + e.skill.name + " ×" + e.skill.coins + "</div>" : "") +
           '<div class="bar ehp"><i style="width:' + pct + '%"></i></div>' +
           this.art(e.sprite, "chars") + "</div>";
       });
@@ -53,7 +55,7 @@ G.UI = {
       '<div class="stat">Sanity<b>' + S.sp + "</b><small>โอกาสหัว " + Math.round(P.headChance() * 100) + "%</small></div>" +
       '<div class="stat">Ahn<b>' + S.ahn + "</b></div>" +
       '<div class="stat">ดาเมจ<b>+' + P.atk() + "</b></div>" +
-      '<div class="stat">เกราะ<b>' + P.armor() + "</b></div>";
+      '<div class="stat">เกราะ<b>' + P.armor() + "</b><small>ลดดาเมจ " + P.armorPct() + "%</small></div>";
   },
 
   /* ---------- หน้าหลัก ---------- */

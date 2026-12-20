@@ -15,6 +15,7 @@ G.P = {
   maxEnergy() { return 6 + Math.floor(this.stat("int") / 3); },
   atk() { return this.stat("str") + this.mod("atk"); },
   armor() { return this.mod("def"); },
+  armorPct() { return Math.min(40, this.armor() * 6); },     // เกราะลดดาเมจต่อเหรียญ (สูงสุด 40%)
   initiative() { return this.stat("dex") + G.rnd(3, 6); },
   initRange() { return [this.stat("dex") + 3, this.stat("dex") + 6]; },
   critChance() { return 5 + this.stat("lck") * 1.5; },        // เปอร์เซ็นต์

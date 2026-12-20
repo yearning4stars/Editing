@@ -1,5 +1,12 @@
 "use strict";
-/* ระบบต่อสู้: ศัตรูหลายตัว ลำดับเทิร์นตามความเร็ว พลังงาน/คูลดาวน์ + เหรียญ (Sanity) */
+/* ระบบต่อสู้แบบ Clash
+   แต่ละรอบ:
+   1) ศัตรูทุกตัวเลือกท่าล่วงหน้า (โชว์ให้เห็น) แล้วผู้เล่นเลือกท่า
+   2) ถ้าผู้เล่นโจมตีศัตรูตัวเดียว → เกิด Clash กับท่าของตัวนั้น
+      ทั้งสองฝ่ายทอยเหรียญ พลัง = power + (จำนวนหัว × cp) ฝ่ายที่พลังสูงกว่าชนะรอบนั้น ฝ่ายแพ้เสียเหรียญ 1 อัน
+      ทำซ้ำจนฝ่ายใดฝ่ายหนึ่งไม่มีเหรียญ ผู้ชนะใช้เหรียญที่เหลือทอยโจมตีใส่ฝ่ายแพ้
+   3) ศัตรูตัวอื่นโจมตีผู้เล่นโดยไม่มีใครสู้ (ถ้าไม่ได้ตั้งรับ)
+   การคำนวณทำทีเดียวให้เสร็จ แล้วส่งรายการเหตุการณ์ (events) ให้ G.Anim เล่นอนิเมชัน */
 G.Battle = {
   /* ---------- เริ่มการต่อสู้ ---------- */
   start() {
@@ -10,8 +17,9 @@ G.Battle = {
       const hp = Math.round(base.hp * (boss ? 1 : 1 + G.WAVE_SCALE.hp * (wave - 1)));
       return {
         uid: "e" + enemies.length, base, name: base.name, sprite: base.sprite, boss: !!boss,
-        hp, maxHp: hp, atk: Math.round(base.atk * (boss ? 1 : 1 + G.WAVE_SCALE.atk * (wave - 1))),
-        init: base.init, res: base.res, alive: true, heavy: false
+        hp, maxHp: hp, init: base.init, res: base.res, alive: true,
+        scale: (boss ? G.BOSS_POWER : 1 + G.WAVE_SCALE.atk * (wave - 1)) * G.ENEMY_POWER_MULT,
+        skill: null, speed: 0
       };
     };
     const tier = wave <= 3 ? 1 : wave <= 8 ? 2 : 3;
@@ -27,130 +35,232 @@ G.Battle = {
     });
 
     G.B = {
-      round: 0, enemies, order: [], initMap: {}, idx: -1, cd: {}, guard: 1, over: false, panicked: false,
+      round: 0, enemies, cd: {}, guard: 1, over: false, busy: false, panicked: false, plan: null, pSpeed: 0,
       target: enemies[0].uid, view: "main", loot: { ahn: 0, xp: 0, items: {} }
     };
     S.energy = Math.min(G.CONFIG.START_ENERGY, G.P.maxEnergy());
     G.log("— เวฟ " + wave + ": เจอ " + enemies.map(e => e.name).join(", ") + " —", "gold");
     G.log(enemies[enemies.length - 1].base.flavor, "info");
     this.newRound();
-    this.advance();
   },
 
   alive() { return G.B.enemies.filter(e => e.alive); },
   enemy(uid) { return G.B.enemies.find(e => e.uid === uid); },
 
-  /* ---------- รอบและลำดับเทิร์น ---------- */
+  /* ---------- เริ่มรอบใหม่: ศัตรูเลือกท่า ---------- */
+  pickSkill(e) {
+    const list = e.base.skills;
+    let total = 0;
+    list.forEach(s => { total += s.w || 1; });
+    let r = Math.random() * total;
+    for (const s of list) { r -= s.w || 1; if (r <= 0) return s; }
+    return list[0];
+  },
+
   newRound() {
-    const B = G.B;
+    const B = G.B, S = G.S;
     B.round++;
-    const arr = [{ id: "p", v: G.P.initiative() + Math.random() * 0.01 }];
-    this.alive().forEach(e => {
-      e.heavy = Math.random() < 0.25;
-      arr.push({ id: e.uid, v: e.init + G.rnd(0, 3) + Math.random() * 0.01 });
-    });
-    arr.sort((a, b) => b.v - a.v);
-    B.order = arr.map(x => x.id);
-    B.initMap = {};
-    arr.forEach(x => { B.initMap[x.id] = Math.floor(x.v); });
-    B.idx = -1;
-    G.log("— รอบที่ " + B.round + " —", "gold");
-  },
-
-  /* เดินหน้าไปเทิร์นถัดไป: ศัตรูตีอัตโนมัติ จนถึงตาผู้เล่นแล้วหยุดรอ */
-  advance() {
-    const B = G.B;
-    while (true) {
-      B.idx++;
-      if (B.idx >= B.order.length) { this.newRound(); continue; }
-      const id = B.order[B.idx];
-      if (id === "p") {
-        if (this.playerTurnStart()) { this.render(); return; }
-        continue;
-      }
-      const e = this.enemy(id);
-      if (!e || !e.alive) continue;
-      this.enemyAct(e);
-      if (G.S.hp <= 0) return this.end(false);
-    }
-  },
-
-  /* คืนค่า true ถ้าผู้เล่นได้เล่นตานี้ (false = ตื่นตระหนก เสียเทิร์น) */
-  playerTurnStart() {
-    const S = G.S, B = G.B;
-    if (S.sp <= -45 && !B.panicked) {
-      B.panicked = true; S.sp = -20;
-      G.log("คุณตื่นตระหนก! เสียเทิร์นนี้ Sanity ฟื้นเป็น −20", "bad");
-      return false;
-    }
+    B.busy = false; B.guard = 1; B.view = "main"; B.plan = null;
     G.P.energy(1);
     for (const k in B.cd) if (B.cd[k] > 0) B.cd[k]--;
-    B.guard = 1;
-    B.view = "main";
-    if (!this.enemy(B.target) || !this.enemy(B.target).alive) B.target = this.alive()[0].uid;
-    return true;
-  },
+    this.alive().forEach(e => {
+      e.skill = this.pickSkill(e);
+      e.speed = e.init + G.rnd(0, 3) + Math.random() * 0.01;
+    });
+    B.pSpeed = G.P.initiative() + Math.random() * 0.01;
+    const t = this.enemy(B.target);
+    if (!t || !t.alive) B.target = this.alive()[0].uid;
+    G.log("— รอบที่ " + B.round + " —", "gold");
 
-  /* ---------- ศัตรูโจมตี ---------- */
-  enemyAct(e) {
-    const B = G.B;
-    const raw = Math.round(e.atk * (e.heavy ? 1.6 : 1));
-    if (Math.random() * 100 < G.P.dodge()) {
-      G.log(e.name + " โจมตี แต่คุณหลบได้!", "good");
-      G.P.sanity(1);
-      return;
+    if (S.sp <= -45 && !B.panicked) {      // ตื่นตระหนก: เสียเทิร์น
+      B.panicked = true; S.sp = -20;
+      G.log("คุณตื่นตระหนก! เสียเทิร์นนี้ Sanity ฟื้นเป็น −20", "bad");
+      B.plan = { kind: "panic" };
+      return this.resolveRound();
     }
-    let d = Math.max(1, raw - G.P.armor());
-    if (B.guard < 1) d = Math.max(1, Math.floor(d * B.guard));
-    G.P.dmg(d);
-    G.P.sanity(-2);
-    G.log(e.name + (e.heavy ? " โจมตีหนัก" : " โจมตี") + " ใส่คุณ " + d + " HP" + (B.guard < 1 ? " (ลดดาเมจ)" : ""), "bad");
+    this.render();
   },
 
-  /* ---------- การกระทำของผู้เล่น ---------- */
+  /* ---------- ผู้เล่นเลือกการกระทำ ---------- */
   useSkill(skill) {
     const B = G.B, S = G.S;
-    if (B.over || S.energy < skill.cost || (B.cd[skill.id] || 0) > 0) return;
+    if (B.busy || B.over || S.energy < skill.cost || (B.cd[skill.id] || 0) > 0) return;
     S.energy -= skill.cost;
     B.cd[skill.id] = skill.cd > 0 ? skill.cd + 1 : 0;
-
-    if (skill.kind === "guard") {
-      B.guard = 0.5; G.P.sanity(6);
-      G.log("คุณตั้งท่าป้องกัน", "info");
-      return this.advance();
-    }
-    if (skill.kind === "heal") {
-      G.P.heal(skill.heal); G.P.sanity(skill.sp);
-      G.log("คุณสูดหายใจลึก HP +" + skill.heal + ", Sanity +" + skill.sp, "good");
-      return this.advance();
-    }
-
-    const targets = skill.target === "all" ? this.alive() : [this.enemy(B.target)];
-    targets.forEach(e => this.hit(skill, e));
-    if (this.alive().length === 0) return this.end(true);
-    this.advance();
+    B.plan = { kind: "skill", skill, target: B.target };
+    this.resolveRound();
   },
 
-  hit(skill, e) {
+  useItem(id) {
+    const B = G.B;
+    if (B.busy || B.over || !G.P.removeItem(id)) return;
+    B.plan = { kind: "item", id };
+    this.resolveRound();
+  },
+
+  focus() {
+    const B = G.B;
+    if (B.busy || B.over) return;
+    B.plan = { kind: "focus" };
+    this.resolveRound();
+  },
+
+  /* ---------- คำนวณทั้งรอบ ---------- */
+  resolveRound() {
+    const B = G.B, S = G.S, P = G.P;
+    B.busy = true;
+    const ev = [];
+    const L = (text, cls) => ev.push({ t: "log", text, cls });
+    const plan = B.plan || { kind: "panic" };
+    const hp0 = S.hp;
+
+    /* ผลที่เกิดก่อน (ไม่ใช่การโจมตี) */
+    let skill = null;
+    if (plan.kind === "skill") {
+      const k = plan.skill;
+      if (k.kind === "guard") { B.guard = 0.5; P.sanity(6); L("คุณตั้งท่าป้องกัน ดาเมจที่ได้รับลด 50%", "info"); }
+      else if (k.kind === "heal") { P.heal(k.heal); P.sanity(k.sp); L("คุณสูดหายใจลึก HP +" + k.heal + ", Sanity +" + k.sp, "good"); }
+      else skill = k;
+    } else if (plan.kind === "item") {
+      const it = G.ITEMS[plan.id], u = it.use || {};
+      if (u.hp) P.heal(u.hp);
+      if (u.sp) P.sanity(u.sp);
+      if (u.energy) P.energy(u.energy);
+      L("คุณใช้ " + it.name + " (" + it.desc + ")", "good");
+    } else if (plan.kind === "focus") {
+      P.energy(2); P.sanity(3); B.guard = 0.75;
+      L("คุณรวมสมาธิ พลังงาน +2, Sanity +3 (ลดดาเมจ 25%)", "info");
+    }
+    if (S.hp > hp0) ev.push({ t: "heal", amount: Math.round((S.hp - hp0) * 10) / 10, hpAfter: S.hp, maxHp: P.maxHp() });
+
+    /* จัดลำดับการปะทะตามความเร็ว */
+    const acts = [];
+    const alive = this.alive();
+    let clashE = null;
+    if (skill) {
+      if (skill.target === "all") acts.push({ type: "aoe", speed: B.pSpeed });
+      else {
+        clashE = this.enemy(plan.target);
+        if (!clashE || !clashE.alive) clashE = alive[0];
+        acts.push({ type: "clash", e: clashE, speed: Math.max(B.pSpeed, clashE.speed) });
+      }
+    }
+    alive.forEach(e => { if (e !== clashE) acts.push({ type: "enemy", e, speed: e.speed }); });
+    acts.sort((a, b) => b.speed - a.speed);
+
+    for (const a of acts) {
+      if (S.hp <= 0) break;
+      if (a.type === "enemy") { if (a.e.alive) this.enemyAttack(a.e, ev); }
+      else if (a.type === "aoe") this.playerAoe(skill, ev);
+      else this.clash(skill, a.e, ev);
+    }
+
+    B.endState = S.hp <= 0 ? "lose" : this.alive().length === 0 ? "win" : null;
+    G.Anim.play(ev, () => this.finishRound());
+  },
+
+  finishRound() {
+    const B = G.B;
+    B.busy = false;
+    if (B.endState === "lose") return this.end(false);
+    if (B.endState === "win") return this.end(true);
+    this.newRound();
+  },
+
+  /* ---------- Clash ---------- */
+  clash(skill, e, ev) {
+    const S = G.S, P = G.P, sk = e.skill;
+    let pc = skill.coins, ec = sk.coins, ties = 0, rounds = 0;
+    ev.push({ t: "actor", id: "p" });
+    ev.push({ t: "clash_begin", uid: e.uid, pName: skill.name, eName: sk.name, pCoins: pc, eCoins: ec, pType: skill.type, eType: sk.type });
+    while (pc > 0 && ec > 0 && rounds++ < 30) {
+      let pH = 0, eH = 0;
+      for (let i = 0; i < pc; i++) if (Math.random() < P.headChance()) pH++;
+      for (let i = 0; i < ec; i++) if (Math.random() < 0.5) eH++;
+      const pP = skill.power + P.atk() + pH * skill.cp;
+      const eP = (sk.power + eH * sk.cp) * e.scale;
+      let w = Math.abs(pP - eP) < 0.05 ? "tie" : pP > eP ? "p" : "e";
+      const round = { t: "clash_round", pPower: Math.round(pP * 10) / 10, ePower: Math.round(eP * 10) / 10, pHeads: pH, eHeads: eH, pCoins: pc, eCoins: ec, winner: w };
+      if (w === "p") ec--;
+      else if (w === "e") pc--;
+      else if (++ties >= 3) { pc--; ec--; ties = 0; round.bothBreak = true; }
+      round.pLeft = pc; round.eLeft = ec;
+      ev.push(round);
+    }
+    const winner = pc > 0 && ec <= 0 ? "p" : ec > 0 && pc <= 0 ? "e" : "none";
+    ev.push({ t: "clash_end", winner, pLeft: pc, eLeft: ec });
+
+    if (winner === "p") {
+      P.sanity(3);
+      let total = 0, killed = false;
+      for (let i = 0; i < pc && !killed; i++) { const r = this.playerHit(skill, e, ev); total += r.dmg; killed = r.kill; }
+      ev.push({ t: "log", text: "Clash: " + skill.name + " ชนะ " + e.name + " (" + sk.name + ") → ใส่ " + total + " ดาเมจ", cls: "good" });
+    } else if (winner === "e") {
+      P.sanity(-2);
+      let total = 0;
+      for (let i = 0; i < ec && S.hp > 0; i++) total += this.enemyHit(e, sk, ev);
+      ev.push({ t: "log", text: "Clash: " + skill.name + " แพ้ " + e.name + " (" + sk.name + ") → โดนใส่ " + total + " HP", cls: "bad" });
+    } else {
+      ev.push({ t: "log", text: "Clash: " + skill.name + " กับ " + sk.name + " ชนกันจนทั้งคู่เสียเหรียญหมด", cls: "info" });
+    }
+    ev.push({ t: "reset" });
+  },
+
+  /* ---------- การโจมตีเดี่ยว ---------- */
+  playerAoe(skill, ev) {
+    ev.push({ t: "actor", id: "p" });
+    let total = 0;
+    this.alive().forEach(e => {
+      for (let i = 0; i < skill.coins && e.alive; i++) total += this.playerHit(skill, e, ev).dmg;
+    });
+    ev.push({ t: "log", text: "คุณใช้ " + skill.name + " ใส่ศัตรูทุกตัวรวม " + total + " ดาเมจ", cls: "good" });
+    ev.push({ t: "reset" });
+  },
+
+  playerHit(skill, e, ev) {
     const P = G.P;
-    let heads = 0;
-    const p = P.headChance();
-    for (let i = 0; i < skill.coins; i++) if (Math.random() < p) heads++;
+    const head = Math.random() < P.headChance();
     const mult = e.res[skill.type];
     const crit = Math.random() * 100 < P.critChance();
-    const raw = skill.base + heads * skill.cp + P.atk();
-    const d = Math.max(1, Math.round(raw * mult * (crit ? P.critDmg() / 100 : 1)));
+    const d = Math.max(1, Math.round((skill.power + P.atk() + (head ? skill.cp : 0)) * mult * (crit ? P.critDmg() / 100 : 1)));
     e.hp = Math.max(0, e.hp - d);
-    P.sanity(heads * 2 - (skill.coins - heads) * 2);
-    G.log("คุณใช้ " + skill.name + " ใส่ " + e.name + " (หัว " + heads + "/" + skill.coins + ") → " + d + " ดาเมจ" +
-      (crit ? " คริติคอล!" : "") + (mult > 1 ? " (จุดอ่อน!)" : mult < 1 ? " (ต้านทาน)" : ""), heads >= skill.coins / 2 ? "good" : "info");
-    if (e.hp <= 0) this.kill(e);
+    P.sanity(head ? 1 : -1);
+    const kill = e.hp <= 0;
+    ev.push({ t: "hit", from: "p", to: e.uid, dmg: d, head, crit, mult, type: skill.type, hpAfter: e.hp, maxHp: e.maxHp });
+    if (kill) { this.kill(e); ev.push({ t: "down", uid: e.uid }); }
+    return { dmg: d, kill };
+  },
+
+  enemyAttack(e, ev) {
+    const S = G.S, sk = e.skill;
+    ev.push({ t: "actor", id: e.uid });
+    let total = 0, dodged = 0;
+    for (let i = 0; i < sk.coins && S.hp > 0; i++) {
+      const d = this.enemyHit(e, sk, ev);
+      if (d === 0) dodged++;
+      total += d;
+    }
+    ev.push({ t: "log", text: e.name + " ใช้ " + sk.name + " ใส่คุณ " + total + " HP" + (dodged ? " (หลบได้ " + dodged + " ครั้ง)" : "") + (G.B.guard < 1 ? " (ลดดาเมจ)" : ""), cls: total ? "bad" : "good" });
+    ev.push({ t: "reset" });
+  },
+
+  enemyHit(e, sk, ev) {
+    const P = G.P, B = G.B, S = G.S;
+    const head = Math.random() < 0.5;
+    const dodged = Math.random() * 100 < P.dodge();
+    let d = 0;
+    if (dodged) P.sanity(1);
+    else {
+      d = Math.max(1, Math.round((sk.power + (head ? sk.cp : 0)) * e.scale * B.guard * (1 - P.armorPct() / 100)));
+      P.dmg(d); P.sanity(-1);
+    }
+    ev.push({ t: "hit", from: e.uid, to: "p", dmg: d, head, dodged, type: sk.type, hpAfter: S.hp, maxHp: P.maxHp() });
+    return d;
   },
 
   kill(e) {
     const B = G.B, w = G.S.wave;
     e.alive = false;
-    G.log(e.name + " ล้มลง", "good");
     B.loot.xp += e.base.xp + (e.boss ? 0 : w);
     B.loot.ahn += G.rnd(8, 14) + w * 2 + (e.boss ? 60 : 0);
     (e.base.drops || []).forEach(d => {
@@ -161,21 +271,14 @@ G.Battle = {
     });
   },
 
-  useItem(id) {
-    const it = G.ITEMS[id], u = it.use || {};
-    if (!G.P.removeItem(id)) return;
-    if (u.hp) G.P.heal(u.hp);
-    if (u.sp) G.P.sanity(u.sp);
-    if (u.energy) G.P.energy(u.energy);
-    G.log("คุณใช้ " + it.name + " (" + it.desc + ")", "good");
-    this.advance();
+  /* ---------- ประมาณดาเมจ/เหรียญของท่าศัตรู (ใช้แสดงผล) ---------- */
+  dmgRange(e, sk) {
+    const k = e.scale * (1 - G.P.armorPct() / 100);
+    return [Math.max(1, Math.round(sk.power * k)), Math.max(1, Math.round((sk.power + sk.cp) * k))];
   },
-
-  focus() {
-    G.P.energy(2); G.P.sanity(3);
-    G.B.guard = 0.75;
-    G.log("คุณรวมสมาธิ พลังงาน +2, Sanity +3 (ลดดาเมจ 25%)", "info");
-    this.advance();
+  isDanger(e, sk) {
+    const r = this.dmgRange(e, sk);
+    return sk.coins * (r[0] + r[1]) / 2 >= 10;
   },
 
   /* ---------- จบการต่อสู้ ---------- */
@@ -202,22 +305,24 @@ G.Battle = {
     G.UI.addBtn(G.UI.btns(m), "ไปต่อ → เหตุการณ์", "", () => G.Event.start());
   },
 
-  /* ---------- วาดหน้าจอต่อสู้ ---------- */
+  /* ---------- วาดหน้าจอต่อสู้ (ช่วงเลือกท่า) ---------- */
   render() {
     const B = G.B, S = G.S, P = G.P;
     G.UI.top();
     const m = G.UI.clearMain();
 
     m.appendChild(G.el(G.UI.stage({
-      left: "player", caption: "ซอยหลังเมือง · เวฟ " + S.wave + " · รอบ " + B.round,
+      left: "player", pbar: { hp: S.hp, max: P.maxHp() },
+      caption: "ซอยหลังเมือง · เวฟ " + S.wave + " · รอบ " + B.round,
       enemies: B.enemies.map(e => ({
-        uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp,
-        boss: e.boss, heavy: e.heavy, selected: e.uid === B.target && e.alive, dead: !e.alive
+        uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss,
+        selected: e.uid === B.target && e.alive, dead: !e.alive,
+        skill: e.alive && e.skill ? { name: e.skill.name, type: e.skill.type, coins: e.skill.coins, danger: this.isDanger(e, e.skill) } : null
       }))
     })));
     // คลิกที่ศัตรูในฉากเพื่อเลือกเป้าหมาย
     m.querySelectorAll(".efig").forEach(f => {
-      f.onclick = () => { const e = this.enemy(f.dataset.uid); if (e && e.alive) { B.target = e.uid; this.render(); } };
+      f.onclick = () => { const e = this.enemy(f.dataset.uid); if (e && e.alive && !B.busy) { B.target = e.uid; this.render(); } };
     });
 
     const grid = document.createElement("div"); grid.className = "battle-grid"; m.appendChild(grid);
@@ -238,22 +343,25 @@ G.Battle = {
 
   mainView(box) {
     const bt = G.UI.btns(box);
-    G.UI.addBtn(bt, "ต่อสู้", "เลือกสกิล", () => { G.B.view = "skills"; this.render(); });
+    G.UI.addBtn(bt, "ต่อสู้", "เลือกท่า", () => { G.B.view = "skills"; this.render(); });
     const cons = Object.keys(G.S.inv).filter(id => G.ITEMS[id].type === "consumable");
     G.UI.addBtn(bt, "ไอเทม", cons.length ? "ของใช้ " + cons.length + " ชนิด" : "ไม่มีของใช้", () => { G.B.view = "items"; this.render(); }, !cons.length);
     G.UI.addBtn(bt, "รวมสมาธิ", "พลังงาน +2 · ลดดาเมจ 25%", () => this.focus());
   },
 
   skillsView(box) {
-    const B = G.B, S = G.S;
+    const B = G.B, S = G.S, P = G.P;
     const grid = document.createElement("div"); grid.className = "skillgrid"; box.appendChild(grid);
     G.SKILLS.filter(k => k.unlock <= S.level).forEach(k => {
       const cd = B.cd[k.id] || 0, noEn = S.energy < k.cost;
       const b = document.createElement("button");
       b.className = "skill";
       b.disabled = cd > 0 || noEn;
+      const detail = k.type
+        ? '<span class="t-' + k.type + '">' + G.TYPE_TH[k.type] + "</span> · " + k.coins + " เหรียญ · พลัง " + (k.power + P.atk()) + " (+" + k.cp + "/หัว)"
+        : "";
       b.innerHTML = "<b>" + k.name + "</b><small>พลังงาน " + k.cost + " | คูลดาวน์ " + k.cd + "</small>" +
-        "<small>" + (k.type ? G.TYPE_TH[k.type] + " · " : "") + k.desc + "</small>" +
+        "<small>" + detail + "</small><small>" + k.desc + "</small>" +
         (cd > 0 ? '<em>คูลดาวน์: ' + cd + "</em>" : noEn ? "<em>พลังงานไม่พอ</em>" : "");
       b.onclick = () => this.useSkill(k);
       grid.appendChild(b);
@@ -268,31 +376,36 @@ G.Battle = {
     G.UI.addBtn(bt, "← กลับ", "", () => { G.B.view = "main"; this.render(); });
   },
 
-  /* รายการลำดับเทิร์น (แถบซ้าย) */
+  /* แถบซ้าย: ลำดับความเร็ว + ท่าที่แต่ละฝ่ายเตรียมไว้ */
   orderPanel() {
     const B = G.B, S = G.S, P = G.P;
+    const rows = [{ id: "p", speed: B.pSpeed }].concat(this.alive().map(e => ({ id: e.uid, speed: e.speed })));
+    rows.sort((a, b) => b.speed - a.speed);
     const d = document.createElement("aside"); d.className = "order";
-    let h = "<h3>รอบที่ " + B.round + "</h3>";
-    B.order.forEach((id, i) => {
-      const cur = i === B.idx ? " cur" : "";
-      if (id === "p") {
-        h += '<div class="oitem me' + cur + '"><b>คุณ</b> <small>' + B.initMap.p + "</small>" + G.UI.bar("hp", S.hp, P.maxHp(), " ") + "</div>";
+    let h = "<h3>รอบที่ " + B.round + "</h3><small class='dim'>เรียงตามความเร็ว</small>";
+    rows.forEach(r => {
+      if (r.id === "p") {
+        h += '<div class="oitem me" data-id="p"><b>คุณ</b> <small>' + Math.floor(r.speed) + "</small>" + G.UI.bar("hp", S.hp, P.maxHp(), " ") + "<small class='sk'>เลือกท่าได้เลย</small></div>";
       } else {
-        const e = this.enemy(id);
-        h += '<div class="oitem' + cur + (e.alive ? "" : " dead") + '"><b>' + e.name + "</b> <small>" + B.initMap[id] + "</small>" + G.UI.bar("ehp", e.hp, e.maxHp, " ") + "</div>";
+        const e = this.enemy(r.id), sk = e.skill;
+        h += '<div class="oitem' + (r.id === B.target ? " tgt" : "") + '" data-id="' + e.uid + '"><b>' + e.name + "</b> <small>" + Math.floor(r.speed) + "</small>" +
+          G.UI.bar("ehp", e.hp, e.maxHp, " ") + "<small class='sk t-" + sk.type + "'>" + sk.name + " ×" + sk.coins + "</small></div>";
       }
     });
     d.innerHTML = h;
     return d;
   },
 
+  /* กล่องข้อมูลเป้าหมาย + ท่าที่เป้าหมายเตรียมไว้ */
   targetInfo() {
     const e = this.enemy(G.B.target);
     if (!e) return "";
+    const sk = e.skill, r = this.dmgRange(e, sk);
     const wk = Object.keys(e.res).map(k => G.TYPE_TH[k] + " ×" + e.res[k]).join(" · ");
-    const dm = Math.max(1, Math.round(e.atk * (e.heavy ? 1.6 : 1)) - G.P.armor());
     return '<div class="enemy"><b>เป้าหมาย: ' + e.name + "</b> HP " + e.hp + " / " + e.maxHp +
       '<div class="weak">ดาเมจตามประเภท: ' + wk + "</div>" +
-      '<div class="intent">เตรียม' + (e.heavy ? "โจมตีหนัก" : "โจมตี") + " ≈ " + dm + " ดาเมจ · คลิกศัตรูในฉากเพื่อเปลี่ยนเป้าหมาย</div></div>";
+      '<div class="intent">ท่าที่เตรียมไว้: <b class="t-' + sk.type + '">' + sk.name + "</b> (" + G.TYPE_TH[sk.type] + ") · " + sk.coins + " เหรียญ · พลัง " +
+      Math.round(sk.power * e.scale * 10) / 10 + " (+" + Math.round(sk.cp * e.scale * 10) / 10 + "/หัว) · ดาเมจ ≈ " + r[0] + "–" + r[1] + " ต่อเหรียญ</div>" +
+      '<div class="weak">โจมตีเป้าหมายนี้ด้วยสกิลเดี่ยว = เกิด Clash กับท่านี้ · คลิกศัตรูในฉากเพื่อเปลี่ยนเป้าหมาย</div></div>';
   }
 };

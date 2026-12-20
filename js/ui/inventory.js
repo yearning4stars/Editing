@@ -69,7 +69,7 @@ G.Inventory = {
     });
     st.appendChild(G.el("<br><div>ความเร็ว: " + r[0] + " – " + r[1] + "</div>" +
       "<div>ดาเมจเพิ่ม: +" + P.atk() + "</div>" +
-      "<div>เกราะ: " + P.armor() + "</div>" +
+      "<div>เกราะ: " + P.armor() + " (ลดดาเมจ " + P.armorPct() + "%)</div>" +
       "<div>โอกาสคริ: " + P.critChance().toFixed(1) + "% · ดาเมจคริ: " + P.critDmg() + "%</div>" +
       "<div>โอกาสหลบ: " + P.dodge() + "%</div>" +
       "<div>โอกาสเหรียญหัว (ที่ Sanity ปัจจุบัน): " + Math.round(P.headChance() * 100) + "%</div>"));

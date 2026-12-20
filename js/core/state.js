@@ -4,6 +4,9 @@ G.S = null;            // สถานะผู้เล่น/เกม (ถู
 G.B = null;            // สถานะการต่อสู้ปัจจุบัน (ไม่เซฟ)
 G.usedEvents = [];
 
+/* ตั้งค่าผู้เล่น (ไม่เกี่ยวกับเซฟเกม) */
+G.Settings = { anim: true };
+
 G.newGame = () => ({
   wave: 1, phase: "battle",
   level: 1, xp: 0, points: 0,

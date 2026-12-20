@@ -53,3 +53,5 @@ input[type=text]{width:100%;background:#120d0e;color:var(--text);border:1px soli
 footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--dim);font-size:.75rem}
 
 @media(max-width:560px){#tracker{flex-direction:column}#phases span{margin:0 4px}}
+label.opt{margin-left:12px;cursor:pointer;color:var(--dim)}
+label.opt input{vertical-align:middle}

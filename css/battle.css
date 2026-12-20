@@ -20,3 +20,8 @@ button.skill b{display:block;color:var(--text)}
 button.skill em{position:absolute;right:8px;top:8px;font-size:.72rem;font-style:normal;color:#e8a76b}
 
 @media(max-width:640px){.battle-grid{grid-template-columns:1fr}.order{max-height:160px}}
+
+/* ท่าที่ศัตรูเตรียมไว้ในแถบลำดับ */
+.oitem .sk{display:block;float:none;margin-top:2px;font-size:.72rem}
+.oitem.tgt b::after{content:" ◀";color:var(--gold)}
+button.skill span{font-weight:700}
