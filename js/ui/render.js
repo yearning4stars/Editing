@@ -1,0 +1,70 @@
+"use strict";
+/* ตัวช่วยวาดหน้าจอ: แถบสถานะด้านบน ฉาก (stage) ปุ่ม แถบ HP */
+G.UI = {
+  /* ---------- ภาพ ---------- */
+  /* ใช้ PNG ที่ assets/<folder>/<id>.png ถ้ามี ไม่งั้นใช้ SVG สำรองจาก js/art/sprites.js */
+  art(id, folder) {
+    const key = folder === "shops" ? "shop_" + id : id;
+    return '<img src="assets/' + folder + "/" + id + '.png" alt="" onerror="G.UI.fallback(this,\'' + key + '\')">';
+  },
+  fallback(img, key) { img.outerHTML = G.SPRITES[key] || ""; },
+
+  /* ---------- ฉาก ----------
+     o.left     : id ตัวละครฝั่งซ้าย (ผู้เล่น)
+     o.right    : id NPC ฝั่งขวา (เหตุการณ์)
+     o.enemies  : [{ uid, sprite, name, hp, max, boss, heavy, selected, dead }] (ต่อสู้)
+     o.shop     : id ฉากร้าน · o.dim : ทำฉากให้มืดลง · o.caption : ข้อความมุมซ้ายล่าง */
+  stage(o) {
+    let h = '<div class="stage bg-alley' + (o.dim ? " dim" : "") + '">';
+    if (o.shop) h += '<div class="shopbox">' + this.art(o.shop, "shops") + "</div>";
+    if (o.left) h += '<div class="fig left">' + this.art(o.left, "chars") + "</div>";
+    if (o.right) h += '<div class="fig right">' + this.art(o.right, "chars") + "</div>";
+    if (o.enemies) {
+      const n = o.enemies.length;
+      h += '<div class="enemies n' + Math.min(n, 4) + '">';
+      o.enemies.forEach(e => {
+        const pct = Math.round(Math.max(0, e.hp) / e.max * 100);
+        h += '<div class="efig' + (e.boss ? " boss" : "") + (e.selected ? " sel" : "") + (e.dead ? " dead" : "") + '" data-uid="' + e.uid + '">' +
+          '<div class="elabel">' + (e.heavy && !e.dead ? "⚠ " : "") + e.name + "</div>" +
+          '<div class="bar ehp"><i style="width:' + pct + '%"></i></div>' +
+          this.art(e.sprite, "chars") + "</div>";
+      });
+      h += "</div>";
+    }
+    if (o.caption) h += '<div class="caption">' + o.caption + "</div>";
+    return h + "</div>";
+  },
+
+  bar(cls, cur, max, label) {
+    const pct = Math.round(G.clamp(cur / max, 0, 1) * 100);
+    return '<div class="bar ' + cls + '"><i style="width:' + pct + '%"></i><span>' + (label || (Math.max(0, Math.round(cur * 10) / 10) + " / " + max)) + "</span></div>";
+  },
+
+  /* ---------- แถบด้านบน ---------- */
+  top() {
+    const S = G.S, P = G.P;
+    G.$("waveText").textContent = "เวฟ " + S.wave + " / " + G.CONFIG.MAX_WAVE;
+    ["battle", "event", "rest"].forEach(p => G.$("ph-" + p).classList.toggle("on", S.phase === p));
+    G.$("btnBag").disabled = S.phase === "battle" || S.phase === "end";
+    G.$("btnBag").textContent = "🎒 กระเป๋า" + (S.points > 0 ? " (" + S.points + ")" : "");
+    G.$("stats").innerHTML =
+      '<div class="stat">HP<b>' + Math.round(S.hp * 10) / 10 + " / " + P.maxHp() + "</b>" + this.bar("hp", S.hp, P.maxHp(), " ") + "</div>" +
+      '<div class="stat">เลเวล ' + S.level + "<b>" + S.xp + " / " + P.xpNeed(S.level) + " XP</b></div>" +
+      '<div class="stat">Sanity<b>' + S.sp + "</b><small>โอกาสหัว " + Math.round(P.headChance() * 100) + "%</small></div>" +
+      '<div class="stat">Ahn<b>' + S.ahn + "</b></div>" +
+      '<div class="stat">ดาเมจ<b>+' + P.atk() + "</b></div>" +
+      '<div class="stat">เกราะ<b>' + P.armor() + "</b></div>";
+  },
+
+  /* ---------- หน้าหลัก ---------- */
+  clearMain() { G.$("main").innerHTML = ""; return G.$("main"); },
+  btns(parent) { const d = document.createElement("div"); d.className = "btns"; parent.appendChild(d); return d; },
+  addBtn(parent, label, sub, fn, disabled) {
+    const b = document.createElement("button");
+    b.innerHTML = label + (sub ? "<small>" + sub + "</small>" : "");
+    b.disabled = !!disabled;
+    b.onclick = fn;
+    parent.appendChild(b);
+    return b;
+  }
+};

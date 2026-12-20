@@ -1,0 +1,22 @@
+/* หน้าจอต่อสู้: ลำดับเทิร์น แผงแอ็กชัน การ์ดสกิล */
+.battle-grid{display:grid;grid-template-columns:170px 1fr;gap:12px}
+.order{background:var(--panel);border:1px solid var(--line);padding:8px;max-height:360px;overflow-y:auto}
+.order h3{margin:0 0 6px}
+.oitem{padding:4px 6px;margin-bottom:5px;border:1px solid transparent;font-size:.8rem}
+.oitem small{color:var(--dim);float:right}
+.oitem.me b{color:var(--gold)}
+.oitem.cur{border-color:var(--gold);background:#2b1f12}
+.oitem.dead{opacity:.35;text-decoration:line-through}
+
+.action-panel{min-width:0}
+.enemy{border:1px solid var(--line);padding:10px;margin-bottom:10px;background:var(--panel)}
+.intent{color:#e8a76b;font-size:.85rem}
+.weak{font-size:.8rem;color:var(--dim)}
+.pinfo{background:var(--panel);border:1px solid var(--line);padding:8px 10px;margin-bottom:10px}
+
+.skillgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+button.skill{text-align:left;position:relative;padding:8px 10px}
+button.skill b{display:block;color:var(--text)}
+button.skill em{position:absolute;right:8px;top:8px;font-size:.72rem;font-style:normal;color:#e8a76b}
+
+@media(max-width:640px){.battle-grid{grid-template-columns:1fr}.order{max-height:160px}}

@@ -1,0 +1,29 @@
+/* ฉากภาพประกอบ: พื้นหลัง ตัวละคร ศัตรู ร้านค้า */
+.stage{position:relative;width:100%;aspect-ratio:16/8;margin-bottom:14px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(#1c1a1f,#0b0a0c) center/cover no-repeat}
+.stage.bg-alley{background-image:url("../assets/bg/alley.png"),linear-gradient(#26232a,#09080a)}
+.stage.bg-alley::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.65));pointer-events:none}
+.stage.dim::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:1}
+.caption{position:absolute;left:10px;bottom:6px;z-index:3;font-size:.75rem;color:var(--dim);text-shadow:0 0 4px #000}
+
+.fig{position:absolute;bottom:2%;height:78%;z-index:2}
+.fig.left{left:10%}
+.fig.right{right:12%}
+.fig img,.fig svg{height:100%;width:auto;display:block}
+
+.shopbox{position:absolute;left:50%;bottom:0;height:88%;transform:translateX(-50%);z-index:2}
+.shopbox img,.shopbox svg{height:100%;width:auto;display:block}
+
+/* ศัตรูหลายตัว */
+.enemies{position:absolute;right:4%;bottom:2%;height:78%;z-index:2;display:flex;align-items:flex-end;gap:2%;--sz:100%}
+.enemies.n2{--sz:88%} .enemies.n3{--sz:74%} .enemies.n4{--sz:62%}
+.efig{position:relative;height:var(--sz);padding-top:28px;cursor:pointer;transition:opacity .3s}
+.efig.boss{height:100%}
+.efig img,.efig svg{height:100%;width:auto;display:block}
+.efig .elabel{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.7rem;color:#fff;text-shadow:0 0 3px #000}
+.efig .bar{position:absolute;top:16px;left:10%;right:10%;height:6px;margin:0}
+.efig.sel{filter:drop-shadow(0 0 6px var(--gold))}
+.efig.sel .elabel{color:var(--gold)}
+.efig.dead{opacity:.15;pointer-events:none;filter:grayscale(1)}
+
+@media(max-width:560px){.efig .elabel{font-size:.55rem}}

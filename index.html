@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>City Days — เมืองแห่งวันธรรมดา (Fan Game)</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/battle.css">
+<link rel="stylesheet" href="css/inventory.css">
 </head>
 <body>
 <div id="app">
@@ -20,6 +23,7 @@
       <span id="ph-event">❖ เหตุการณ์</span>
       <span id="ph-rest">☕ พักผ่อน</span>
     </div>
+    <button id="btnBag" class="small">🎒 กระเป๋า</button>
   </section>
 
   <section id="stats"></section>
@@ -31,7 +35,26 @@
     <span>แฟนเกมไม่เป็นทางการ ไม่เกี่ยวข้องกับ Project Moon</span>
   </footer>
 </div>
-<script src="sprites.js"></script>
-<script src="game.js"></script>
+
+<div id="overlay" hidden></div>
+
+<!-- ลำดับสคริปต์สำคัญ: core → data → art → state → systems → ui → main -->
+<script src="js/core/util.js"></script>
+<script src="js/core/config.js"></script>
+<script src="js/data/skills.js"></script>
+<script src="js/data/items.js"></script>
+<script src="js/data/enemies.js"></script>
+<script src="js/data/events.js"></script>
+<script src="js/data/rest.js"></script>
+<script src="js/art/sprites.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/systems/player.js"></script>
+<script src="js/ui/render.js"></script>
+<script src="js/ui/inventory.js"></script>
+<script src="js/systems/battle.js"></script>
+<script src="js/systems/event.js"></script>
+<script src="js/systems/rest.js"></script>
+<script src="js/systems/flow.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

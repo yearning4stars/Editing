@@ -1,0 +1,38 @@
+"use strict";
+/* ไอเทมทั้งหมด
+   type: material (วัสดุ ขายได้) / consumable (ใช้ได้) / equip (สวมใส่ได้ ต้องมี slot)
+   mods: ค่าที่เพิ่มเมื่อสวมใส่ — atk def hp str dex con int fth lck
+   price: ราคาซื้อ (ขายคืนได้ครึ่งหนึ่ง) */
+G.ITEMS = {
+  /* วัสดุ */
+  rat_eye:  { name: "ตาหนู",            type: "material", price: 6,  desc: "ลูกตาหนูท่อ ร้านรับซื้อให้ราคาพอได้" },
+  rat_hide: { name: "หนังหนู",          type: "material", price: 8,  desc: "หนังเหนียวเกินคาด" },
+  rock:     { name: "เศษหิน",           type: "material", price: 6,  desc: "หินแตกจากก้อนหินเดินได้" },
+  scrap:    { name: "เศษโลหะ",          type: "material", price: 10, desc: "เศษเหล็กที่ยังขายต่อได้" },
+  fang:     { name: "เขี้ยวหมาล่า",      type: "material", price: 12, desc: "เขี้ยวแหลมคม" },
+  shard:    { name: "เศษแก้วบิดเบี้ยว",   type: "material", price: 16, desc: "ส่องดูนานๆ แล้วเวียนหัว" },
+
+  /* ของใช้ */
+  bandage:  { name: "ผ้าพันแผล",         type: "consumable", price: 18, use: { hp: 20 },     desc: "ฟื้น HP 20" },
+  tonic:    { name: "ยาคลายเครียด",      type: "consumable", price: 18, use: { sp: 20 },     desc: "Sanity +20" },
+  stim:     { name: "ยากระตุ้น",         type: "consumable", price: 26, use: { energy: 3 },  desc: "พลังงาน +3" },
+
+  /* อาวุธ */
+  simple_sword: { name: "ดาบธรรมดา",     type: "equip", slot: "weapon", price: 0,  mods: { atk: 1 }, desc: "ดาเมจ +1" },
+  rusty_knife:  { name: "มีดสนิม",       type: "equip", slot: "weapon", price: 40, mods: { atk: 2 }, desc: "ดาเมจ +2" },
+  iron_pipe:    { name: "ท่อเหล็ก",       type: "equip", slot: "weapon", price: 75, mods: { atk: 3, str: 1 }, desc: "ดาเมจ +3 · STR +1" },
+
+  /* เกราะ */
+  leather_cap:   { name: "หมวกหนัง",      type: "equip", slot: "helmet", price: 30, mods: { def: 1 }, desc: "เกราะ +1" },
+  leather_vest:  { name: "เสื้อกั๊กหนัง",   type: "equip", slot: "chest",  price: 45, mods: { def: 1, hp: 6 }, desc: "เกราะ +1 · HP +6" },
+  work_pants:    { name: "กางเกงช่าง",     type: "equip", slot: "legs",   price: 35, mods: { def: 1 }, desc: "เกราะ +1" },
+  sneakers:      { name: "รองเท้าผ้าใบ",   type: "equip", slot: "boots",  price: 30, mods: { dex: 1 }, desc: "DEX +1" },
+
+  /* เครื่องราง */
+  lucky_coin:   { name: "เหรียญนำโชค",    type: "equip", slot: "charm", price: 50, mods: { lck: 2 }, desc: "LCK +2" },
+  calm_charm:   { name: "เครื่องรางสงบใจ", type: "equip", slot: "charm", price: 50, mods: { fth: 2 }, desc: "FTH +2" },
+  iron_ring:    { name: "แหวนเหล็ก",      type: "equip", slot: "charm", price: 55, mods: { str: 1, con: 1 }, desc: "STR +1 · CON +1" }
+};
+
+/* สินค้าในร้านค้า (ลำดับที่แสดง) */
+G.SHOP_STOCK = ["bandage", "tonic", "stim", "rusty_knife", "iron_pipe", "leather_cap", "leather_vest", "work_pants", "sneakers", "lucky_coin", "calm_charm", "iron_ring"];
