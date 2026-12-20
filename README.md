@@ -54,7 +54,7 @@ assets/
 
 ## ใส่ภาพของตัวเอง
 วางไฟล์ PNG ชื่อตรงกับ id แล้วเกมจะใช้แทน SVG สำรองอัตโนมัติ
-- `assets/chars/`: `player`, `rat`, `golem`, `thug`, `hound`, `freelancer`, `distortion`, `collector`, `mimic`, `boss5`, `boss10`, `vendor`, `child`, `signboard`, `shopkeeper`, `light`, `gang`, `books`, `scrap`
+- `assets/chars/`: `player`, `rats`, `golem`, `thug`, `strays`, `freelancer`, `distortion`, `collector`, `mimic`, `boss5`, `boss10`, `vendor`, `child`, `signboard`, `shopkeeper`, `light`, `gang`, `books`, `scrap`
 - `assets/shops/`: `home`, `diner`, `tea`, `gym`, `armor`
 - พื้นหลัง: `assets/bg/alley.png`
 
