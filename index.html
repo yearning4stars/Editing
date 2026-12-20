@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Days — เมืองแห่งวันธรรมดา (Fan Game)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>CITY DAYS</h1>
+    <p class="sub">เกมแฟนเมด ธีม Project Moon · ช่วงเวลา Limbus Company Canto 10</p>
+  </header>
+
+  <section id="tracker">
+    <div id="waveText">เวฟ 1 / 10</div>
+    <div id="phases">
+      <span id="ph-battle">⚔ ต่อสู้</span>
+      <span id="ph-event">❖ เหตุการณ์</span>
+      <span id="ph-rest">☕ พักผ่อน</span>
+    </div>
+  </section>
+
+  <section id="stats"></section>
+  <main id="main"></main>
+  <section id="logbox"><div id="log"></div></section>
+
+  <footer>
+    <button id="btnReset" class="small">เริ่มใหม่</button>
+    <span>แฟนเกมไม่เป็นทางการ ไม่เกี่ยวข้องกับ Project Moon</span>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
