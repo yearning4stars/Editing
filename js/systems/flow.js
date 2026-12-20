@@ -23,7 +23,7 @@ G.Flow = {
     G.S.phase = "end";
     G.UI.top();
     const m = G.UI.clearMain();
-    m.appendChild(G.el(G.UI.stage({ dim: true, caption: "ซอยมืด" })));
+    G.UI.setScene({ dim: true, caption: "ซอยมืด" });
     m.appendChild(G.el("<h2>จุดจบในตรอกมืด</h2><p>คุณล้มลงในเวฟที่ " + G.S.wave + " เมืองนี้ไม่เคยสนใจว่าใครหายไป</p>"));
     G.UI.addBtn(G.UI.btns(m), "เริ่มใหม่", "", () => this.reset());
   },
@@ -33,7 +33,7 @@ G.Flow = {
     G.S.phase = "end";
     G.UI.top();
     const m = G.UI.clearMain();
-    m.appendChild(G.el(G.UI.stage({ left: "player", caption: "อีกวันหนึ่งใน The City" })));
+    G.UI.setScene({ left: "player", caption: "อีกวันหนึ่งใน The City" });
     m.appendChild(G.el("<h2>รอดครบ 10 เวฟ</h2><p>คุณมีชีวิตรอดมาได้อีกวัน บางทีนั่นก็เป็นชัยชนะเพียงพอสำหรับคนธรรมดาของ The City</p>"));
     G.UI.addBtn(G.UI.btns(m), "เล่นอีกครั้ง", "", () => this.reset());
   }

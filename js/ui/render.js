@@ -42,24 +42,35 @@ G.UI = {
     return '<div class="bar ' + cls + '"><i style="width:' + pct + '%"></i><span>' + (label || (Math.max(0, Math.round(cur * 10) / 10) + " / " + max)) + "</span></div>";
   },
 
-  /* ---------- แถบด้านบน ---------- */
+  /* วาดฉากเต็มจอ (#scene) และใส่ชื่อสถานที่ที่มุมขวาบน */
+  setScene(o) {
+    G.$("scene").innerHTML = this.stage(o);
+    G.$("place").textContent = o.caption || "";
+    return G.$("scene");
+  },
+
+  /* ---------- HUD: เวฟมุมขวาบน + แผงสถานะล่างกลาง ---------- */
   top() {
     const S = G.S, P = G.P;
     G.$("waveText").textContent = "เวฟ " + S.wave + " / " + G.CONFIG.MAX_WAVE;
     ["battle", "event", "rest"].forEach(p => G.$("ph-" + p).classList.toggle("on", S.phase === p));
     G.$("btnBag").disabled = S.phase === "battle" || S.phase === "end";
     G.$("btnBag").textContent = "🎒 กระเป๋า" + (S.points > 0 ? " (" + S.points + ")" : "");
-    G.$("stats").innerHTML =
-      '<div class="stat">HP<b>' + Math.round(S.hp * 10) / 10 + " / " + P.maxHp() + "</b>" + this.bar("hp", S.hp, P.maxHp(), " ") + "</div>" +
-      '<div class="stat">เลเวล ' + S.level + "<b>" + S.xp + " / " + P.xpNeed(S.level) + " XP</b></div>" +
-      '<div class="stat">Sanity<b>' + S.sp + "</b><small>โอกาสหัว " + Math.round(P.headChance() * 100) + "%</small></div>" +
-      '<div class="stat">Ahn<b>' + S.ahn + "</b></div>" +
-      '<div class="stat">ดาเมจ<b>+' + P.atk() + "</b></div>" +
-      '<div class="stat">เกราะ<b>' + P.armor() + "</b><small>ลดดาเมจ " + P.armorPct() + "%</small></div>";
+    const inBattle = S.phase === "battle" && G.B && !G.B.over;
+    G.$("statusbar").innerHTML =
+      '<div class="sline"><span><b>ตัวเรา</b> · เลเวล ' + S.level + ' <small class="dim">(' + S.xp + "/" + P.xpNeed(S.level) + " XP)</small></span>" +
+      '<span class="r">Ahn <b class="l-gold">' + S.ahn + "</b> · Sanity <b>" + S.sp + "</b> (หัว " + Math.round(P.headChance() * 100) + "%) · เกราะ " + P.armor() + " (-" + P.armorPct() + "%)</span></div>" +
+      this.bar("hp", S.hp, P.maxHp(), "HP " + Math.round(S.hp * 10) / 10 + " / " + P.maxHp()) +
+      (inBattle ? this.bar("en", S.energy, P.maxEnergy(), "พลังงาน " + S.energy + " / " + P.maxEnergy()) : "");
   },
 
-  /* ---------- หน้าหลัก ---------- */
-  clearMain() { G.$("main").innerHTML = ""; return G.$("main"); },
+  /* ---------- ส่วนควบคุมล่างกลาง ---------- */
+  clearMain() {
+    G.$("popup").hidden = true; G.$("popup").innerHTML = "";
+    G.$("infobox").hidden = true; G.$("order").hidden = true;
+    G.$("main").innerHTML = "";
+    return G.$("main");
+  },
   btns(parent) { const d = document.createElement("div"); d.className = "btns"; parent.appendChild(d); return d; },
   addBtn(parent, label, sub, fn, disabled) {
     const b = document.createElement("button");

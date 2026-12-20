@@ -298,7 +298,7 @@ G.Battle = {
 
     G.UI.top();
     const m = G.UI.clearMain();
-    m.appendChild(G.el(G.UI.stage({ left: "player", dim: true, caption: "ชัยชนะ" })));
+    G.UI.setScene({ left: "player", dim: true, caption: "ชัยชนะ" });
     const loot = Object.keys(L.items).map(id => G.ITEMS[id].name + " ×" + L.items[id]).join(", ") || "ไม่มี";
     m.appendChild(G.el("<h2>ชัยชนะ</h2><p>Ahn +" + L.ahn + " · XP +" + L.xp + "</p><p>ของที่ได้: " + loot + "</p>" +
       lv.map(x => "<p class='l-gold'>" + x + "</p>").join("")));
@@ -308,45 +308,43 @@ G.Battle = {
   /* ---------- วาดหน้าจอต่อสู้ (ช่วงเลือกท่า) ---------- */
   render() {
     const B = G.B, S = G.S, P = G.P;
-    G.UI.top();
     const m = G.UI.clearMain();
+    G.UI.top();
 
-    m.appendChild(G.el(G.UI.stage({
+    G.UI.setScene({
       left: "player", pbar: { hp: S.hp, max: P.maxHp() },
-      caption: "ซอยหลังเมือง · เวฟ " + S.wave + " · รอบ " + B.round,
+      caption: "ซอยหลังเมือง · รอบ " + B.round,
       enemies: B.enemies.map(e => ({
         uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss,
         selected: e.uid === B.target && e.alive, dead: !e.alive,
         skill: e.alive && e.skill ? { name: e.skill.name, type: e.skill.type, coins: e.skill.coins, danger: this.isDanger(e, e.skill) } : null
       }))
-    })));
+    });
     // คลิกที่ศัตรูในฉากเพื่อเลือกเป้าหมาย
-    m.querySelectorAll(".efig").forEach(f => {
+    G.$("scene").querySelectorAll(".efig").forEach(f => {
       f.onclick = () => { const e = this.enemy(f.dataset.uid); if (e && e.alive && !B.busy) { B.target = e.uid; this.render(); } };
     });
 
-    const grid = document.createElement("div"); grid.className = "battle-grid"; m.appendChild(grid);
-    grid.appendChild(this.orderPanel());
+    const od = G.$("order"); od.hidden = false; od.innerHTML = this.orderPanel();
+    od.querySelectorAll(".oitem[data-id]").forEach(x => {
+      x.onclick = () => { const e = this.enemy(x.dataset.id); if (e && e.alive && !B.busy) { B.target = e.uid; this.render(); } };
+    });
+    const ib = G.$("infobox"); ib.hidden = false; ib.innerHTML = this.targetInfo();
 
-    const panel = document.createElement("div"); panel.className = "action-panel"; grid.appendChild(panel);
-    panel.appendChild(G.el(this.targetInfo()));
-    panel.appendChild(G.el(
-      '<div class="pinfo"><b>ตัวเรา · เลเวล ' + S.level + "</b> (" + S.xp + "/" + P.xpNeed(S.level) + ")" +
-      G.UI.bar("hp", S.hp, P.maxHp()) +
-      G.UI.bar("en", S.energy, P.maxEnergy(), "พลังงาน " + S.energy + " / " + P.maxEnergy()) + "</div>"));
-
-    const box = document.createElement("div"); panel.appendChild(box);
-    if (B.view === "skills") this.skillsView(box);
-    else if (B.view === "items") this.itemsView(box);
-    else this.mainView(box);
+    this.mainView(m);
+    const pop = G.$("popup");
+    if (B.view === "skills") { pop.hidden = false; this.skillsView(pop); }
+    else if (B.view === "items") { pop.hidden = false; this.itemsView(pop); }
   },
 
   mainView(box) {
+    const B = G.B;
     const bt = G.UI.btns(box);
-    G.UI.addBtn(bt, "ต่อสู้", "เลือกท่า", () => { G.B.view = "skills"; this.render(); });
     const cons = Object.keys(G.S.inv).filter(id => G.ITEMS[id].type === "consumable");
-    G.UI.addBtn(bt, "ไอเทม", cons.length ? "ของใช้ " + cons.length + " ชนิด" : "ไม่มีของใช้", () => { G.B.view = "items"; this.render(); }, !cons.length);
-    G.UI.addBtn(bt, "รวมสมาธิ", "พลังงาน +2 · ลดดาเมจ 25%", () => this.focus());
+    const tg = (v) => { B.view = B.view === v ? "main" : v; this.render(); };
+    G.UI.addBtn(bt, "⚔ ต่อสู้", "เลือกท่า", () => tg("skills")).classList.toggle("on", B.view === "skills");
+    G.UI.addBtn(bt, "🎒 ไอเทม", cons.length ? "ของใช้ " + cons.length + " ชนิด" : "ไม่มีของใช้", () => tg("items"), !cons.length).classList.toggle("on", B.view === "items");
+    G.UI.addBtn(bt, "🧘 รวมสมาธิ", "พลังงาน +2 · ลดดาเมจ 25%", () => this.focus());
   },
 
   skillsView(box) {
@@ -366,34 +364,34 @@ G.Battle = {
       b.onclick = () => this.useSkill(k);
       grid.appendChild(b);
     });
-    G.UI.addBtn(G.UI.btns(box), "← กลับ", "", () => { B.view = "main"; this.render(); });
   },
 
   itemsView(box) {
-    const bt = G.UI.btns(box);
-    Object.keys(G.S.inv).filter(id => G.ITEMS[id].type === "consumable").forEach(id =>
-      G.UI.addBtn(bt, G.ITEMS[id].name + " ×" + G.S.inv[id], G.ITEMS[id].desc, () => this.useItem(id)));
-    G.UI.addBtn(bt, "← กลับ", "", () => { G.B.view = "main"; this.render(); });
+    const grid = document.createElement("div"); grid.className = "itemlist"; box.appendChild(grid);
+    Object.keys(G.S.inv).filter(id => G.ITEMS[id].type === "consumable").forEach(id => {
+      const b = document.createElement("button"); b.className = "skill";
+      b.innerHTML = "<b>" + G.ITEMS[id].name + " ×" + G.S.inv[id] + "</b><small>" + G.ITEMS[id].desc + "</small>";
+      b.onclick = () => this.useItem(id);
+      grid.appendChild(b);
+    });
   },
 
-  /* แถบซ้าย: ลำดับความเร็ว + ท่าที่แต่ละฝ่ายเตรียมไว้ */
+  /* แถบซ้าย: ลำดับความเร็ว + ท่าที่แต่ละฝ่ายเตรียมไว้ (คืนค่าเป็น HTML) */
   orderPanel() {
     const B = G.B, S = G.S, P = G.P;
     const rows = [{ id: "p", speed: B.pSpeed }].concat(this.alive().map(e => ({ id: e.uid, speed: e.speed })));
     rows.sort((a, b) => b.speed - a.speed);
-    const d = document.createElement("aside"); d.className = "order";
-    let h = "<h3>รอบที่ " + B.round + "</h3><small class='dim'>เรียงตามความเร็ว</small>";
+    let h = "<h3>ลำดับเทิร์น · รอบ " + B.round + "</h3>";
     rows.forEach(r => {
       if (r.id === "p") {
-        h += '<div class="oitem me" data-id="p"><b>คุณ</b> <small>' + Math.floor(r.speed) + "</small>" + G.UI.bar("hp", S.hp, P.maxHp(), " ") + "<small class='sk'>เลือกท่าได้เลย</small></div>";
+        h += '<div class="oitem me" data-id="p"><b>คุณ</b> <small>' + Math.floor(r.speed) + "</small>" + G.UI.bar("hp", S.hp, P.maxHp(), " ") + "</div>";
       } else {
         const e = this.enemy(r.id), sk = e.skill;
         h += '<div class="oitem' + (r.id === B.target ? " tgt" : "") + '" data-id="' + e.uid + '"><b>' + e.name + "</b> <small>" + Math.floor(r.speed) + "</small>" +
           G.UI.bar("ehp", e.hp, e.maxHp, " ") + "<small class='sk t-" + sk.type + "'>" + sk.name + " ×" + sk.coins + "</small></div>";
       }
     });
-    d.innerHTML = h;
-    return d;
+    return h;
   },
 
   /* กล่องข้อมูลเป้าหมาย + ท่าที่เป้าหมายเตรียมไว้ */
@@ -402,10 +400,9 @@ G.Battle = {
     if (!e) return "";
     const sk = e.skill, r = this.dmgRange(e, sk);
     const wk = Object.keys(e.res).map(k => G.TYPE_TH[k] + " ×" + e.res[k]).join(" · ");
-    return '<div class="enemy"><b>เป้าหมาย: ' + e.name + "</b> HP " + e.hp + " / " + e.maxHp +
-      '<div class="weak">ดาเมจตามประเภท: ' + wk + "</div>" +
+    return "<b>" + e.name + "</b> HP " + e.hp + "/" + e.maxHp + ' <span class="weak">· ' + wk + "</span>" +
       '<div class="intent">ท่าที่เตรียมไว้: <b class="t-' + sk.type + '">' + sk.name + "</b> (" + G.TYPE_TH[sk.type] + ") · " + sk.coins + " เหรียญ · พลัง " +
-      Math.round(sk.power * e.scale * 10) / 10 + " (+" + Math.round(sk.cp * e.scale * 10) / 10 + "/หัว) · ดาเมจ ≈ " + r[0] + "–" + r[1] + " ต่อเหรียญ</div>" +
-      '<div class="weak">โจมตีเป้าหมายนี้ด้วยสกิลเดี่ยว = เกิด Clash กับท่านี้ · คลิกศัตรูในฉากเพื่อเปลี่ยนเป้าหมาย</div></div>';
+      Math.round(sk.power * e.scale * 10) / 10 + " (+" + Math.round(sk.cp * e.scale * 10) / 10 + "/หัว) · ≈ " + r[0] + "–" + r[1] + "/เหรียญ</div>" +
+      '<div class="weak">โจมตีด้วยสกิลเดี่ยว = Clash กับท่านี้ · คลิกศัตรูเพื่อเปลี่ยนเป้า</div>';
   }
 };

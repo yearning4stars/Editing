@@ -54,6 +54,7 @@ assets/
 | ปรับสูตรค่าสถานะ (HP, คริ, หลบ) | `js/systems/player.js` |
 | ปรับกติกาการต่อสู้/Clash | `js/systems/battle.js` |
 | ปรับหน้าตาอนิเมชัน | `js/ui/anim.js` + `css/stage.css` |
+| ปรับเลย์เอาต์ UI จอเดียว (ปุ่ม/แผงล่าง/ลำดับเทิร์น) | `index.html` + `css/base.css` + `css/battle.css` |
 | ปรับความยากภาพรวม | `js/data/enemies.js` (`ENEMY_POWER_MULT`, `BOSS_POWER`, `WAVE_SCALE`) |
 | จำนวนเวฟ พลังงานเริ่มต้น แต้มต่อเลเวล | `js/core/config.js` |
 | หน้าตา/สี | `css/*.css` |

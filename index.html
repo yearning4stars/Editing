@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>City Days — เมืองแห่งวันธรรมดา (Fan Game)</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/stage.css">
@@ -10,36 +10,47 @@
 <link rel="stylesheet" href="css/inventory.css">
 </head>
 <body>
-<div id="app">
-  <header>
-    <h1>CITY DAYS</h1>
-    <p class="sub">เกมแฟนเมด ธีม Project Moon · ช่วงเวลา Limbus Company Canto 10</p>
-  </header>
+<div id="game">
+  <!-- ชั้นล่างสุด: ฉากภาพประกอบเต็มจอ -->
+  <div id="scene"></div>
 
-  <section id="tracker">
-    <div id="waveText">เวฟ 1 / 10</div>
-    <div id="phases">
-      <span id="ph-battle">⚔ ต่อสู้</span>
-      <span id="ph-event">❖ เหตุการณ์</span>
-      <span id="ph-rest">☕ พักผ่อน</span>
+  <!-- ชั้น HUD: ทุกอย่างอยู่บนจอเดียว -->
+  <div id="hud">
+    <div id="topleft">
+      <button id="btnBag" class="hudbtn">🎒 กระเป๋า</button>
+      <button id="btnLog" class="hudbtn">📜 บันทึก</button>
+      <button id="btnMenu" class="hudbtn">⚙</button>
+      <div id="menu" hidden>
+        <h4>CITY DAYS</h4>
+        <button id="btnReset" class="small">เริ่มเกมใหม่</button>
+        <label class="opt"><input type="checkbox" id="optAnim" checked> อนิเมชันการต่อสู้</label>
+        <small>เกมแฟนเมด ธีม Project Moon ช่วง Limbus Company Canto 10<br>แฟนเกมไม่เป็นทางการ ไม่เกี่ยวข้องกับ Project Moon</small>
+      </div>
     </div>
-    <button id="btnBag" class="small">🎒 กระเป๋า</button>
-  </section>
 
-  <section id="stats"></section>
-  <main id="main"></main>
-  <section id="logbox"><div id="log"></div></section>
+    <div id="topright">
+      <div id="waveText">เวฟ 1 / 10</div>
+      <div id="place"></div>
+      <div id="phases">
+        <span id="ph-battle">⚔ ต่อสู้</span>
+        <span id="ph-event">❖ เหตุการณ์</span>
+        <span id="ph-rest">☕ พักผ่อน</span>
+      </div>
+    </div>
 
-  <footer>
-    <span>
-      <button id="btnReset" class="small">เริ่มใหม่</button>
-      <label class="opt"><input type="checkbox" id="optAnim" checked> อนิเมชันการต่อสู้</label>
-    </span>
-    <span>แฟนเกมไม่เป็นทางการ ไม่เกี่ยวข้องกับ Project Moon</span>
-  </footer>
+    <div id="infobox" hidden></div>
+    <aside id="order" hidden></aside>
+    <section id="logbox"><div id="log"></div></section>
+
+    <div id="dock">
+      <div id="popup" hidden></div>
+      <div id="statusbar"></div>
+      <main id="main"></main>
+    </div>
+  </div>
+
+  <div id="overlay" hidden></div>
 </div>
-
-<div id="overlay" hidden></div>
 
 <!-- ลำดับสคริปต์สำคัญ: core → data → art → state → systems → ui → main -->
 <script src="js/core/util.js"></script>

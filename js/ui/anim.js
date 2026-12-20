@@ -7,7 +7,7 @@ G.Anim = {
   sleep(ms) { return new Promise(r => setTimeout(r, this.skip ? 0 : ms)); },
 
   play(events, done) {
-    const stage = typeof document !== "undefined" ? document.querySelector("#main .stage") : null;
+    const stage = typeof document !== "undefined" ? document.querySelector("#scene .stage") : null;
     if (!G.Settings.anim || !stage) {
       events.forEach(e => { if (e.t === "log") G.log(e.text, e.cls); });
       return done();
@@ -17,13 +17,13 @@ G.Anim = {
 
   async run(stage, events) {
     this.skip = false;
-    const main = G.$("main");
+    const main = G.$("dock");
     main.classList.add("busy");
     const skipBtn = document.createElement("button");
     skipBtn.className = "skipbtn small"; skipBtn.textContent = "⏩ ข้าม";
     skipBtn.onclick = () => { this.skip = true; };
-    stage.appendChild(skipBtn);
-    const ctx = { stage, ov: null };
+    G.$("game").appendChild(skipBtn);
+    const ctx = { stage, root: G.$("game"), ov: null };
     try {
       for (const e of events) await this.step(ctx, e);
     } finally {
@@ -58,7 +58,7 @@ G.Anim = {
     d.textContent = text;
     d.style.left = (r.left + r.width / 2 - sr.left) + "px";
     d.style.top = (r.top - sr.top + r.height * 0.2) + "px";
-    ctx.stage.appendChild(d);
+    ctx.root.appendChild(d);
     setTimeout(() => d.remove(), 1100);
   },
 
@@ -70,7 +70,7 @@ G.Anim = {
     d.className = "fx fx-" + (type || "slash");
     d.style.left = (r.left + r.width / 2 - sr.left) + "px";
     d.style.top = (r.top - sr.top + r.height * 0.55) + "px";
-    ctx.stage.appendChild(d);
+    ctx.root.appendChild(d);
     setTimeout(() => d.remove(), 450);
   },
 
@@ -111,7 +111,7 @@ G.Anim = {
           '<div class="cside l"><div class="cname t-' + e.pType + '">' + e.pName + '</div><div class="pips" id="pPips">' + pips(e.pCoins) + '</div><div class="cpow" id="pPow">—</div><div class="cheads" id="pHd"></div></div>' +
           '<div class="cvs" id="cVs">⚔</div>' +
           '<div class="cside r"><div class="cname t-' + e.eType + '">' + e.eName + '</div><div class="pips" id="ePips">' + pips(e.eCoins) + '</div><div class="cpow" id="ePow">—</div><div class="cheads" id="eHd"></div></div>';
-        ctx.stage.appendChild(ov);
+        ctx.root.appendChild(ov);
         ctx.ov = ov;
         await this.sleep(650);
         break;

@@ -12,7 +12,7 @@ G.Event = {
 
     G.UI.top();
     const m = G.UI.clearMain();
-    m.appendChild(G.el(G.UI.stage({ left: "player", right: ev.npc, dim: true, caption: ev.title })));
+    G.UI.setScene({ left: "player", right: ev.npc, dim: true, caption: ev.title });
     m.appendChild(G.el("<h2>❖ " + ev.title + "</h2><p>" + ev.text + "</p>"));
     const bt = G.UI.btns(m);
     ev.choices.forEach(c => G.UI.addBtn(bt, c.label, "", () => this.resolve(c)));
@@ -28,7 +28,7 @@ G.Event = {
     G.Save.save();
     G.UI.top();
     const m = G.UI.clearMain();
-    m.appendChild(G.el(G.UI.stage({ left: "player", dim: true, caption: "ผลลัพธ์" })));
+    G.UI.setScene({ left: "player", dim: true, caption: "ผลลัพธ์" });
     m.appendChild(G.el("<h2>ผลลัพธ์</h2><p>" + text + "</p>"));
     G.UI.addBtn(G.UI.btns(m), "ไปต่อ → พักผ่อน", "", () => G.Rest.start());
   }

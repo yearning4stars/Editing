@@ -1,27 +1,51 @@
-/* หน้าจอต่อสู้: ลำดับเทิร์น แผงแอ็กชัน การ์ดสกิล */
-.battle-grid{display:grid;grid-template-columns:170px 1fr;gap:12px}
-.order{background:var(--panel);border:1px solid var(--line);padding:8px;max-height:360px;overflow-y:auto}
-.order h3{margin:0 0 6px}
-.oitem{padding:4px 6px;margin-bottom:5px;border:1px solid transparent;font-size:.8rem}
+/* หน้าจอต่อสู้: ลำดับเทิร์น (ซ้าย) กล่องข้อมูลเป้าหมาย (บนกลาง) popup สกิล (เหนือแผงล่าง) */
+#order{position:absolute;left:10px;top:56px;width:178px;max-height:calc(100% - 270px);overflow-y:auto;background:rgba(18,13,15,.82);border:1px solid var(--line);padding:6px}
+#order h3{margin:0}
+.oitem{padding:3px 6px;margin-bottom:4px;border:1px solid transparent;font-size:.78rem;background:rgba(255,255,255,.04)}
 .oitem small{color:var(--dim);float:right}
 .oitem.me b{color:var(--gold)}
 .oitem.cur{border-color:var(--gold);background:#2b1f12}
 .oitem.dead{opacity:.35;text-decoration:line-through}
-
-.action-panel{min-width:0}
-.enemy{border:1px solid var(--line);padding:10px;margin-bottom:10px;background:var(--panel)}
-.intent{color:#e8a76b;font-size:.85rem}
-.weak{font-size:.8rem;color:var(--dim)}
-.pinfo{background:var(--panel);border:1px solid var(--line);padding:8px 10px;margin-bottom:10px}
-
-.skillgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-button.skill{text-align:left;position:relative;padding:8px 10px}
-button.skill b{display:block;color:var(--text)}
-button.skill em{position:absolute;right:8px;top:8px;font-size:.72rem;font-style:normal;color:#e8a76b}
-
-@media(max-width:640px){.battle-grid{grid-template-columns:1fr}.order{max-height:160px}}
-
-/* ท่าที่ศัตรูเตรียมไว้ในแถบลำดับ */
-.oitem .sk{display:block;float:none;margin-top:2px;font-size:.72rem}
+.oitem .sk{display:block;float:none;margin-top:1px;font-size:.7rem}
 .oitem.tgt b::after{content:" ◀";color:var(--gold)}
-button.skill span{font-weight:700}
+.oitem .bar{height:7px;margin-top:2px}
+
+#infobox{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(520px,44vw);background:rgba(18,13,15,.85);border:1px solid var(--line);padding:5px 10px;font-size:.78rem;line-height:1.35}
+#infobox b{color:var(--text)}
+.weak{color:var(--dim)}
+.intent{color:#e8a76b}
+
+/* popup สกิล/ไอเทม เหนือแผงล่าง */
+#popup{position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:rgba(18,13,15,.95);border:2px solid #4d4d4d;padding:8px;max-height:46vh;overflow-y:auto}
+.skillgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button.skill{text-align:left;position:relative;padding:6px 8px;min-height:62px}
+button.skill b{display:block;color:var(--text);font-size:.88rem}
+button.skill small{font-size:.7rem;line-height:1.3}
+button.skill em{position:absolute;right:6px;top:6px;font-size:.68rem;font-style:normal;color:#e8a76b}
+.itemlist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+
+@media(max-width:900px){
+  #order{width:120px;top:50px;font-size:.7rem}
+  #infobox{width:min(360px,52vw);font-size:.7rem}
+  .skillgrid,.itemlist{grid-template-columns:repeat(2,1fr)}
+}
+
+/* จอเตี้ย (มือถือแนวนอน): ย่อให้ทุกอย่างพอดีหนึ่งจอ */
+@media(max-height:520px){
+  #infobox,#order .sk{display:none}
+  #order{top:44px;width:130px;max-height:calc(100% - 190px)}
+  #popup{max-height:34vh;padding:5px}
+  button.skill{min-height:0;padding:4px 6px}
+  button.skill small:nth-of-type(n+3){display:none}
+  #dock{padding:4px 8px 6px}
+  #dock .btns{margin-top:3px;gap:5px}
+  #dock .btns button{padding:3px 8px;font-size:.8rem}
+  #dock .btns button small{display:none}
+  #statusbar .bar{height:12px;margin-top:2px}
+  #statusbar .bar span{line-height:12px;font-size:.62rem}
+  #main p{font-size:.8rem}
+  #main h2{font-size:.95rem}
+  #waveText{font-size:1.1rem}
+  #place{display:none}
+}
+@media(max-width:700px){#infobox{display:none}#order{width:112px;top:46px}#order .sk{display:block}}

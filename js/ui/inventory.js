@@ -21,10 +21,13 @@ G.Inventory = {
     const ov = G.$("overlay");
     ov.innerHTML = "";
     const wrap = document.createElement("div"); wrap.className = "inv-wrap"; ov.appendChild(wrap);
+    const head = document.createElement("div"); head.className = "shophead";
+    head.innerHTML = "<h2>🎒 กระเป๋า / อุปกรณ์</h2><span class='gold'>Ahn: <b>" + S.ahn + "</b></span>";
+    G.UI.addBtn(head, "✕ ปิด", "", () => this.close());
+    wrap.appendChild(head);
 
     /* ---- คอลัมน์ 1: กระเป๋า ---- */
     const c1 = document.createElement("section"); c1.className = "inv-col"; wrap.appendChild(c1);
-    c1.appendChild(G.el("<h2>กระเป๋า</h2>"));
     const s = document.createElement("input");
     s.type = "text"; s.placeholder = "ค้นหา..."; s.value = this.search;
     s.oninput = () => { this.search = s.value; this.renderList(list); };
@@ -33,11 +36,9 @@ G.Inventory = {
     this.renderList(list);
     const ins = document.createElement("div"); ins.className = "inv-inspect"; ins.id = "inspect"; c1.appendChild(ins);
     this.renderInspect();
-    c1.appendChild(G.el('<div class="gold">Ahn: <b>' + S.ahn + "</b></div>"));
 
     /* ---- คอลัมน์ 2: อุปกรณ์ + ค่าสถานะ ---- */
     const c2 = document.createElement("section"); c2.className = "inv-col"; wrap.appendChild(c2);
-    c2.appendChild(G.el("<h2>อุปกรณ์</h2>"));
     const slots = document.createElement("div"); slots.className = "slots"; c2.appendChild(slots);
     G.SLOTS.forEach(sl => {
       const id = S.equip[sl.k];
@@ -74,9 +75,7 @@ G.Inventory = {
       "<div>โอกาสหลบ: " + P.dodge() + "%</div>" +
       "<div>โอกาสเหรียญหัว (ที่ Sanity ปัจจุบัน): " + Math.round(P.headChance() * 100) + "%</div>"));
 
-    const foot = document.createElement("div"); foot.className = "btns"; c2.appendChild(foot);
-    G.UI.addBtn(foot, "แต้มอัปเกรด (" + S.points + ")", S.points > 0 ? "กด + ที่ค่าสถานะ" : "ได้เมื่อเลเวลอัป/ฝึกซ้อม", () => {}, true);
-    G.UI.addBtn(foot, "ปิด", "", () => this.close());
+    st.insertBefore(G.el("<div class='gold'>แต้มอัปเกรด: <b>" + S.points + "</b>" + (S.points > 0 ? " · กด + ที่ค่าสถานะ" : "") + "</div>"), st.firstChild);
   },
 
   renderList(list) {
