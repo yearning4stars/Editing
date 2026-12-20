@@ -4,18 +4,18 @@
    sprite = id ภาพ (assets/chars/<id>.png หรือ SVG ใน js/art/sprites.js)
    drops = ของที่อาจดรอป [{ id, chance (0-1), n: [min,max] }] */
 G.ENEMIES = [
-  { name: "หนูท่อระบายน้ำ", sprite: "rat", tier: 1, hp: 17, atk: 3, init: 4, xp: 3,
-    res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "ฝูงหนูตัวโตจากท่อใต้ถนน",
-    drops: [{ id: "rat_hide", chance: 0.6, n: [1, 1] }, { id: "rat_eye", chance: 0.35, n: [1, 2] }] },
+  { name: "สมาชิกแก๊ง Rats", sprite: "rats", tier: 1, hp: 17, atk: 3, init: 4, xp: 3,
+    res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "คนของกลุ่มที่ใช้ชื่อ Rats เดินกันเป็นกลุ่มเล็กๆ ในซอยหลัง",
+    drops: [{ id: "torn_cloak", chance: 0.6, n: [1, 1] }, { id: "gang_token", chance: 0.35, n: [1, 2] }] },
   { name: "ก้อนหินเดินได้", sprite: "golem", tier: 1, hp: 30, atk: 4, init: 1, xp: 4,
     res: { slash: 0.75, pierce: 0.75, blunt: 1.5 }, flavor: "หินที่ใครสักคนสาปให้ขยับได้",
     drops: [{ id: "rock", chance: 0.75, n: [1, 2] }] },
   { name: "นักเลงตรอกหลัง", sprite: "thug", tier: 1, hp: 24, atk: 4, init: 2, xp: 4,
     res: { slash: 1, pierce: 1, blunt: 1.25 }, flavor: "ขวางทางด้วยท่อนเหล็ก",
     drops: [{ id: "scrap", chance: 0.35, n: [1, 1] }] },
-  { name: "หมาล่าของซินดิเคต", sprite: "hound", tier: 1, hp: 20, atk: 5, init: 5, xp: 4,
-    res: { slash: 1.25, pierce: 1, blunt: 0.75 }, flavor: "ขนไหม้เกรียมและตาแดงก่ำ",
-    drops: [{ id: "fang", chance: 0.5, n: [1, 1] }] },
+  { name: "สมาชิกแก๊ง Stray Dogs", sprite: "strays", tier: 1, hp: 20, atk: 5, init: 5, xp: 4,
+    res: { slash: 1.25, pierce: 1, blunt: 0.75 }, flavor: "คนของกลุ่มที่ใช้ชื่อ Stray Dogs สายตาดุและไม่ยอมใคร",
+    drops: [{ id: "chipped_knife", chance: 0.5, n: [1, 1] }] },
 
   { name: "ฟิกเซอร์ฟรีแลนซ์", sprite: "freelancer", tier: 2, hp: 34, atk: 6, init: 4, xp: 8,
     res: { slash: 0.75, pierce: 1.25, blunt: 1 }, flavor: "รับงานเก็บหัวเพื่อค่าเช่า",

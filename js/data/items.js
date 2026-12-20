@@ -5,11 +5,11 @@
    price: ราคาซื้อ (ขายคืนได้ครึ่งหนึ่ง) */
 G.ITEMS = {
   /* วัสดุ */
-  rat_eye:  { name: "ตาหนู",            type: "material", price: 6,  desc: "ลูกตาหนูท่อ ร้านรับซื้อให้ราคาพอได้" },
-  rat_hide: { name: "หนังหนู",          type: "material", price: 8,  desc: "หนังเหนียวเกินคาด" },
+  gang_token: { name: "เหรียญประจำแก๊ง",  type: "material", price: 6,  desc: "เหรียญที่สมาชิกแก๊งพกไว้ ร้านรับซื้อให้ราคาพอได้" },
+  torn_cloak: { name: "ผ้าคลุมขาด",       type: "material", price: 8,  desc: "ผ้าคลุมเก่าๆ ที่หลุดจากตัวนักเลง" },
   rock:     { name: "เศษหิน",           type: "material", price: 6,  desc: "หินแตกจากก้อนหินเดินได้" },
   scrap:    { name: "เศษโลหะ",          type: "material", price: 10, desc: "เศษเหล็กที่ยังขายต่อได้" },
-  fang:     { name: "เขี้ยวหมาล่า",      type: "material", price: 12, desc: "เขี้ยวแหลมคม" },
+  chipped_knife: { name: "มีดพกบิ่น",     type: "material", price: 12, desc: "ยังพอขายต่อเป็นเศษเหล็กได้" },
   shard:    { name: "เศษแก้วบิดเบี้ยว",   type: "material", price: 16, desc: "ส่องดูนานๆ แล้วเวียนหัว" },
 
   /* ของใช้ */
