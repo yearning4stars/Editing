@@ -12,9 +12,15 @@
 - เกมเซฟอัตโนมัติด้วย localStorage
 
 ## เปิดบน GitHub Pages
-1. สร้าง repository ใหม่ แล้วอัปโหลด `index.html`, `style.css`, `game.js`, `README.md`
+1. สร้าง repository ใหม่ แล้วอัปโหลด `index.html`, `style.css`, `game.js`, `sprites.js`, `README.md` และโฟลเดอร์ `assets/`
 2. ไปที่ Settings → Pages → Source: `Deploy from branch` → branch `main` / folder `/ (root)`
 3. รอสักครู่แล้วเปิดลิงก์ `https://<ชื่อผู้ใช้>.github.io/<ชื่อ repo>/`
 
 ## ปรับแต่ง
 ทุกอย่างอยู่ใน `game.js`: ศัตรู (`ENEMIES`, `BOSSES`), เหตุการณ์ (`EVENTS`), สกิล (`SKILLS`)
+
+## ภาพประกอบ
+- พื้นหลังฉาก: `assets/bg-alley.png`
+- ตัวละคร/ศัตรู/NPC: วางไฟล์ PNG ที่ `assets/chars/<id>.png` (id เช่น `player`, `thug`, `hound`, `freelancer`, `distortion`, `collector`, `mimic`, `boss5`, `boss10`, `vendor`, `child`, `signboard`, `shopkeeper`, `light`, `gang`, `books`)
+- ร้านค้า: `assets/shops/<id>.png` (`home`, `diner`, `tea`, `gym`, `armor`)
+- ถ้าไม่มีไฟล์ PNG เกมจะใช้ภาพ SVG ในตัวจาก `sprites.js` แทนอัตโนมัติ

@@ -165,6 +165,28 @@ function renderTop() {
     '<div class="stat">เกราะ<b>+' + S.def + "</b></div>";
 }
 function clearMain() { $("main").innerHTML = ""; }
+
+/* ---------- ภาพประกอบ ---------- */
+const ENEMY_SPRITE = {
+  "นักเลงตรอกหลัง": "thug", "หมาล่าของซินดิเคต": "hound", "ฟิกเซอร์ฟรีแลนซ์": "freelancer",
+  "สัตว์ประหลาดดิสทอร์ชัน": "distortion", "หน่วยเก็บหนี้ (กลุ่มเถื่อน)": "collector", "ร่างลอกเลียนโลหะ": "mimic",
+  "เจ้าของซอย 'หัวตะปู'": "boss5", "เงาอาฆาตแห่งเมือง": "boss10"
+};
+const EVENT_NPC = ["vendor", "child", "signboard", "shopkeeper", "light", "shopkeeper", "gang", "books"];
+let lastShop = "home";
+/* ใช้ PNG ที่ assets/chars/<id>.png หรือ assets/shops/<id>.png ถ้ามี ไม่งั้นใช้ SVG สำรอง */
+function art(id, folder) {
+  const key = folder === "shops" ? "shop_" + id : id;
+  return '<img src="assets/' + folder + "/" + id + '.png" alt="" onerror="this.outerHTML=window.SPRITES[\'' + key + '\']||\'\'">';
+}
+function stage(o) {
+  let h = '<div class="stage bg-alley' + (o.dim ? " dim" : "") + '">';
+  if (o.shop) h += '<div class="shopbox">' + art(o.shop, "shops") + "</div>";
+  if (o.left) h += '<div class="fig left">' + art(o.left, "chars") + "</div>";
+  if (o.right) h += '<div class="fig right' + (o.big ? " big" : "") + '">' + art(o.right, "chars") + "</div>";
+  if (o.caption) h += '<div class="caption">' + o.caption + "</div>";
+  return h + "</div>";
+}
 function el(html) { const d = document.createElement("div"); d.innerHTML = html; return d; }
 function addBtn(parent, label, sub, fn, disabled) {
   const b = document.createElement("button");
@@ -200,6 +222,7 @@ function renderBattle() {
   renderTop(); clearMain();
   const m = $("main");
   const e = B.e;
+  m.appendChild(el(stage({ left: "player", right: ENEMY_SPRITE[e.name], big: !!e.boss, caption: "ซอยหลังเมือง · เวฟ " + S.wave })));
   const wk = Object.keys(e.res).map(k => TYPE_TH[k] + " ×" + e.res[k]).join(" · ");
   m.appendChild(el(
     "<h2>⚔ ต่อสู้" + (e.boss ? " — บอส" : "") + "</h2>" +
@@ -277,6 +300,7 @@ function startEvent() {
   const ev = EVENTS[idx];
   renderTop(); clearMain();
   const m = $("main");
+  m.appendChild(el(stage({ left: "player", right: EVENT_NPC[idx], dim: true, caption: ev.title })));
   m.appendChild(el("<h2>❖ " + ev.title + "</h2><p>" + ev.text + "</p>"));
   const bt = document.createElement("div"); bt.className = "btns"; m.appendChild(bt);
   ev.choices.forEach(c => addBtn(bt, c.label, "", () => resolveEvent(c)));
@@ -295,24 +319,25 @@ function resolveEvent(c) {
 
 /* ---------- Phase 3: Rest ---------- */
 function startRest() {
-  S.phase = "rest";
+  S.phase = "rest"; lastShop = "home";
   renderRest();
 }
 function renderRest() {
   renderTop(); clearMain();
   const m = $("main");
+  m.appendChild(el(stage({ shop: lastShop, left: "player", dim: true, caption: "ช่วงพักผ่อน" })));
   m.appendChild(el("<h2>☕ พักผ่อน</h2><p>เลือกทำได้อีก <b>" + S.restLeft + "</b> อย่างก่อนเริ่มเวฟถัดไป</p>"));
   const bt = document.createElement("div"); bt.className = "btns"; m.appendChild(bt);
   const out = S.restLeft <= 0;
-  addBtn(bt, "นอนหลับ", "HP +20 · Sanity +15 · ฟรี", () => rest(() => { heal(S, 20); sanity(S, 15); log("คุณงีบหลับในห้องเช่า HP +20, Sanity +15", "good"); }), out);
-  addBtn(bt, "กินข้าวร้านประจำ", "−20 Ahn · HP +30", () => rest(() => { S.ahn -= 20; heal(S, 30); log("อิ่มอร่อย HP +30", "good"); }), out || S.ahn < 20);
-  addBtn(bt, "จิบชาเงียบๆ", "−15 Ahn · Sanity +25", () => rest(() => { S.ahn -= 15; sanity(S, 25); log("ใจสงบลง Sanity +25", "good"); }), out || S.ahn < 15);
-  addBtn(bt, "ฝึกซ้อม", "−45 Ahn · พลังโจมตี +1", () => rest(() => { S.ahn -= 45; S.atk += 1; log("ฝีมือดีขึ้น พลังโจมตี +1", "good"); }), out || S.ahn < 45);
-  addBtn(bt, "ซื้อเสื้อเกราะ", "−55 Ahn · เกราะ +1", () => rest(() => { S.ahn -= 55; S.def += 1; log("เกราะ +1", "good"); }), out || S.ahn < 55);
+  addBtn(bt, "นอนหลับ", "HP +20 · Sanity +15 · ฟรี", () => rest("home", () => { heal(S, 20); sanity(S, 15); log("คุณงีบหลับในห้องเช่า HP +20, Sanity +15", "good"); }), out);
+  addBtn(bt, "กินข้าวร้านประจำ", "−20 Ahn · HP +30", () => rest("diner", () => { S.ahn -= 20; heal(S, 30); log("อิ่มอร่อย HP +30", "good"); }), out || S.ahn < 20);
+  addBtn(bt, "จิบชาเงียบๆ", "−15 Ahn · Sanity +25", () => rest("tea", () => { S.ahn -= 15; sanity(S, 25); log("ใจสงบลง Sanity +25", "good"); }), out || S.ahn < 15);
+  addBtn(bt, "ฝึกซ้อม", "−45 Ahn · พลังโจมตี +1", () => rest("gym", () => { S.ahn -= 45; S.atk += 1; log("ฝีมือดีขึ้น พลังโจมตี +1", "good"); }), out || S.ahn < 45);
+  addBtn(bt, "ซื้อเสื้อเกราะ", "−55 Ahn · เกราะ +1", () => rest("armor", () => { S.ahn -= 55; S.def += 1; log("เกราะ +1", "good"); }), out || S.ahn < 55);
   const nb = document.createElement("div"); nb.className = "btns"; m.appendChild(nb);
   addBtn(nb, S.wave >= MAX_WAVE ? "จบวันสุดท้าย →" : "จบการพัก → เวฟถัดไป", "", nextWave);
 }
-function rest(fn) { S.restLeft--; fn(); save(); renderRest(); }
+function rest(shop, fn) { lastShop = shop; S.restLeft--; fn(); save(); renderRest(); }
 function nextWave() {
   if (S.wave >= MAX_WAVE) return victory();
   S.wave++; save(); startBattle();
@@ -323,6 +348,7 @@ function gameOver() {
   localStorage.removeItem(SAVE_KEY);
   clearMain(); renderTop();
   const m = $("main");
+  m.appendChild(el(stage({ dim: true, caption: "ซอยมืด" })));
   m.appendChild(el("<h2>จุดจบในตรอกมืด</h2><p>คุณล้มลงในเวฟที่ " + S.wave + " เมืองนี้ไม่เคยสนใจว่าใครหายไป</p>"));
   const bt = document.createElement("div"); bt.className = "btns"; m.appendChild(bt);
   addBtn(bt, "เริ่มใหม่", "", resetGame);
@@ -331,6 +357,7 @@ function victory() {
   localStorage.removeItem(SAVE_KEY);
   clearMain(); renderTop();
   const m = $("main");
+  m.appendChild(el(stage({ left: "player", caption: "อีกวันหนึ่งใน The City" })));
   m.appendChild(el("<h2>รอดครบ 10 เวฟ</h2><p>คุณมีชีวิตรอดมาได้อีกวัน บางทีนั่นก็เป็นชัยชนะเพียงพอสำหรับคนธรรมดาของ The City</p>"));
   const bt = document.createElement("div"); bt.className = "btns"; m.appendChild(bt);
   addBtn(bt, "เล่นอีกครั้ง", "", resetGame);
