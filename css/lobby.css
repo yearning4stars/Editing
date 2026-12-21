@@ -1,0 +1,42 @@
+/* หน้า Lobby: ใบสมัครงาน */
+#lobby{position:absolute;inset:0;z-index:60;overflow-y:auto;display:flex;justify-content:center;
+  background:radial-gradient(ellipse at 50% 20%,rgba(20,18,24,.78),rgba(5,4,6,.96)),url("../assets/bg/battle2.webp") center/cover no-repeat}
+.lb-wrap{width:min(860px,100%);padding:14px 12px 18px;margin:auto 0;display:flex;flex-direction:column;gap:10px}
+.lb-title{text-align:center}
+.lb-title h1{margin:0;font-size:2rem;letter-spacing:.3em;color:var(--gold);text-shadow:0 0 12px #000}
+.lb-title small{color:var(--dim)}
+.lb-paper{background:#d9cdb4;color:#2a211a;padding:14px 18px;box-shadow:0 6px 24px #000;border:1px solid #8c7b5a;transform:rotate(-.25deg)}
+.lb-paper h3{margin:10px 0 6px;color:#5a2a22;font-size:.95rem;border-bottom:1px solid #a89a78;padding-bottom:2px}
+.lb-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.lb-row label{flex:2 1 220px;font-size:.8rem;color:#5a4a3a}
+.lb-row input{display:block;width:100%;background:transparent;border:0;border-bottom:2px solid #5a4a3a;color:#1d1510;font:inherit;font-size:1.1rem;padding:2px 2px;margin:0}
+.lb-pos{flex:1 1 180px;font-size:.8rem;color:#5a4a3a}.lb-pos b{display:block;color:#1d1510;font-size:1rem}
+.lb-jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lb-reasons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lb-job,.lb-reason{background:#e9dfca;color:#2a211a;border:1px solid #a89a78;padding:6px 8px;text-align:left}
+.lb-job:hover:not(:disabled),.lb-reason:hover:not(:disabled){background:#f1e8d4;border-color:#5a2a22;color:#2a211a}
+.lb-job b,.lb-reason b{display:block;font-size:.88rem}
+.lb-job small,.lb-reason small{display:block;color:#6a5a48;font-size:.72rem}
+.lb-job .ic{float:right;font-size:1.2rem}
+.lb-job.on,.lb-reason.on{background:#f4e2b0;border:2px solid #8a2a22;color:#2a211a}
+.lb-detail{margin-top:6px;font-size:.85rem;background:rgba(255,255,255,.3);padding:6px 8px;border-left:3px solid #8a2a22}
+.lb-detail .perk{color:#8a2a22;font-weight:700;margin-top:2px}
+.lb-sum{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;color:#6a5a48;align-items:center}
+.lb-sum span.up{color:#8a2a22;font-weight:700}
+.lb-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.lb-actions button{min-width:180px;padding:10px 18px;font-size:1rem}
+.lb-actions .primary{background:#7a231c;border-color:#c0392b}
+.lb-actions .primary:hover{background:#9a2c24}
+.lb-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);font-size:3rem;font-weight:800;color:#c0392b;border:6px solid #c0392b;padding:6px 22px;background:rgba(0,0,0,.5);letter-spacing:.1em;animation:stamp .35s ease-out both;pointer-events:none}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
+
+@media(max-width:700px){
+  .lb-title h1{font-size:1.4rem}.lb-title small{font-size:.7rem}
+  .lb-paper{padding:8px 10px}.lb-paper h3{margin:6px 0 4px;font-size:.85rem}
+  .lb-jobs{grid-template-columns:repeat(2,1fr);gap:4px}.lb-reasons{grid-template-columns:repeat(2,1fr);gap:4px}
+  .lb-job,.lb-reason{padding:4px 6px}.lb-job small{display:none}.lb-reason small{font-size:.65rem}
+  .lb-detail{font-size:.75rem;padding:4px 6px}
+  .lb-actions button{min-width:140px;padding:8px 10px}
+  .lb-stamp{font-size:1.8rem}
+}
+@media(max-height:520px){.lb-title{display:none}}

@@ -58,7 +58,7 @@ G.UI = {
     G.$("btnBag").textContent = "🎒 กระเป๋า" + (S.points > 0 ? " (" + S.points + ")" : "");
     const inBattle = S.phase === "battle" && G.B && !G.B.over;
     G.$("statusbar").innerHTML =
-      '<div class="sline"><span><b>ตัวเรา</b> · เลเวล ' + S.level + ' <small class="dim">(' + S.xp + "/" + P.xpNeed(S.level) + " XP)</small></span>" +
+      '<div class="sline"><span><b>' + (S.name || "ตัวเรา").replace(/</g, "&lt;") + '</b> · เลเวล ' + S.level + ' <small class="dim">(' + S.xp + "/" + P.xpNeed(S.level) + " XP)</small></span>" +
       '<span class="r">Ahn <b class="l-gold">' + S.ahn + "</b> · Sanity <b>" + S.sp + "</b> (หัว " + Math.round(P.headChance() * 100) + "%) · เกราะ " + P.armor() + " (-" + P.armorPct() + "%)</span></div>" +
       this.bar("hp", S.hp, P.maxHp(), "HP " + Math.round(S.hp * 10) / 10 + " / " + P.maxHp()) +
       (inBattle ? this.bar("en", S.energy, P.maxEnergy(), "พลังงาน " + S.energy + " / " + P.maxEnergy()) : "");
