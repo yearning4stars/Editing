@@ -109,3 +109,58 @@
 .cpip{display:inline-block;opacity:0;animation:cflip .35s forwards}
 .cpip.h{color:var(--gold)}.cpip.t{color:#777}
 @keyframes cflip{0%{opacity:0;transform:rotateY(90deg) scale(1.6)}100%{opacity:1;transform:none}}
+
+/* ---------- หน้าเหตุการณ์ (ซ้าย: ภาพในกรอบ / ขวา: ข้อความ + ตัวเลือก) ---------- */
+#eventview{position:absolute;inset:0;z-index:8;background:#0a0809 radial-gradient(ellipse at 30% 20%,#1d1517,#070506);display:flex;flex-direction:column;overflow:hidden}
+.ev-top{display:flex;gap:16px;align-items:center;padding:8px 18px;background:#140e10;border-bottom:1px solid var(--line);font-size:.95rem}
+.ev-top .r{margin-left:auto}
+.ev-top span{color:var(--dim)}
+.ev-body{flex:1;min-height:0;display:flex;gap:22px;padding:18px 22px;align-items:stretch}
+.ev-frame{flex:1.15;min-width:0;position:relative;border:3px solid #6b5636;border-radius:6px;box-shadow:0 0 0 2px #1a1209,0 6px 22px #000;background:#000;overflow:hidden;align-self:center;aspect-ratio:16/10;max-height:100%}
+.ev-scene{position:absolute;inset:0}
+.ev-scene .fig{bottom:4%;height:74%}.ev-scene .fig.left{left:8%}.ev-scene .fig.right{right:12%}
+.ev-scene .enemies{right:3%;bottom:4%;height:74%;max-width:62%}
+.ev-scene .efig.npc{padding-top:30px}
+.ev-cap{position:absolute;left:0;right:0;bottom:0;padding:5px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:var(--gold);font-size:.95rem}
+.ev-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding-right:4px}
+.ev-title{font-size:1.7rem;line-height:1.2;color:#fff;margin:0}
+.ev-text{font-size:1.1rem;line-height:1.6;color:#eadfce}
+.ev-text .gain{margin-top:8px;color:var(--gold);font-weight:700}
+.ev-choices{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.ev-choice{text-align:left;padding:11px 14px;background:#2d2d2d;border:1px solid #555;font-size:1.05rem;position:relative}
+.ev-choice b{display:block;font-weight:600}
+.ev-choice small{display:block;color:#b8ab9a;font-size:.85rem;margin-top:2px}
+.ev-choice:hover:not(:disabled){background:#3d3a33;border-color:var(--gold)}
+.ev-choice.check{border-color:#7a5aa8;background:#2a2234}
+.ev-choice .badge{float:right;background:#7a5aa8;color:#fff;font-size:.75rem;padding:1px 8px;border-radius:10px;margin-left:8px}
+
+/* กล่อง Skill Check */
+.sc{background:#1b1512;border:2px solid #6b5636;padding:10px 14px;text-align:center}
+.sc-head{color:var(--gold);font-size:1rem;margin-bottom:4px}
+.sc .cpips{font-size:2rem;letter-spacing:10px;margin:4px 0 8px}
+.sc-row{display:flex;justify-content:center;align-items:center;gap:14px}
+.sc-box{min-width:96px;padding:6px 10px;background:#0f0b0a;border:1px solid #4a3a2a;font-size:.85rem;color:var(--dim)}
+.sc-box b{display:block;font-size:2rem;line-height:1.1;color:#fff}
+.sc-arrow{font-size:2rem;color:#c0392b}
+.sc-res{margin-top:10px;padding:6px;font-size:1.5rem;font-weight:800;letter-spacing:.05em;background:#0f0b0a}
+.sc-res.pass{color:#6fd08a}.sc-res.fail{color:#e0574a}
+.late{opacity:0;animation:fadein .4s forwards}
+@keyframes fadein{to{opacity:1}}
+
+@media(max-width:800px){
+  .ev-top{font-size:.8rem;gap:8px;padding:6px 10px;flex-wrap:wrap}
+  .ev-body{flex-direction:column;padding:8px 10px;gap:8px}
+  .ev-frame{flex:none;width:100%;aspect-ratio:16/9;max-height:34vh;align-self:center}
+  .ev-title{font-size:1.25rem}.ev-text{font-size:1rem;line-height:1.5}
+  .ev-choice{padding:9px 11px;font-size:1rem}
+  .sc .cpips{font-size:1.6rem;letter-spacing:6px}.sc-res{font-size:1.2rem}.sc-box b{font-size:1.5rem}
+}
+@media(max-height:520px){
+  .ev-top{padding:3px 12px;font-size:.78rem}
+  .ev-body{flex-direction:row;padding:6px 12px;gap:12px}
+  .ev-frame{flex:1;width:auto;max-height:100%;aspect-ratio:16/10}
+  .ev-title{font-size:1.05rem}.ev-text{font-size:.88rem;line-height:1.4}
+  .ev-choice{padding:5px 9px;font-size:.88rem}.ev-choice small{font-size:.72rem}
+  .sc{padding:4px 8px}.sc .cpips{font-size:1.2rem;margin:0 0 3px}.sc-box b{font-size:1.1rem}.sc-box{padding:2px 8px}.sc-res{font-size:1rem;margin-top:4px;padding:2px}.sc-head{font-size:.8rem}
+}
+@media(max-width:800px){.ev-scene .efig.npc .elabel{display:none}.ev-scene .efig.npc{padding-top:0}}

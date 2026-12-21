@@ -71,6 +71,7 @@ G.UI = {
 
   /* ---------- ส่วนควบคุมล่างกลาง ---------- */
   clearMain() {
+    G.$("game").classList.remove("evmode"); G.$("eventview").hidden = true;
     G.$("popup").hidden = true; G.$("popup").innerHTML = "";
     G.$("infobox").hidden = true; G.$("order").hidden = true;
     G.$("main").innerHTML = "";
