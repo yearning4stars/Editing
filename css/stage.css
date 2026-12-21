@@ -83,3 +83,16 @@
 @keyframes slashfx{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:0;clip-path:inset(0 0 0 0)}}
 @keyframes piercefx{from{opacity:1;transform:translateX(-40px)}to{opacity:0;transform:translateX(30px)}}
 @keyframes bluntfx{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+
+/* ---------- มือถือแนวตั้ง ---------- */
+@media(max-width:700px) and (min-height:521px){
+  .fig{bottom:30%;height:36%}
+  .fig.left{left:3%}
+  .fig.right{right:6%}
+  .shopbox{bottom:30%;height:44%}
+  .enemies{right:2%;bottom:30%;height:36%;max-width:62%}
+  .clashbox{top:20%;gap:6px;padding:6px 8px;max-width:96vw}
+  .cside{min-width:84px}
+  .cpow{font-size:1.5rem}
+  .skipbtn{top:84px}
+}

@@ -7,14 +7,14 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;background:#000}
+html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;margin:0;overflow:hidden;background:#000}
 body{color:var(--text);font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;line-height:1.45;font-size:15px}
 h2,h3,h4{color:var(--gold);margin:0}
 h2{font-size:1.1rem;margin-bottom:4px}
 h3{font-size:.95rem;margin-bottom:6px}
 .dim{color:var(--dim)}
 
-#game{position:fixed;inset:0;overflow:hidden}
+#game{position:fixed;inset:0;overflow:hidden;height:100vh;height:100dvh;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #scene{position:absolute;inset:0}
 #hud{position:absolute;inset:0;pointer-events:none;z-index:5}
 #hud>*{pointer-events:auto}

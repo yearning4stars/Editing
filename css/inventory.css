@@ -22,3 +22,9 @@ button.slot.full{border-color:var(--gold)}
 .strow small{display:block;color:var(--dim)}
 
 @media(max-width:760px){.inv-wrap{grid-template-columns:1fr;grid-template-rows:auto repeat(2,minmax(0,1fr))}.slots{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){
+  #overlay{padding:6px}.inv-wrap{max-height:98dvh;gap:6px}
+  .inv-col{padding:6px}.inv-inspect{display:none}
+  .slots{grid-template-columns:repeat(4,1fr);gap:4px}button.slot{min-height:44px;font-size:.66rem}
+  .statpanel{font-size:.75rem}
+}
