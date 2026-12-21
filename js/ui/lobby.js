@@ -32,6 +32,8 @@ G.Lobby = {
         '<header class="lb-title"><h1>CITY DAYS</h1><small>สำนักงานจัดหางานเขตซอยหลัง · แบบฟอร์มรับสมัครคนทำงานรายวัน</small></header>' +
         '<div class="lb-paper">' +
           '<div class="lb-row"><label>ชื่อผู้สมัคร<input id="lbName" type="text" maxlength="24" value="' + sel.name.replace(/"/g, "&quot;") + '"></label>' +
+          '<div class="lb-photo"><label class="lb-ph" title="กดเพื่อใส่รูป">' + G.UI.ball("lb") + '<input id="lbFile" type="file" accept="image/*" hidden></label>' +
+          '<small>รูปติดใบสมัคร<br>' + (G.Avatar.get() ? '<a id="lbPhClear">ลบรูป</a>' : "กดวงกลมเพื่อใส่รูป<br>(ไม่ใส่ = หมายเลข " + G.Avatar.number() + ")") + '</small></div>' +
           '<div class="lb-pos">ตำแหน่งที่สมัคร<b>ผู้รอดชีวิตรายวัน · 10 วัน</b></div></div>' +
           "<h3>1. ประวัติการทำงานล่าสุด</h3>" +
           '<div class="lb-jobs">' + G.JOBS.map(j =>
@@ -50,6 +52,8 @@ G.Lobby = {
 
     lb.querySelectorAll("[data-job]").forEach(b => b.onclick = () => { this.keepName(); sel.job = b.dataset.job; this.render(); });
     lb.querySelectorAll("[data-reason]").forEach(b => b.onclick = () => { this.keepName(); sel.reason = b.dataset.reason; this.render(); });
+    G.$("lbFile").onchange = e => { const f = e.target.files[0]; if (!f) return; this.keepName(); G.Avatar.fromFile(f, ok => { if (!ok) alert("เปิดไฟล์รูปนี้ไม่ได้"); this.render(); }); };
+    const clr = G.$("lbPhClear"); if (clr) clr.onclick = () => { this.keepName(); G.Avatar.clear(); this.render(); };
     G.$("lbSubmit").onclick = () => this.submit();
     if (hasSave) G.$("lbContinue").onclick = () => this.continueGame(saved);
   },

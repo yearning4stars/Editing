@@ -3,7 +3,14 @@
 G.UI = {
   /* ---------- ภาพ ---------- */
   /* ใช้ PNG ที่ assets/<folder>/<id>.png ถ้ามี ไม่งั้นใช้ SVG สำรองจาก js/art/sprites.js */
+  /* ผู้เล่น = ลูกบอลกลม มีรูปที่ผู้เล่นใส่ หรือเลขลำดับในทีม (ถ้าไม่ใส่รูป) */
+  ball(cls) {
+    const img = G.Avatar.get();
+    return '<div class="ball' + (cls ? " " + cls : "") + (img ? "" : " num") + '">' +
+      (img ? '<img src="' + img + '" alt="">' : "<b>" + G.Avatar.number() + "</b>") + "</div>";
+  },
   art(id, folder) {
+    if (id === "player" && folder === "chars") return this.ball();
     const key = folder === "shops" ? "shop_" + id : id;
     return '<img src="assets/' + folder + "/" + id + '.png" alt="" onerror="G.UI.fallback(this,\'' + key + '\')">';
   },
