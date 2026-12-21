@@ -100,3 +100,12 @@
   .cpow{font-size:1.5rem}
   .skipbtn{top:84px}
 }
+
+/* เหตุการณ์: การ์ดเลือก 3 ใบ + ผลทอยเหรียญเช็กค่าสถานะ */
+.efig.npc:hover{filter:drop-shadow(0 0 8px var(--gold))}
+.efig.npc .elabel{font-size:.78rem;background:rgba(0,0,0,.6);padding:1px 6px}
+.check{text-align:center;margin:2px 0 4px;font-size:.9rem}
+.cpips{font-size:1.5rem;letter-spacing:6px;margin:2px 0}
+.cpip{display:inline-block;opacity:0;animation:cflip .35s forwards}
+.cpip.h{color:var(--gold)}.cpip.t{color:#777}
+@keyframes cflip{0%{opacity:0;transform:rotateY(90deg) scale(1.6)}100%{opacity:1;transform:none}}

@@ -20,6 +20,11 @@ G.UI = {
     if (o.shop) h += '<div class="shopbox">' + this.art(o.shop, "shops") + "</div>";
     if (o.left) h += '<div class="fig left">' + (o.pbar ? '<div class="bar hp pbar"><i style="width:' + Math.round(G.clamp(o.pbar.hp / o.pbar.max, 0, 1) * 100) + '%"></i></div>' : "") + this.art(o.left, "chars") + "</div>";
     if (o.right) h += '<div class="fig right">' + this.art(o.right, "chars") + "</div>";
+    if (o.npcs) {
+      h += '<div class="enemies n' + Math.min(o.npcs.length, 4) + ' npcs">';
+      o.npcs.forEach(n => { h += '<div class="efig npc" data-idx="' + n.idx + '"><div class="elabel">' + n.name + "</div>" + this.art(n.sprite, "chars") + "</div>"; });
+      h += "</div>";
+    }
     if (o.enemies) {
       const n = o.enemies.length;
       h += '<div class="enemies n' + Math.min(n, 4) + '">';
