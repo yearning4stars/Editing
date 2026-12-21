@@ -13,7 +13,7 @@ G.Rest = {
     const S = G.S;
     if (S.restLeft <= 0 || S.ahn < a.cost) return;
     S.restLeft--;
-    G.P.ahn(-a.cost);
+    G.P.ahn(-a.cost); G.Sfx.play(a.id === "gym" ? "levelup" : "heal");
     this.shop = a.shop;
     a.run();
     G.Save.save();

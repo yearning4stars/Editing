@@ -92,7 +92,7 @@ G.P = {
   buy(id) {
     const it = G.ITEMS[id];
     if (G.S.ahn < it.price) return false;
-    this.ahn(-it.price); this.addItem(id);
+    this.ahn(-it.price); this.addItem(id); G.Sfx.play("buy");
     return true;
   },
   /* ---------- คราฟ ---------- */
@@ -103,14 +103,14 @@ G.P = {
     if (!this.canCraft(r)) return false;
     Object.keys(r.need).forEach(id => this.removeItem(id, r.need[id]));
     this.ahn(-r.fee);
-    this.addItem(r.id, r.n);
+    this.addItem(r.id, r.n); G.Sfx.play("craft");
     G.log("คราฟ " + G.ITEMS[r.id].name + (r.n > 1 ? " ×" + r.n : "") + " สำเร็จ", "good");
     return true;
   },
   sellPrice(id) { return Math.max(1, Math.floor(G.ITEMS[id].price / 2)); },
   sell(id) {
     if (!this.removeItem(id)) return false;
-    this.ahn(this.sellPrice(id));
+    this.ahn(this.sellPrice(id)); G.Sfx.play("buy");
     return true;
   }
 };

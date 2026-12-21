@@ -6,6 +6,12 @@
   G.$("btnLog").onclick = () => { G.$("logbox").classList.toggle("on"); };
   G.$("btnMenu").onclick = () => { G.$("menu").hidden = !G.$("menu").hidden; };
 
+  // เสียงเอฟเฟค: กดปุ่มทุกปุ่ม + ตัวเลื่อนระดับเสียง
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (b && !b.disabled) G.Sfx.play("click"); else G.Sfx.unlock(); }, true);
+  G.$("optVol").value = Math.round(G.Sfx.vol * 100);
+  G.$("optVol").oninput = e => { G.Sfx.setVol(e.target.value / 100); };
+  G.$("optVol").onchange = () => G.Sfx.play("coin");
+
   // ตัวเลือกเปิด/ปิดอนิเมชันการต่อสู้ (จำค่าไว้)
   try { G.Settings.anim = localStorage.getItem("citydays_anim") !== "0"; } catch (e) {}
   G.$("optAnim").checked = G.Settings.anim;

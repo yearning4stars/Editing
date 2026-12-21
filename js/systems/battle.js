@@ -293,6 +293,7 @@ G.Battle = {
     const lv = G.P.gainXp(L.xp);
     G.log("ชนะ! Ahn +" + L.ahn + ", XP +" + L.xp, "good");
     lv.forEach(m => G.log(m, "gold"));
+    G.Sfx.play("victory"); if (lv.length) G.Sfx.play("levelup", 900);
     S.phase = "event";
     G.Save.save();
 

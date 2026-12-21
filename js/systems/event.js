@@ -87,6 +87,8 @@ G.Event = {
     const ok = heads >= c.check.need;
     const r = ok ? c.win : c.lose;
     const eff = this.apply(ok ? r.fx : null);
+    for (let i = 0; i < n; i++) G.Sfx.play("coin", i * 300);
+    G.Sfx.play(ok ? "pass" : "fail", n * 300 + 600);
     const pips = flips.map((h, i) => '<span class="cpip ' + (h ? "h" : "t") + '" style="animation-delay:' + (i * 0.3) + 's">' + (h ? "●" : "○") + "</span>").join("");
     const t = n * 0.3 + 0.3;
     const html =

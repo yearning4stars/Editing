@@ -25,6 +25,7 @@
         <h4>CITY DAYS</h4>
         <button id="btnReset" class="small">เริ่มเกมใหม่</button>
         <label class="opt"><input type="checkbox" id="optAnim" checked> อนิเมชันการต่อสู้</label>
+        <label class="opt">🔊 เสียงเอฟเฟค <input type="range" id="optVol" min="0" max="100" step="5" style="width:110px"></label>
         <small>เกมแฟนเมด ธีม Project Moon ช่วง Limbus Company Canto 10<br>แฟนเกมไม่เป็นทางการ ไม่เกี่ยวข้องกับ Project Moon</small>
       </div>
     </div>
@@ -58,6 +59,8 @@
 <!-- ลำดับสคริปต์สำคัญ: core → data → art → state → systems → ui → main -->
 <script src="js/core/util.js"></script>
 <script src="js/core/config.js"></script>
+<script src="js/data/sfx.js"></script>
+<script src="js/core/sfx.js"></script>
 <script src="js/data/skills.js"></script>
 <script src="js/data/items.js"></script>
 <script src="js/data/enemies.js"></script>

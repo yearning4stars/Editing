@@ -34,6 +34,7 @@ G.Flow = {
   },
 
   gameOver() {
+    G.Sfx.play("defeat");
     G.Save.clear();
     G.S.phase = "end";
     G.UI.top();
@@ -44,6 +45,7 @@ G.Flow = {
   },
 
   victory() {
+    G.Sfx.play("victory");
     G.Save.clear();
     G.S.phase = "end";
     G.UI.top();

@@ -67,7 +67,7 @@ G.Lobby = {
     const lb = G.$("lobby");
     const stamp = document.createElement("div");
     stamp.className = "lb-stamp"; stamp.textContent = "รับเข้าทำงาน";
-    lb.appendChild(stamp);
+    lb.appendChild(stamp); G.Sfx.play("stamp");
     setTimeout(() => { this.close(); G.Flow.begin({ name, job, reason }); }, 900);
   },
 

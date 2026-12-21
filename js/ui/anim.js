@@ -94,6 +94,7 @@ G.Anim = {
         break;
 
       case "heal":
+        G.Sfx.play("heal");
         this.setBar(ctx, "p", e.hpAfter, e.maxHp);
         this.float(ctx, "p", "+" + e.amount, "heal");
         await this.sleep(500);
@@ -101,6 +102,7 @@ G.Anim = {
 
       case "clash_begin": {
         ctx.clashUid = e.uid;
+        G.Sfx.play("clash");
         const cx = this.stageCenterX(ctx);
         this.moveTo(ctx, "p", cx, -46);
         this.moveTo(ctx, e.uid, cx, 46);
@@ -124,6 +126,7 @@ G.Anim = {
         const roll = (el, hd, n) => { el.textContent = "?"; hd.textContent = new Array(n + 1).join("◌"); };
         roll(q("#pPow"), q("#pHd"), e.pCoins); roll(q("#ePow"), q("#eHd"), e.eCoins);
         q("#cVs").textContent = "⚔";
+        for (let i = 0; i < Math.max(e.pCoins, e.eCoins); i++) G.Sfx.play("coin", i * 70);
         await this.sleep(350);
         q("#pPow").textContent = e.pPower; q("#ePow").textContent = e.ePower;
         q("#pHd").textContent = this.heads(e.pHeads, e.pCoins); q("#eHd").textContent = this.heads(e.eHeads, e.eCoins);
@@ -135,6 +138,7 @@ G.Anim = {
           const win = e.winner === "p" ? sides[0] : sides[1], lose = e.winner === "p" ? sides[1] : sides[0];
           win.classList.add("win"); lose.classList.add("lose");
           q("#cVs").textContent = e.winner === "p" ? "◀ ชนะ" : "ชนะ ▶";
+          G.Sfx.play(e.winner === "p" ? "clash_win" : "clash_lose");
           q("#cVs").classList.add("flash");
           const pips = lose.querySelectorAll(".pip:not(.broken)");
           if (pips.length) pips[pips.length - 1].classList.add("broken");
@@ -172,9 +176,13 @@ G.Anim = {
         this.strike(attacker, e.to === "p" ? -1 : 1);
         await this.sleep(110);
         if (e.dodged) {
+          G.Sfx.play("dodge");
           this.float(ctx, "p", "หลบ!", "dodge");
           this.dodge(target);
         } else {
+          G.Sfx.play("hit_" + (e.type || "slash"));
+          if (e.crit) G.Sfx.play("crit", 80);
+          if (e.to === "p") G.Sfx.play("hurt_p", 60);
           this.fx(ctx, e.to, e.type);
           this.hurt(target);
           const txt = "-" + e.dmg + (e.crit ? " CRIT!" : "") + (e.mult > 1 ? " จุดอ่อน" : e.mult < 1 ? " ต้านทาน" : "");
@@ -186,6 +194,7 @@ G.Anim = {
       }
 
       case "down": {
+        G.Sfx.play("down");
         const f = this.fig(ctx, e.uid);
         if (f) f.classList.add("dead");
         document.querySelectorAll('.oitem[data-id="' + e.uid + '"]').forEach(x => x.classList.add("dead"));
