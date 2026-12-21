@@ -95,6 +95,18 @@ G.P = {
     this.ahn(-it.price); this.addItem(id);
     return true;
   },
+  /* ---------- คราฟ ---------- */
+  canCraft(r) {
+    return G.S.ahn >= r.fee && Object.keys(r.need).every(id => this.count(id) >= r.need[id]);
+  },
+  craft(r) {
+    if (!this.canCraft(r)) return false;
+    Object.keys(r.need).forEach(id => this.removeItem(id, r.need[id]));
+    this.ahn(-r.fee);
+    this.addItem(r.id, r.n);
+    G.log("คราฟ " + G.ITEMS[r.id].name + (r.n > 1 ? " ×" + r.n : "") + " สำเร็จ", "good");
+    return true;
+  },
   sellPrice(id) { return Math.max(1, Math.floor(G.ITEMS[id].price / 2)); },
   sell(id) {
     if (!this.removeItem(id)) return false;

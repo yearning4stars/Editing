@@ -53,6 +53,7 @@ assets/
 | แก้กิจกรรมตอนพัก | `js/data/rest.js` |
 | ปรับสูตรค่าสถานะ (HP, คริ, หลบ) | `js/systems/player.js` |
 | ปรับกติกาการต่อสู้/Clash | `js/systems/battle.js` |
+| เพิ่ม/แก้สูตรคราฟ (วัตถุดิบ ค่าแรง ของที่ได้) | `js/data/recipes.js` (ไอเทมใหม่ใส่ที่ `js/data/items.js`) |
 | ปรับหน้าตาอนิเมชัน | `js/ui/anim.js` + `css/stage.css` |
 | ปรับเลย์เอาต์ UI จอเดียว (ปุ่ม/แผงล่าง/ลำดับเทิร์น) | `index.html` + `css/base.css` + `css/battle.css` |
 | ปรับความยากภาพรวม | `js/data/enemies.js` (`ENEMY_POWER_MULT`, `BOSS_POWER`, `WAVE_SCALE`) |

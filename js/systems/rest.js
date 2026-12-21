@@ -30,6 +30,7 @@ G.Rest = {
     G.REST_ACTIONS.forEach(a => G.UI.addBtn(bt, a.label, a.sub, () => this.act(a), S.restLeft <= 0 || S.ahn < a.cost));
     const nb = G.UI.btns(m);
     G.UI.addBtn(nb, "🛒 ไปร้านค้า", "ซื้อ/ขายของ", () => this.openShop());
+    G.UI.addBtn(nb, "🔨 คราฟ", "ทำของจากวัตถุดิบ", () => this.openCraft());
     G.UI.addBtn(nb, "🎒 กระเป๋า", S.points > 0 ? "มีแต้มอัปเกรด " + S.points : "", () => G.Inventory.open());
     G.UI.addBtn(nb, S.wave >= G.CONFIG.MAX_WAVE ? "จบวันสุดท้าย →" : "จบการพัก → เวฟถัดไป", "", () => G.Flow.nextWave());
   },
@@ -39,6 +40,50 @@ G.Rest = {
     G.UI.setScene({ shop: G.SHOP_SCENE, left: "player", dim: true, caption: "ร้านค้า" });
     G.$("overlay").hidden = false;
     this.renderShop();
+  },
+  /* คราฟ: หน้าต่างกลางจอ ไม่เสียแอ็กชัน */
+  openCraft() {
+    G.UI.setScene({ shop: "home", left: "player", dim: true, caption: "คราฟของ" });
+    G.$("overlay").hidden = false;
+    this.renderCraft();
+  },
+  renderCraft() {
+    const S = G.S, P = G.P;
+    G.UI.top();
+    const ov = G.$("overlay"); ov.innerHTML = "";
+    const wrap = document.createElement("div"); wrap.className = "inv-wrap shopwrap"; ov.appendChild(wrap);
+    const head = document.createElement("div"); head.className = "shophead";
+    head.innerHTML = "<h2>🔨 คราฟของ</h2><span class='gold'>Ahn: <b>" + S.ahn + "</b></span>";
+    G.UI.addBtn(head, "✕ ปิด", "", () => this.closeShop());
+    wrap.appendChild(head);
+
+    const c1 = document.createElement("section"); c1.className = "inv-col"; wrap.appendChild(c1);
+    c1.appendChild(G.el("<h3>สูตร</h3>"));
+    const rl = document.createElement("div"); rl.className = "inv-list"; c1.appendChild(rl);
+    G.RECIPES.forEach(r => {
+      const it = G.ITEMS[r.id];
+      const need = Object.keys(r.need).map(id => {
+        const ok = P.count(id) >= r.need[id];
+        return '<span class="' + (ok ? "l-good" : "l-bad") + '">' + G.ITEMS[id].name + " " + P.count(id) + "/" + r.need[id] + "</span>";
+      }).join(" · ");
+      const row = document.createElement("div"); row.className = "prow";
+      row.innerHTML = "<span><b>" + it.name + (r.n > 1 ? " ×" + r.n : "") + "</b><small>" + it.desc + "</small><small>" + need + (r.fee ? " · ค่าแรง " + r.fee + " Ahn" : "") + "</small></span>";
+      const b = document.createElement("button");
+      b.textContent = "คราฟ"; b.disabled = !P.canCraft(r);
+      b.onclick = () => { P.craft(r); G.Save.save(); this.renderCraft(); };
+      row.appendChild(b); rl.appendChild(row);
+    });
+
+    const c2 = document.createElement("section"); c2.className = "inv-col"; wrap.appendChild(c2);
+    c2.appendChild(G.el("<h3>วัตถุดิบที่มี</h3>"));
+    const ml = document.createElement("div"); ml.className = "inv-list"; c2.appendChild(ml);
+    const mats = Object.keys(S.inv).filter(id => G.ITEMS[id].type === "material");
+    if (!mats.length) ml.appendChild(G.el("<p class='dim'>ยังไม่มีวัตถุดิบ — ได้จากการเอาชนะศัตรู</p>"));
+    mats.forEach(id => {
+      const row = document.createElement("div"); row.className = "prow";
+      row.innerHTML = "<span><b>" + G.ITEMS[id].name + " ×" + S.inv[id] + "</b><small>" + G.ITEMS[id].desc + "</small></span>";
+      ml.appendChild(row);
+    });
   },
   closeShop() {
     G.$("overlay").hidden = true;
