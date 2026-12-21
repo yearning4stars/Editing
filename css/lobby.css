@@ -1,50 +1,91 @@
-/* หน้า Lobby: ใบสมัครงาน */
-#lobby{position:absolute;inset:0;z-index:60;overflow-y:auto;display:flex;justify-content:center;
-  background:radial-gradient(ellipse at 50% 20%,rgba(20,18,24,.78),rgba(5,4,6,.96)),url("../assets/bg/battle2.webp") center/cover no-repeat}
-.lb-wrap{width:min(860px,100%);padding:14px 12px 18px;margin:auto 0;display:flex;flex-direction:column;gap:10px}
-.lb-title{text-align:center}
-.lb-title h1{margin:0;font-size:2rem;letter-spacing:.3em;color:var(--gold);text-shadow:0 0 12px #000}
-.lb-title small{color:var(--dim)}
-.lb-paper{background:#d9cdb4;color:#2a211a;padding:14px 18px;box-shadow:0 6px 24px #000;border:1px solid #8c7b5a;transform:rotate(-.25deg)}
-.lb-paper h3{margin:10px 0 6px;color:#5a2a22;font-size:.95rem;border-bottom:1px solid #a89a78;padding-bottom:2px}
-.lb-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
-.lb-row label{flex:2 1 220px;font-size:.8rem;color:#5a4a3a}
-.lb-row input{display:block;width:100%;background:transparent;border:0;border-bottom:2px solid #5a4a3a;color:#1d1510;font:inherit;font-size:1.1rem;padding:2px 2px;margin:0}
-.lb-pos{flex:1 1 180px;font-size:.8rem;color:#5a4a3a}.lb-pos b{display:block;color:#1d1510;font-size:1rem}
-.lb-jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.lb-reasons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.lb-job,.lb-reason{background:#e9dfca;color:#2a211a;border:1px solid #a89a78;padding:6px 8px;text-align:left}
-.lb-job:hover:not(:disabled),.lb-reason:hover:not(:disabled){background:#f1e8d4;border-color:#5a2a22;color:#2a211a}
-.lb-job b,.lb-reason b{display:block;font-size:.88rem}
-.lb-job small,.lb-reason small{display:block;color:#6a5a48;font-size:.72rem}
-.lb-job .ic{float:right;font-size:1.2rem}
-.lb-job.on,.lb-reason.on{background:#f4e2b0;border:2px solid #8a2a22;color:#2a211a}
-.lb-detail{margin-top:6px;font-size:.85rem;background:rgba(255,255,255,.3);padding:6px 8px;border-left:3px solid #8a2a22}
-.lb-detail .perk{color:#8a2a22;font-weight:700;margin-top:2px}
-.lb-sum{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;color:#6a5a48;align-items:center}
-.lb-sum span.up{color:#8a2a22;font-weight:700}
+/* หน้า Lobby: ใบสมัครงานบนกระดาษขาว (สไตล์ฟอร์ม Fixer) + กล้อง 3 มิติตามเมาส์ */
+#lobby{--cx:0;--cy:0;--gx:50%;--gy:30%;position:absolute;inset:0;z-index:60;overflow:hidden;background:#050405;font-family:"Mali","Sarabun",system-ui,sans-serif}
+.lb-bg{position:absolute;inset:-6%;background:radial-gradient(ellipse at 50% 30%,rgba(10,8,12,.35),rgba(3,2,4,.92)),url("../assets/bg/battle2.webp") center/cover no-repeat;
+  transform:translate(calc(var(--cx)*-26px),calc(var(--cy)*-18px)) scale(1.05);will-change:transform}
+.lb-stage{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;perspective:1200px;perspective-origin:50% 40%;display:flex;padding:14px 10px 22px}
+.lb-scene{position:relative;width:min(900px,100%);margin:auto;transform-style:preserve-3d;will-change:transform;transform-origin:50% 45%}
+.lb-sheet{position:absolute;inset:0;background:#e9e9e4;border:3px solid #111;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.lb-sheet.s1{transform:translateZ(-22px) translate(calc(var(--cx)*-6px),6px) rotate(1.1deg)}
+.lb-sheet.s2{transform:translateZ(-46px) translate(calc(var(--cx)*-12px),12px) rotate(-1.6deg);background:#cfcfc8}
+.lb-paper{position:relative;background:#fbfbfa;color:#111;border:3px solid #111;border-radius:8px;padding:14px 22px 14px;box-shadow:0 20px 50px rgba(0,0,0,.7),inset 0 0 40px rgba(0,0,0,.06);transform:translateZ(0)}
+.lb-gloss{position:absolute;inset:0;border-radius:6px;pointer-events:none;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.55),rgba(255,255,255,0) 45%),linear-gradient(115deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.07))}
+
+/* หัวกระดาษ */
+.lb-head{display:flex;align-items:center;gap:12px;padding-bottom:8px;border-bottom:4px solid #000;margin-bottom:12px}
+.lb-logo{width:46px;height:46px;flex:none}
+.lb-head h1{margin:0;font:700 1.9rem/1 "Kanit","Sarabun",sans-serif;letter-spacing:.04em;color:#000}
+.lb-head small{color:#555;font-size:.8rem}
+.lb-money{margin-left:auto;background:#000;color:#ffd978;padding:4px 12px;border-radius:16px;font:600 1rem "Kanit",sans-serif;white-space:nowrap}
+.lb-money b{font-size:1.2rem}
+
+/* ป้ายหัวข้อสีดำ */
+.lb-lab{display:flex;align-items:flex-end;margin:8px 0 4px}
+.lb-lab span{background:#000;color:#fff;padding:2px 26px 2px 12px;font:600 .95rem/1.3 "Kanit",sans-serif;letter-spacing:.04em;clip-path:polygon(0 0,100% 0,90% 100%,0 100%);white-space:nowrap}
+.lb-lab small{font-weight:400;opacity:.7;font-size:.72rem;margin-left:4px}
+.lb-lab::after{content:"";flex:1;border-bottom:4px solid #000;margin-bottom:0}
+.lb-hint{color:#aaa;font:500 .72rem "Kanit",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+
+/* ช่องกรอก (สีเทา ตัวหนังสือลายมือ) */
+.lb-field{display:block;width:100%;background:#ddd;border:0;padding:5px 10px;text-align:center;font:500 1rem "Mali",sans-serif;color:#111;margin:0 0 4px;min-height:32px}
+input[type=text].lb-field{background:#ddd;color:#111;border:0;margin:0 0 4px;width:100%}
+input.lb-field:focus{outline:2px solid #000;background:#e8e8e8}
+
+/* รูปติดบัตร */
+.lb-top{display:flex;gap:18px;align-items:flex-start}
+.lb-fields{flex:1.5;min-width:0}
+.lb-photo{flex:1;min-width:140px;max-width:240px;text-align:center}
+.lb-photo small{display:block;color:#777;font-size:.7rem;margin-top:3px}
+.lb-photo a{color:#900;text-decoration:underline;cursor:pointer}
+.lb-frame{display:block;margin:4px auto 0;width:150px;height:150px;border:5px solid #000;border-radius:8px;background:#3a3a3a repeating-linear-gradient(45deg,#444 0 2px,#383838 2px 4px);cursor:pointer;display:flex;align-items:center;justify-content:center;transform:rotate(1deg)}
+.ball.lb{height:112px;width:112px;margin:0;border-width:3px;border-color:#ddd;box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.ball.lb.num b{font-size:3.2rem}
+
+/* สองคอลัมน์ */
+.lb-cols{display:flex;gap:24px;margin-top:12px;border-top:4px solid #000;padding-top:2px}
+.lb-col{flex:1;min-width:0}
+.lb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:#ddd;color:#111;border:0;border-radius:0;padding:5px 10px;margin:0 0 4px;font:500 .9rem "Mali",sans-serif;min-height:34px}
+.lb-row b{font-weight:600}
+.lb-row small{color:#555;font-size:.72rem;text-align:right}
+.lb-row:hover:not(:disabled){background:#cdd6df;border:0;color:#111}
+.lb-row.on{background:#9fb2c3;box-shadow:inset 4px 0 0 #000;color:#000}
+.lb-row.locked{opacity:.55}
+.lb-joblist{max-height:none}
+.lb-note{background:#ddd;padding:8px 10px;font:500 .85rem/1.5 "Mali",sans-serif;margin-top:6px}
+.lb-note .perk{color:#900;font-weight:700;margin-top:3px}
+.lb-sum{display:flex;flex-wrap:wrap;gap:2px 10px;font:500 .78rem "Mali",sans-serif;color:#777;margin-top:6px}
+.lb-sum .up{color:#900;font-weight:700}
+
+/* ท้ายกระดาษ + ปุ่ม */
+.lb-foot{margin-top:12px;text-align:center}
+.lb-submit-note{color:#aaa;font:600 .85rem "Kanit",sans-serif;letter-spacing:.06em;margin-bottom:6px}
 .lb-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.lb-actions button{min-width:180px;padding:10px 18px;font-size:1rem}
-.lb-actions .primary{background:#7a231c;border-color:#c0392b}
-.lb-actions .primary:hover{background:#9a2c24}
-.lb-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);font-size:3rem;font-weight:800;color:#c0392b;border:6px solid #c0392b;padding:6px 22px;background:rgba(0,0,0,.5);letter-spacing:.1em;animation:stamp .35s ease-out both;pointer-events:none}
+.lb-actions button{min-width:150px;padding:9px 16px;font:600 1rem "Kanit",sans-serif;background:#fff;color:#000;border:3px solid #000;border-radius:4px}
+.lb-actions button:hover:not(:disabled){background:#000;color:#fff;border-color:#000}
+.lb-actions .primary{background:#000;color:#fff}
+.lb-actions .primary:hover{background:#900;border-color:#900}
+
+/* รายการในร้านสำนักงาน */
+.lb-item{display:flex;align-items:center;gap:10px;padding:6px 10px;margin-bottom:5px;background:#ddd;color:#111}
+.lb-item .ic{font-size:1.4rem;flex:none}.lb-item .tx{flex:1;min-width:0}
+.lb-item b{display:block;font-size:.92rem}.lb-item small{display:block;color:#555;font-size:.74rem}
+.lb-item button{background:#000;color:#fff;border:0;border-radius:0;flex:none;min-width:84px;font-family:"Kanit",sans-serif}
+.lb-item button:hover:not(:disabled){background:#900}
+.lb-item button:disabled{background:#999;color:#eee}
+.lb-item em{color:#1d6b32;font-size:.8rem;font-style:normal;flex:none;font-weight:600}
+.lb-item.owned{opacity:.65}
+
+.lb-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);font:800 3rem "Kanit",sans-serif;color:#c0392b;border:6px solid #c0392b;padding:6px 22px;background:rgba(255,255,255,.88);letter-spacing:.1em;animation:stamp .35s ease-out both;pointer-events:none;z-index:5}
 @keyframes stamp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
 
 @media(max-width:700px){
-  .lb-title h1{font-size:1.4rem}.lb-title small{font-size:.7rem}
-  .lb-paper{padding:8px 10px}.lb-paper h3{margin:6px 0 4px;font-size:.85rem}
-  .lb-jobs{grid-template-columns:repeat(2,1fr);gap:4px}.lb-reasons{grid-template-columns:repeat(2,1fr);gap:4px}
-  .lb-job,.lb-reason{padding:4px 6px}.lb-job small{display:none}.lb-reason small{font-size:.65rem}
-  .lb-detail{font-size:.75rem;padding:4px 6px}
-  .lb-actions button{min-width:140px;padding:8px 10px}
+  .lb-stage{padding:8px 6px 14px}
+  .lb-paper{padding:10px 12px}
+  .lb-head h1{font-size:1.2rem}.lb-head small{font-size:.66rem}.lb-logo{width:34px;height:34px}.lb-money{font-size:.8rem;padding:3px 8px}
+  .lb-top{gap:8px}.lb-photo{min-width:104px}.lb-frame{width:100px;height:100px;border-width:4px}.ball.lb{height:72px;width:72px}.ball.lb.num b{font-size:2.2rem}
+  .lb-field{font-size:.85rem;min-height:28px;padding:3px 6px}.lb-lab span{font-size:.8rem}
+  .lb-cols{flex-direction:column;gap:2px}
+  .lb-row{padding:4px 8px;min-height:30px;font-size:.82rem}.lb-note{font-size:.76rem}
+  .lb-actions button{min-width:0;flex:1 1 100px;padding:8px 8px;font-size:.9rem}
   .lb-stamp{font-size:1.8rem}
 }
-@media(max-height:520px){.lb-title{display:none}}
-
-.lb-photo{flex:0 0 auto;text-align:center;font-size:.7rem;color:#5a4a3a;line-height:1.2}
-.lb-ph{display:block;cursor:pointer;margin:0 auto 2px}
-.ball.lb{height:72px;width:72px;border-width:3px;margin:0;box-shadow:0 2px 6px rgba(0,0,0,.5);border-color:#5a2a22}
-.ball.lb.num b{font-size:2rem}
-.lb-photo a{color:#8a2a22;text-decoration:underline;cursor:pointer}
-.lb-row{align-items:center}
-@media(max-width:700px){.ball.lb{height:56px;width:56px}.lb-photo small{font-size:.62rem}}
+@media(prefers-reduced-motion:reduce){.lb-bg{transform:scale(1.05)}}

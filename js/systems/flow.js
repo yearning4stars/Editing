@@ -20,6 +20,13 @@ G.Flow = {
     S.sp += r.sp || 0;
     Object.keys(j.inv || {}).forEach(id => S.inv[id] = (S.inv[id] || 0) + j.inv[id]);
     Object.keys(j.equip || {}).forEach(slot => S.equip[slot] = j.equip[slot]);
+    G.PERKS.filter(pk => G.Meta.hasPerk(pk.id)).forEach(pk => {      // อัปเกรดถาวรที่ซื้อไว้
+      const e = pk.effect;
+      S.ahn += e.ahn || 0; S.sp += e.sp || 0; S.points += e.points || 0;
+      Object.keys(e.stats || {}).forEach(k => S.stats[k] += e.stats[k]);
+      Object.keys(e.inv || {}).forEach(id => S.inv[id] = (S.inv[id] || 0) + e.inv[id]);
+      Object.keys(e.equip || {}).forEach(slot => { if (!S.equip[slot]) S.equip[slot] = e.equip[slot]; else G.P.addItem(e.equip[slot]); });
+    });
     G.P.clampHp();
     G.log(app.name + " ผ่านการคัดเลือก · อดีต: " + j.name + " · เหตุผล: " + r.name, "info");
     G.log("คุณคือคนธรรมดาคนหนึ่งใน The City ช่วงเวลาที่ Limbus Company ก้าวเข้าสู่ Canto 10 โลกรอบตัวไม่สงบ แต่ชีวิตก็ต้องไปต่อ", "info");
@@ -33,6 +40,11 @@ G.Flow = {
     G.Battle.start();
   },
 
+  /* ข้อความสรุปเงินสะสมที่ได้รับ */
+  payText(r) {
+    return "<p class='l-gold'>ค่าตอบแทนจากสำนักงาน: " + r.parts.map(x => x[0] + " +" + x[1]).join(" · ") + " = <b>+" + r.total + " Ahn</b> (รวมในคลัง " + G.Meta.ahn() + ")</p>";
+  },
+
   gameOver() {
     G.Sfx.play("defeat");
     G.Save.clear();
@@ -40,7 +52,7 @@ G.Flow = {
     G.UI.top();
     const m = G.UI.clearMain();
     G.UI.setScene({ dim: true, caption: "ซอยมืด" });
-    m.appendChild(G.el("<h2>จุดจบในตรอกมืด</h2><p>คุณล้มลงในเวฟที่ " + G.S.wave + " เมืองนี้ไม่เคยสนใจว่าใครหายไป</p>"));
+    m.appendChild(G.el("<h2>จุดจบในตรอกมืด</h2><p>คุณล้มลงในเวฟที่ " + G.S.wave + " เมืองนี้ไม่เคยสนใจว่าใครหายไป</p>" + this.payText(G.Meta.payout(G.S, false))));
     G.UI.addBtn(G.UI.btns(m), "เริ่มใหม่", "", () => this.reset());
   },
 
@@ -51,7 +63,7 @@ G.Flow = {
     G.UI.top();
     const m = G.UI.clearMain();
     G.UI.setScene({ left: "player", caption: "อีกวันหนึ่งใน The City" });
-    m.appendChild(G.el("<h2>รอดครบ 10 เวฟ</h2><p>คุณมีชีวิตรอดมาได้อีกวัน บางทีนั่นก็เป็นชัยชนะเพียงพอสำหรับคนธรรมดาของ The City</p>"));
+    m.appendChild(G.el("<h2>รอดครบ 10 เวฟ</h2><p>คุณมีชีวิตรอดมาได้อีกวัน บางทีนั่นก็เป็นชัยชนะเพียงพอสำหรับคนธรรมดาของ The City</p>" + this.payText(G.Meta.payout(G.S, true))));
     G.UI.addBtn(G.UI.btns(m), "เล่นอีกครั้ง", "", () => this.reset());
   }
 };

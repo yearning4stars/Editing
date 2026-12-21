@@ -50,3 +50,33 @@ G.Avatar = {
     fr.readAsDataURL(file);
   }
 };
+
+/* เงินสะสมข้ามรอบเล่น (ใช้ซื้อประวัติการทำงาน/อัปเกรดถาวรในหน้า Lobby) — เก็บแยกจากเซฟเกม */
+G.Meta = {
+  KEY: "citydays_meta", d: null,
+  load() {
+    if (this.d) return this.d;
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
+    if (!d || typeof d.ahn !== "number") d = { ahn: 100, jobs: [], perks: [], runs: 0, best: 0 };   // เงินสมทบแรกเข้า 100
+    d.jobs = d.jobs || []; d.perks = d.perks || [];
+    return (this.d = d);
+  },
+  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.d)); } catch (e) {} },
+  ahn() { return this.load().ahn; },
+  hasJob(j) { return !j.cost || this.load().jobs.includes(j.id); },
+  hasPerk(id) { return this.load().perks.includes(id); },
+  buyJob(j) { const d = this.load(); if (this.hasJob(j) || d.ahn < j.cost) return false; d.ahn -= j.cost; d.jobs.push(j.id); this.save(); return true; },
+  buyPerk(p) { const d = this.load(); if (this.hasPerk(p.id) || d.ahn < p.cost) return false; d.ahn -= p.cost; d.perks.push(p.id); this.save(); return true; },
+  /* จ่ายเงินตอบแทนเมื่อจบรอบเล่น คืนค่ารายการที่ได้ */
+  payout(S, won) {
+    const d = this.load();
+    const parts = [["ผ่านมาถึงเวฟ " + S.wave, S.wave * 8]];
+    if (S.wave >= 5) parts.push(["ผ่านบอสเวฟ 5", 25]);
+    if (won) parts.push(["รอดครบ 10 เวฟ", 120]);
+    if (S.ahn >= 4) parts.push(["เก็บเงินที่เหลือ 25%", Math.floor(S.ahn / 4)]);
+    const total = parts.reduce((a, p) => a + p[1], 0);
+    d.ahn += total; d.runs++; d.best = Math.max(d.best || 0, S.wave); this.save();
+    return { parts, total };
+  }
+};
