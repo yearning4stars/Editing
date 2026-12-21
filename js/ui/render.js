@@ -16,7 +16,7 @@ G.UI = {
      o.pbar     : { hp, max } แถบ HP เหนือหัวผู้เล่น (ต่อสู้)
      o.shop     : id ฉากร้าน · o.dim : ทำฉากให้มืดลง · o.caption : ข้อความมุมซ้ายล่าง */
   stage(o) {
-    let h = '<div class="stage bg-alley' + (o.dim ? " dim" : "") + '">';
+    let h = '<div class="stage ' + (o.bg || "bg-alley") + (o.dim ? " dim" : "") + '">';
     if (o.shop) h += '<div class="shopbox">' + this.art(o.shop, "shops") + "</div>";
     if (o.left) h += '<div class="fig left">' + (o.pbar ? '<div class="bar hp pbar"><i style="width:' + Math.round(G.clamp(o.pbar.hp / o.pbar.max, 0, 1) * 100) + '%"></i></div>' : "") + this.art(o.left, "chars") + "</div>";
     if (o.right) h += '<div class="fig right">' + this.art(o.right, "chars") + "</div>";

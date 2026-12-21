@@ -36,7 +36,7 @@ G.Battle = {
 
     G.B = {
       round: 0, enemies, cd: {}, guard: 1, over: false, busy: false, panicked: false, plan: null, pSpeed: 0,
-      target: enemies[0].uid, view: "main", loot: { ahn: 0, xp: 0, items: {} }
+      target: enemies[0].uid, view: "main", bg: (G.S.wave === G.CONFIG.MAX_WAVE || G.S.wave === 5) ? "bg-battle2" : G.pick(["bg-battle1", "bg-battle2"]), loot: { ahn: 0, xp: 0, items: {} }
     };
     S.energy = Math.min(G.CONFIG.START_ENERGY, G.P.maxEnergy());
     G.log("— เวฟ " + wave + ": เจอ " + enemies.map(e => e.name).join(", ") + " —", "gold");
@@ -298,7 +298,7 @@ G.Battle = {
 
     G.UI.top();
     const m = G.UI.clearMain();
-    G.UI.setScene({ left: "player", dim: true, caption: "ชัยชนะ" });
+    G.UI.setScene({ left: "player", dim: true, bg: G.B.bg, caption: "ชัยชนะ" });
     const loot = Object.keys(L.items).map(id => G.ITEMS[id].name + " ×" + L.items[id]).join(", ") || "ไม่มี";
     m.appendChild(G.el("<h2>ชัยชนะ</h2><p>Ahn +" + L.ahn + " · XP +" + L.xp + "</p><p>ของที่ได้: " + loot + "</p>" +
       lv.map(x => "<p class='l-gold'>" + x + "</p>").join("")));
@@ -312,7 +312,7 @@ G.Battle = {
     G.UI.top();
 
     G.UI.setScene({
-      left: "player", pbar: { hp: S.hp, max: P.maxHp() },
+      bg: B.bg, left: "player", pbar: { hp: S.hp, max: P.maxHp() },
       caption: "ซอยหลังเมือง · รอบ " + B.round,
       enemies: B.enemies.map(e => ({
         uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss,
