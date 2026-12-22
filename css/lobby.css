@@ -89,3 +89,11 @@ input.lb-field:focus{outline:2px solid #000;background:#e8e8e8}
   .lb-stamp{font-size:1.8rem}
 }
 @media(prefers-reduced-motion:reduce){.lb-bg{transform:scale(1.05)}}
+
+/* ช่องกดเพื่อเลือก (dropdown) */
+.lb-col{position:relative}
+.lb-select{display:flex;justify-content:space-between;align-items:center;width:100%;background:#ddd;color:#111;border:0;border-radius:0;padding:6px 12px;min-height:38px;font:500 1rem "Mali",sans-serif;text-align:center;cursor:pointer;margin-bottom:4px}
+.lb-select span{flex:1}.lb-select i{font-style:normal;color:#555;font-size:.9rem}
+.lb-select:hover:not(:disabled),.lb-select.open{background:#cdd6df;color:#111;border:0;box-shadow:inset 0 0 0 2px #000}
+.lb-menu{position:absolute;left:0;right:0;bottom:calc(100% - 52px);z-index:20;background:#f4f4f2;border:3px solid #000;box-shadow:0 10px 24px rgba(0,0,0,.45);padding:4px;max-height:min(60vh,340px);overflow-y:auto}
+.lb-menu .lb-row{margin-bottom:3px}

@@ -1,7 +1,7 @@
 "use strict";
 /* หน้า Lobby: ใบสมัครงาน (กระดาษ 3 มิติที่เอียงตามเมาส์) + ร้านสำนักงาน (ใช้ Ahn สะสม) */
 G.Lobby = {
-  sel: { job: "citizen", reason: "money", name: "", shop: false },
+  sel: { job: "citizen", reason: "money", name: "", shop: false, open: null },
   cam: { x: 0, y: 0, tx: 0, ty: 0, last: 0, raf: 0 },
 
   open() {
@@ -85,7 +85,7 @@ G.Lobby = {
 
   /* ---------- ใบสมัคร ---------- */
   render() {
-    if (this.sel.shop) return this.renderShop();
+    if (this.sel.shop) { this.sel.open = null; return this.renderShop(); }
     const lb = G.$("lobby"), sel = this.sel;
     if (!G.Meta.hasJob(G.JOBS.find(j => j.id === sel.job))) sel.job = "citizen";
     const job = G.JOBS.find(j => j.id === sel.job), reason = G.REASONS.find(r => r.id === sel.reason);
@@ -100,26 +100,30 @@ G.Lobby = {
         '<div class="lb-money" title="Ahn สะสมสำหรับซื้อที่ร้านสำนักงาน">💰 <b>' + G.Meta.ahn() + "</b></div></div>" +
       '<div class="lb-top"><div class="lb-fields">' +
         this.tab("NAME", "ชื่อผู้สมัคร") + '<input id="lbName" class="lb-field" type="text" maxlength="24" value="' + sel.name.replace(/"/g, "&quot;") + '">' +
-        this.tab("FORMER OFFICE", "อดีตสังกัด") + '<div class="lb-field ro">' + job.org + "</div>" +
-        this.tab("POSITION", "ตำแหน่งที่สมัคร") + '<div class="lb-field ro">ผู้รอดชีวิตรายวัน · 10 วัน</div></div>' +
+        this.tab("FORMER OFFICE", "อดีตสังกัด") + '<div class="lb-field ro">' + job.org + "</div>" + "</div>" +
         '<div class="lb-photo">' + this.tab("PHOTO I.D", "") + '<label class="lb-frame" title="กดเพื่อใส่รูป">' + G.UI.ball("lb") + '<input id="lbFile" type="file" accept="image/*" hidden></label>' +
         "<small>" + (G.Avatar.get() ? '<a id="lbPhClear">ลบรูป</a>' : "กดกรอบเพื่อใส่รูป · ไม่ใส่ = หมายเลข " + G.Avatar.number()) + "</small></div></div>" +
       '<div class="lb-cols">' +
-        '<div class="lb-col">' + this.tab("REASON", "เหตุผลที่สมัครงานนี้") + '<div class="lb-hint">บอกเหตุผลของคุณตามตรง</div>' +
-          G.REASONS.map(r => '<button class="lb-row' + (r.id === sel.reason ? " on" : "") + '" data-reason="' + r.id + '"><b>' + r.name + "</b><small>" + r.perk + "</small></button>").join("") +
+        '<div class="lb-col">' + this.tab("REASON", "เหตุผลที่สมัครงานนี้") + '<div class="lb-hint">กดเพื่อเลือก</div>' +
+          '<button class="lb-select' + (sel.open === "reason" ? " open" : "") + '" data-open="reason"><span>' + reason.name + "</span><i>▾</i></button>" +
+          (sel.open === "reason" ? '<div class="lb-menu">' + G.REASONS.map(r => '<button class="lb-row' + (r.id === sel.reason ? " on" : "") + '" data-reason="' + r.id + '"><b>' + r.name + "</b><small>" + r.perk + "</small></button>").join("") + "</div>" : "") +
+          '<div class="lb-note"><b>' + reason.name + "</b><br>" + reason.note + '<div class="perk">โบนัส: ' + reason.perk + "</div></div>" +
           '<div class="lb-sum">' + statTxt + "</div></div>" +
-        '<div class="lb-col">' + this.tab("BACKGROUND", "ประวัติการทำงาน") + '<div class="lb-hint">เลือกประสบการณ์เดิมของคุณ</div>' +
-          '<div class="lb-joblist">' + G.JOBS.map(j => {
+        '<div class="lb-col">' + this.tab("BACKGROUND", "ประวัติการทำงาน") + '<div class="lb-hint">กดเพื่อเลือก</div>' +
+          '<button class="lb-select' + (sel.open === "job" ? " open" : "") + '" data-open="job"><span>' + job.icon + " " + job.name + "</span><i>▾</i></button>" +
+          (sel.open === "job" ? '<div class="lb-menu">' + G.JOBS.map(j => {
             const own = G.Meta.hasJob(j);
-            return '<button class="lb-row job' + (j.id === sel.job ? " on" : "") + (own ? "" : " locked") + '" data-job="' + j.id + '"' + (own ? "" : " data-locked=1") + "><span>" + (own ? j.icon : "🔒") + " <b>" + j.name + "</b></span><small>" + (own ? "" : j.cost + " Ahn") + "</small></button>"; }).join("") + "</div>" +
+            return '<button class="lb-row job' + (j.id === sel.job ? " on" : "") + (own ? "" : " locked") + '" data-job="' + j.id + '"' + (own ? "" : " data-locked=1") + "><span>" + (own ? j.icon : "🔒") + " <b>" + j.name + "</b></span><small>" + (own ? j.org : j.cost + " Ahn") + "</small></button>"; }).join("") + "</div>" : "") +
           '<div class="lb-note"><b>' + job.title + "</b><br>" + job.note + '<div class="perk">โบนัส: ' + job.perk + "</div></div></div></div>" +
       '<div class="lb-foot"><div class="lb-submit-note">SUBMIT TO FRONT DESK WHEN FINISHED' + (perks ? " · อัปเกรดถาวร " + perks + " อย่างทำงานอยู่" : "") + '</div><div class="lb-actions">' +
         (hasSave ? '<button id="lbContinue">▶ ทำงานต่อ (เวฟ ' + saved.wave + ")</button>" : "") +
         '<button id="lbShop">🛒 ร้านสำนักงาน</button>' +
         '<button id="lbSubmit" class="primary">📝 ยื่นใบสมัคร</button></div></div>');
 
-    lb.querySelectorAll("[data-job]").forEach(b => b.onclick = () => { this.keepName(); if (b.dataset.locked) { sel.shop = true; return this.render(); } sel.job = b.dataset.job; this.render(); });
-    lb.querySelectorAll("[data-reason]").forEach(b => b.onclick = () => { this.keepName(); sel.reason = b.dataset.reason; this.render(); });
+    lb.querySelectorAll("[data-open]").forEach(b => b.onclick = e => { e.stopPropagation(); this.keepName(); sel.open = sel.open === b.dataset.open ? null : b.dataset.open; this.render(); });
+    lb.querySelectorAll("[data-job]").forEach(b => b.onclick = () => { this.keepName(); sel.open = null; if (b.dataset.locked) { sel.shop = true; return this.render(); } sel.job = b.dataset.job; this.render(); });
+    lb.querySelectorAll("[data-reason]").forEach(b => b.onclick = () => { this.keepName(); sel.reason = b.dataset.reason; sel.open = null; this.render(); });
+    lb.onclick = e => { if (sel.open && !e.target.closest(".lb-menu, .lb-select")) { this.keepName(); sel.open = null; this.render(); } };
     G.$("lbShop").onclick = () => { this.keepName(); sel.shop = true; this.render(); };
     G.$("lbFile").onchange = e => { const f = e.target.files[0]; if (!f) return; this.keepName(); G.Avatar.fromFile(f, ok => { if (!ok) alert("เปิดไฟล์รูปนี้ไม่ได้"); this.render(); }); };
     const clr = G.$("lbPhClear"); if (clr) clr.onclick = e => { e.preventDefault(); this.keepName(); G.Avatar.clear(); this.render(); };
