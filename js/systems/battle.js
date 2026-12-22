@@ -334,37 +334,32 @@ G.Battle = {
 
     this.mainView(m);
     const pop = G.$("popup");
-    if (B.view === "skills") { pop.hidden = false; this.skillsView(pop); }
-    else if (B.view === "items") { pop.hidden = false; this.itemsView(pop); }
+    if (B.view === "items") { pop.hidden = false; this.itemsView(pop); }
   },
 
   mainView(box) {
-    const B = G.B;
-    const bt = G.UI.btns(box);
-    const cons = Object.keys(G.S.inv).filter(id => G.ITEMS[id].type === "consumable");
-    const tg = (v) => { B.view = B.view === v ? "main" : v; this.render(); };
-    G.UI.addBtn(bt, "⚔ ต่อสู้", "เลือกท่า", () => tg("skills")).classList.toggle("on", B.view === "skills");
-    G.UI.addBtn(bt, "🎒 ไอเทม", cons.length ? "ของใช้ " + cons.length + " ชนิด" : "ไม่มีของใช้", () => tg("items"), !cons.length).classList.toggle("on", B.view === "items");
-    G.UI.addBtn(bt, "🧘 รวมสมาธิ", "พลังงาน +2 · ลดดาเมจ 25%", () => this.focus());
-  },
-
-  skillsView(box) {
     const B = G.B, S = G.S, P = G.P;
-    const grid = document.createElement("div"); grid.className = "skillgrid"; box.appendChild(grid);
+    const cons = Object.keys(S.inv).filter(id => G.ITEMS[id].type === "consumable");
+    const row = document.createElement("div"); row.className = "battlerow"; box.appendChild(row);
+    const cards = document.createElement("div"); cards.className = "skillrow"; row.appendChild(cards);
     G.SKILLS.filter(k => k.unlock <= S.level).forEach(k => {
       const cd = B.cd[k.id] || 0, noEn = S.energy < k.cost;
       const b = document.createElement("button");
-      b.className = "skill";
+      b.className = "skill card" + (k.type ? " ty-" + k.type : " ty-none");
       b.disabled = cd > 0 || noEn;
-      const detail = k.type
-        ? '<span class="t-' + k.type + '">' + G.TYPE_TH[k.type] + "</span> · " + k.coins + " เหรียญ · พลัง " + (k.power + P.atk()) + " (+" + k.cp + "/หัว)"
-        : "";
-      b.innerHTML = "<b>" + k.name + "</b><small>พลังงาน " + k.cost + " | คูลดาวน์ " + k.cd + "</small>" +
-        "<small>" + detail + "</small><small>" + k.desc + "</small>" +
-        (cd > 0 ? '<em>คูลดาวน์: ' + cd + "</em>" : noEn ? "<em>พลังงานไม่พอ</em>" : "");
+      b.title = k.desc;
+      let coins = "";
+      for (let i = 0; i < (k.coins || 0); i++) coins += "<i class='cn'></i>";
+      b.innerHTML = '<span class="cost">' + k.cost + "</span><b>" + k.name + "</b>" +
+        (k.type ? '<span class="t-' + k.type + '">' + G.TYPE_TH[k.type] + " " + (k.power + P.atk()) + "</span><span class='coins'>" + coins + "</span>" : "<span class='kind'>" + (k.kind === "guard" ? "🛡 ป้องกัน" : "💚 ฟื้นฟู") + "</span>") +
+        (k.cd ? "<small>CD " + k.cd + "</small>" : "") +
+        (cd > 0 ? '<em>CD ' + cd + "</em>" : noEn ? "<em>พลังไม่พอ</em>" : "");
       b.onclick = () => this.useSkill(k);
-      grid.appendChild(b);
+      cards.appendChild(b);
     });
+    const side = document.createElement("div"); side.className = "sidebtns"; row.appendChild(side);
+    G.UI.addBtn(side, "🎒 ไอเทม", cons.length ? "×" + cons.length : "ไม่มี", () => { B.view = B.view === "items" ? "main" : "items"; this.render(); }, !cons.length).classList.toggle("on", B.view === "items");
+    G.UI.addBtn(side, "🧘 สมาธิ", "+2 พลัง", () => this.focus());
   },
 
   itemsView(box) {

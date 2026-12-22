@@ -2,7 +2,7 @@
 /* หน้าจอ กระเป๋า / อุปกรณ์ / ค่าสถานะ (เปิดได้นอกการต่อสู้) */
 G.Inventory = {
   inspect: null,   // id ไอเทมที่กำลังดูรายละเอียด
-  search: "",
+
 
   open() {
     if (G.S.phase === "battle" || G.S.phase === "end") return;
@@ -16,102 +16,73 @@ G.Inventory = {
     if (G.S.phase === "rest") G.Rest.render();
   },
 
+  tab: "items",
+
   render() {
-    const S = G.S, P = G.P;
-    const ov = G.$("overlay");
-    ov.innerHTML = "";
-    const wrap = document.createElement("div"); wrap.className = "inv-wrap"; ov.appendChild(wrap);
-    const head = document.createElement("div"); head.className = "shophead";
-    head.innerHTML = "<h2>🎒 กระเป๋า / อุปกรณ์</h2><span class='gold'>Ahn: <b>" + S.ahn + "</b></span>";
-    G.UI.addBtn(head, "✕ ปิด", "", () => this.close());
-    wrap.appendChild(head);
+    const S = G.S, P = G.P, C = G.Cards;
+    const tab = (k, label, sub) => ({ label, sub, on: this.tab === k, fn: () => { this.tab = k; this.render(); } });
+    const f = C.frame({ title: "🎒 กระเป๋า", sub: { items: "ไอเทม", equip: "อุปกรณ์", stats: "สถานะตัวละคร" }[this.tab], onClose: () => this.close(),
+      tabs: [tab("items", "ไอเทม", Object.keys(S.inv).length + " ชนิด"), tab("equip", "อุปกรณ์", "ช่องสวมใส่"), tab("stats", "สถานะ", S.points > 0 ? "แต้ม " + S.points : "ค่าต่างๆ")] });
 
-    /* ---- คอลัมน์ 1: กระเป๋า ---- */
-    const c1 = document.createElement("section"); c1.className = "inv-col"; wrap.appendChild(c1);
-    const s = document.createElement("input");
-    s.type = "text"; s.placeholder = "ค้นหา..."; s.value = this.search;
-    s.oninput = () => { this.search = s.value; this.renderList(list); };
-    c1.appendChild(s);
-    const list = document.createElement("div"); list.className = "inv-list"; c1.appendChild(list);
-    this.renderList(list);
-    const ins = document.createElement("div"); ins.className = "inv-inspect"; ins.id = "inspect"; c1.appendChild(ins);
-    this.renderInspect();
-
-    /* ---- คอลัมน์ 2: อุปกรณ์ + ค่าสถานะ ---- */
-    const c2 = document.createElement("section"); c2.className = "inv-col"; wrap.appendChild(c2);
-    const slots = document.createElement("div"); slots.className = "slots"; c2.appendChild(slots);
-    G.SLOTS.forEach(sl => {
-      const id = S.equip[sl.k];
-      const b = document.createElement("button");
-      b.className = "slot" + (id ? " full" : "");
-      b.innerHTML = id ? G.ITEMS[id].name + "<small>" + sl.th + " · กดเพื่อถอด</small>" : sl.th + "<small>ว่าง</small>";
-      b.onclick = () => { if (id) { P.unequip(sl.k); this.render(); } };
-      b.disabled = !id;
-      slots.appendChild(b);
-    });
-
-    const st = document.createElement("div"); st.className = "statpanel"; c2.appendChild(st);
-    const r = P.initRange();
-    let h = "<div>HP: " + Math.round(S.hp * 10) / 10 + "/" + P.maxHp() + "</div>" +
-      "<div>พลังงาน: " + P.maxEnergy() + "</div>" +
-      "<div>เลเวล: " + S.level + " (" + S.xp + "/" + P.xpNeed(S.level) + ")</div><br>";
-    st.innerHTML = h;
-    G.STATS.forEach(x => {
-      const row = document.createElement("div"); row.className = "strow";
-      const bonus = P.mod(x.k);
-      row.innerHTML = "<span><b>" + x.th + ": " + P.stat(x.k) + "</b>" + (bonus ? " <small>(+" + bonus + " อุปกรณ์)</small>" : "") + "<small>" + x.desc + "</small></span>";
-      if (S.points > 0) {
-        const b = document.createElement("button");
-        b.className = "small"; b.textContent = "+";
-        b.onclick = () => { P.invest(x.k); this.render(); };
-        row.appendChild(b);
+    if (this.tab === "items") {
+      const ids = Object.keys(S.inv);
+      if (!ids.length) f.grid.appendChild(G.el("<p class='dim'>กระเป๋าว่าง</p>"));
+      ids.forEach(id => {
+        const it = G.ITEMS[id];
+        const act = it.type === "equip" ? "แตะซ้ำ = สวมใส่" : it.type === "consumable" ? "แตะซ้ำ = ใช้" : "วัสดุ";
+        f.grid.appendChild(C.card({ id, count: S.inv[id], on: this.inspect === id, sub: act, fn: () => {
+          if (this.inspect === id) {
+            if (it.type === "equip") { P.equip(id); this.inspect = null; }
+            else if (it.type === "consumable") { this.useOutside(id); return; }
+          } else this.inspect = id;
+          this.render();
+        } }));
+      });
+      const id = this.inspect;
+      if (id && G.ITEMS[id]) {
+        const types = { material: "วัสดุ", consumable: "ของใช้", equip: "อุปกรณ์" }, it = G.ITEMS[id];
+        f.info.innerHTML = "<b>" + it.name + "</b> <small>(" + types[it.type] + ")</small><div>" + it.desc + "</div>" + (it.price ? "<small>ราคาขาย " + P.sellPrice(id) + " Ahn</small>" : "");
       }
-      st.appendChild(row);
-    });
-    st.appendChild(G.el("<br><div>ความเร็ว: " + r[0] + " – " + r[1] + "</div>" +
-      "<div>ดาเมจเพิ่ม: +" + P.atk() + "</div>" +
-      "<div>เกราะ: " + P.armor() + " (ลดดาเมจ " + P.armorPct() + "%)</div>" +
-      "<div>โอกาสคริ: " + P.critChance().toFixed(1) + "% · ดาเมจคริ: " + P.critDmg() + "%</div>" +
-      "<div>โอกาสหลบ: " + P.dodge() + "%</div>" +
-      "<div>โอกาสเหรียญหัว (ที่ Sanity ปัจจุบัน): " + Math.round(P.headChance() * 100) + "%</div>"));
-
-    st.insertBefore(G.el("<div class='gold'>แต้มอัปเกรด: <b>" + S.points + "</b>" + (S.points > 0 ? " · กด + ที่ค่าสถานะ" : "") + "</div>"), st.firstChild);
-  },
-
-  renderList(list) {
-    const S = G.S, q = this.search.trim().toLowerCase();
-    list.innerHTML = "";
-    const ids = Object.keys(S.inv).filter(id => !q || G.ITEMS[id].name.toLowerCase().includes(q));
-    if (!ids.length) list.appendChild(G.el("<p class='dim'>กระเป๋าว่าง</p>"));
-    ids.forEach(id => {
-      const it = G.ITEMS[id];
-      const row = document.createElement("div"); row.className = "prow";
-      row.innerHTML = "<span><b>" + it.name + (S.inv[id] > 1 ? " (×" + S.inv[id] + ")" : "") + "</b></span>";
-      const act = document.createElement("span"); act.className = "acts";
-      const ib = document.createElement("button"); ib.className = "small"; ib.textContent = "ดู";
-      ib.onclick = () => { this.inspect = id; this.renderInspect(); };
-      act.appendChild(ib);
-      if (it.type === "equip") {
-        const eb = document.createElement("button"); eb.className = "small"; eb.textContent = "สวมใส่";
-        eb.onclick = () => { G.P.equip(id); this.inspect = null; this.render(); };
-        act.appendChild(eb);
-      } else if (it.type === "consumable") {
-        const ub = document.createElement("button"); ub.className = "small"; ub.textContent = "ใช้";
-        ub.onclick = () => this.useOutside(id);
-        act.appendChild(ub);
-      }
-      row.appendChild(act); list.appendChild(row);
-    });
-  },
-
-  renderInspect() {
-    const box = G.$("inspect");
-    if (!box) return;
-    const id = this.inspect;
-    if (!id || !G.ITEMS[id]) { box.innerHTML = "<span class='dim'>ยังไม่ได้ดูอะไร...</span>"; return; }
-    const it = G.ITEMS[id];
-    const types = { material: "วัสดุ", consumable: "ของใช้", equip: "อุปกรณ์" };
-    box.innerHTML = "<b>" + it.name + "</b> <small>(" + types[it.type] + ")</small><br>" + it.desc + (it.price ? "<br><small>ราคาขาย " + G.P.sellPrice(id) + " Ahn</small>" : "");
+    } else if (this.tab === "equip") {
+      G.SLOTS.forEach(sl => {
+        const id = S.equip[sl.k];
+        const c = document.createElement("button");
+        c.className = "icard" + (id ? "" : " dimc"); c.disabled = !id;
+        c.innerHTML = '<div class="iart">' + (id ? C.icon(id) : "·") + "<i class='bdg'>" + sl.th + "</i></div><div class='iname'>" + (id ? G.ITEMS[id].name : "ว่าง") + "</div>" + (id ? "<small>แตะเพื่อถอด</small>" : "");
+        c.onclick = () => { P.unequip(sl.k); this.render(); };
+        f.grid.appendChild(c);
+      });
+    } else {
+      f.grid.style.display = "block";
+      const r = P.initRange();
+      const hpPct = Math.max(0, Math.min(100, S.hp / P.maxHp() * 100));
+      let h = "<div class='statgrid'>" +
+        "<div class='scard'><em>❤ HP</em><b class='hpn'>" + Math.round(S.hp * 10) / 10 + " / " + P.maxHp() + "</b><div class='track hpt'><i style='width:" + hpPct + "%'></i></div></div>" +
+        "<div class='scard'><em>✦ SANITY</em><b class='spn'>" + (S.sp > 0 ? "+" : "") + S.sp + "</b><small>เหรียญหัว " + Math.round(P.headChance() * 100) + "%</small></div>" +
+        "<div class='scard'><em>LV " + S.level + "</em><b>" + S.xp + " / " + P.xpNeed(S.level) + "</b><small>XP</small></div>" +
+        "<div class='scard'><em>⚡ พลังงานสูงสุด</em><b>" + P.maxEnergy() + "</b></div></div>" +
+        "<div class='gold' style='margin:10px 0 4px'>แต้มอัปเกรด: <b>" + S.points + "</b>" + (S.points > 0 ? " · กด + ที่ค่าสถานะ" : "") + "</div><div class='statlist'></div>" +
+        "<div class='statgrid sub'>" +
+        "<div class='scard'><em>ความเร็ว</em><b>" + r[0] + "–" + r[1] + "</b></div>" +
+        "<div class='scard'><em>ดาเมจเพิ่ม</em><b>+" + P.atk() + "</b></div>" +
+        "<div class='scard'><em>เกราะ</em><b>" + P.armor() + "</b><small>ลด " + P.armorPct() + "%</small></div>" +
+        "<div class='scard'><em>คริ</em><b>" + P.critChance().toFixed(1) + "%</b><small>ดาเมจ " + P.critDmg() + "%</small></div>" +
+        "<div class='scard'><em>หลบ</em><b>" + P.dodge() + "%</b></div></div>";
+      f.grid.innerHTML = h;
+      const list = f.grid.querySelector(".statlist");
+      G.STATS.forEach(x => {
+        const row = document.createElement("div"); row.className = "strow";
+        const bonus = P.mod(x.k);
+        row.innerHTML = "<span><b>" + x.th + ": " + P.stat(x.k) + "</b>" + (bonus ? " <small>(+" + bonus + " อุปกรณ์)</small>" : "") + "<small>" + x.desc + "</small></span>";
+        if (S.points > 0) {
+          const b = document.createElement("button");
+          b.className = "small"; b.textContent = "+";
+          b.onclick = () => { P.invest(x.k); this.render(); };
+          row.appendChild(b);
+        }
+        list.appendChild(row);
+      });
+    }
   },
 
   /* ใช้ของใช้นอกการต่อสู้ (พลังงานไม่มีผลนอกสู้) */

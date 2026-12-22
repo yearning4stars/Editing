@@ -1,7 +1,7 @@
 "use strict";
 /* หน้า Lobby: ใบสมัครงาน (กระดาษ 3 มิติที่เอียงตามเมาส์) + ร้านสำนักงาน (ใช้ Ahn สะสม) */
 G.Lobby = {
-  sel: { job: "citizen", reason: "money", name: "", shop: false, open: null },
+  sel: { job: "citizen", reason: "money", name: "", shop: false, open: null, view: "hub", from: "hub" },
   cam: { x: 0, y: 0, tx: 0, ty: 0, last: 0, raf: 0 },
 
   open() {
@@ -9,6 +9,7 @@ G.Lobby = {
     lb.hidden = false;
     G.$("menu").hidden = true;
     G.$("overlay").hidden = true;
+    this.sel.view = "hub"; this.sel.shop = false; this.sel.open = null;
     if (!this.sel.name) this.sel.name = "ผู้สมัครหมายเลข " + G.rnd(100, 999);
     this.render();
     this.startCam();
@@ -74,7 +75,7 @@ G.Lobby = {
         jobs.map(j => card(j.icon, j.name, j.perk, j.cost, G.Meta.hasJob(j), j.id, "job")).join("") + "</div>" +
       '<div class="lb-col">' + this.tab("PERMANENT PERKS", "อัปเกรดถาวร") +
         G.PERKS.map(pk => card(pk.icon, pk.name, pk.desc, pk.cost, G.Meta.hasPerk(pk.id), pk.id, "perk")).join("") + "</div></div>" +
-      '<div class="lb-foot"><div class="lb-submit-note">คืนค่าตอบแทนได้ทุกครั้งที่จบรอบ</div><div class="lb-actions"><button id="lbBack">◀ กลับไปใบสมัคร</button></div></div>');
+      '<div class="lb-foot"><div class="lb-submit-note">คืนค่าตอบแทนได้ทุกครั้งที่จบรอบ</div><div class="lb-actions"><button id="lbBack">◀ ย้อนกลับ</button></div></div>');
     lb.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
       const [kind, id] = b.dataset.buy.split(":");
       const ok = kind === "job" ? G.Meta.buyJob(G.JOBS.find(j => j.id === id)) : G.Meta.buyPerk(G.PERKS.find(x => x.id === id));
@@ -83,9 +84,47 @@ G.Lobby = {
     G.$("lbBack").onclick = () => { this.sel.shop = false; this.render(); };
   },
 
+  /* ---------- เมนูหลัก (Hub) ---------- */
+  renderHub() {
+    const lb = G.$("lobby"), sel = this.sel, M = G.Meta.load();
+    const saved = G.Save.load();
+    const hasSave = saved && saved.stats && saved.inv;
+    const btn = (id, icon, t, sub, cls) => '<button id="' + id + '" class="hub-btn ' + (cls || "") + '"><span class="hi">' + icon + "</span><span><b>" + t + "</b><small>" + sub + "</small></span></button>";
+    lb.innerHTML = '<div class="lb-bg"></div><div class="hub">' +
+      '<div class="hub-title"><small>UNOFFICIAL FAN GAME</small><h1>CITY DAYS</h1><p>ชีวิตของคนธรรมดาในเมือง · 10 เวฟ</p></div>' +
+      '<div class="hub-menu">' +
+        btn("hbStart", "▶", "เริ่มเกมใหม่", "กรอกใบสมัครงาน", "primary") +
+        (hasSave ? btn("hbCont", "⏵", "ทำงานต่อ", "เวฟ " + saved.wave + " · เลเวล " + (saved.level || 1)) : "") +
+        btn("hbShop", "🛒", "ร้านสำนักงาน", "ซื้อประวัติ/อัปเกรดถาวร") +
+        btn("hbSkills", "📖", "ท่าต่างๆ", "รายการสกิลทั้งหมด") + "</div>" +
+      '<div class="hub-side"><div class="hub-wallet"><span class="mcoin"></span><div><small>AHN สะสม</small><b>' + M.ahn + '</b></div></div>' +
+        '<div class="hub-stats"><div><small>เล่นไปแล้ว</small><b>' + (M.runs || 0) + ' รอบ</b></div><div><small>ไปไกลสุด</small><b>เวฟ ' + (M.best || 0) + '</b></div>' +
+        "<div><small>ประวัติที่ปลดล็อก</small><b>" + (M.jobs.length + 1) + "/" + G.JOBS.length + "</b></div><div><small>อัปเกรดถาวร</small><b>" + M.perks.length + "/" + G.PERKS.length + "</b></div></div></div></div>";
+    G.$("hbStart").onclick = () => { sel.view = "form"; this.render(); };
+    if (hasSave) G.$("hbCont").onclick = () => this.continueGame(saved);
+    G.$("hbShop").onclick = () => { sel.shop = true; this.render(); };
+    G.$("hbSkills").onclick = () => { sel.view = "skills"; this.render(); };
+  },
+
+  /* ---------- สมุดท่า ---------- */
+  renderSkills() {
+    const lb = G.$("lobby");
+    const rows = G.SKILLS.map(k => {
+      let coins = ""; for (let i = 0; i < (k.coins || 0); i++) coins += "<i class='cn'></i>";
+      return '<div class="sk-card' + (k.type ? " ty-" + k.type : " ty-none") + '"><div class="sk-cost">' + k.cost + "</div><div class='sk-body'><b>" + k.name + "</b>" +
+        (k.type ? '<div><span class="t-' + k.type + '">' + G.TYPE_TH[k.type] + "</span> · พลัง " + k.power + " (+" + k.cp + "/หัว) <span class='coins'>" + coins + "</span></div>" : "") +
+        "<small>" + k.desc + "</small></div><div class='sk-meta'><span>ปลดล็อก LV " + k.unlock + "</span><span>คูลดาวน์ " + k.cd + "</span>" + (k.target === "all" ? "<span>ทุกตัว</span>" : "") + "</div></div>";
+    }).join("");
+    lb.innerHTML = '<div class="lb-bg"></div><div class="hub codex"><div class="hub-title"><h1>📖 ท่าต่างๆ</h1><p>ตัวเลขมุมซ้ายบน = พลังงานที่ใช้ · เหรียญทอยหัวเพิ่มพลังตามโอกาสของ Sanity</p></div>' +
+      '<div class="sk-list">' + rows + '</div><div class="hub-foot"><button id="lbBack">◀ เมนูหลัก</button></div></div>';
+    G.$("lbBack").onclick = () => { this.sel.view = "hub"; this.render(); };
+  },
+
   /* ---------- ใบสมัคร ---------- */
   render() {
     if (this.sel.shop) { this.sel.open = null; return this.renderShop(); }
+    if (this.sel.view === "hub") return this.renderHub();
+    if (this.sel.view === "skills") return this.renderSkills();
     const lb = G.$("lobby"), sel = this.sel;
     if (!G.Meta.hasJob(G.JOBS.find(j => j.id === sel.job))) sel.job = "citizen";
     const job = G.JOBS.find(j => j.id === sel.job), reason = G.REASONS.find(r => r.id === sel.reason);
@@ -117,6 +156,7 @@ G.Lobby = {
           '<div class="lb-note"><b>' + job.title + "</b><br>" + job.note + '<div class="perk">โบนัส: ' + job.perk + "</div></div></div></div>" +
       '<div class="lb-foot"><div class="lb-submit-note">SUBMIT TO FRONT DESK WHEN FINISHED' + (perks ? " · อัปเกรดถาวร " + perks + " อย่างทำงานอยู่" : "") + '</div><div class="lb-actions">' +
         (hasSave ? '<button id="lbContinue">▶ ทำงานต่อ (เวฟ ' + saved.wave + ")</button>" : "") +
+        '<button id="lbMenu">◀ เมนูหลัก</button>' +
         '<button id="lbShop">🛒 ร้านสำนักงาน</button>' +
         '<button id="lbSubmit" class="primary">📝 ยื่นใบสมัคร</button></div></div>');
 
@@ -125,6 +165,7 @@ G.Lobby = {
     lb.querySelectorAll("[data-reason]").forEach(b => b.onclick = () => { this.keepName(); sel.reason = b.dataset.reason; sel.open = null; this.render(); });
     lb.onclick = e => { if (sel.open && !e.target.closest(".lb-menu, .lb-select")) { this.keepName(); sel.open = null; this.render(); } };
     G.$("lbShop").onclick = () => { this.keepName(); sel.shop = true; this.render(); };
+    G.$("lbMenu").onclick = () => { this.keepName(); sel.view = "hub"; this.render(); };
     G.$("lbFile").onchange = e => { const f = e.target.files[0]; if (!f) return; this.keepName(); G.Avatar.fromFile(f, ok => { if (!ok) alert("เปิดไฟล์รูปนี้ไม่ได้"); this.render(); }); };
     const clr = G.$("lbPhClear"); if (clr) clr.onclick = e => { e.preventDefault(); this.keepName(); G.Avatar.clear(); this.render(); };
     G.$("lbSubmit").onclick = () => this.submit();

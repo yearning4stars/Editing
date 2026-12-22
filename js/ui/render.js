@@ -69,11 +69,24 @@ G.UI = {
     G.$("btnBag").disabled = S.phase === "battle" || S.phase === "end";
     G.$("btnBag").textContent = "🎒 กระเป๋า" + (S.points > 0 ? " (" + S.points + ")" : "");
     const inBattle = S.phase === "battle" && G.B && !G.B.over;
+    const sp = S.sp, spPct = Math.abs(sp) / 45 * 50;
+    const hpPct = Math.max(0, Math.min(100, S.hp / P.maxHp() * 100));
+    let pips = "";
+    if (inBattle) {
+      for (let i = 0; i < P.maxEnergy(); i++) pips += '<i class="pip' + (i < S.energy ? " on" : "") + '"></i>';
+    }
     G.$("statusbar").innerHTML =
-      '<div class="sline"><span><b>' + (S.name || "ตัวเรา").replace(/</g, "&lt;") + '</b> · เลเวล ' + S.level + ' <small class="dim">(' + S.xp + "/" + P.xpNeed(S.level) + " XP)</small></span>" +
-      '<span class="r">Ahn <b class="l-gold">' + S.ahn + "</b> · Sanity <b>" + S.sp + "</b> (หัว " + Math.round(P.headChance() * 100) + "%) · เกราะ " + P.armor() + " (-" + P.armorPct() + "%)</span></div>" +
-      this.bar("hp", S.hp, P.maxHp(), "HP " + Math.round(S.hp * 10) / 10 + " / " + P.maxHp()) +
-      (inBattle ? this.bar("en", S.energy, P.maxEnergy(), "พลังงาน " + S.energy + " / " + P.maxEnergy()) : "");
+      '<div class="hudrow">' +
+        '<div class="sec portrait">' + this.ball("hex") +
+          '<div class="who"><b>' + (S.name || "ตัวเรา").replace(/</g, "&lt;") + '</b><small>LV ' + S.level + " · XP " + S.xp + "/" + P.xpNeed(S.level) + "</small>" +
+          '<small>เกราะ ' + P.armor() + " (-" + P.armorPct() + "%)</small></div></div>" +
+        '<div class="sec gauges">' +
+          '<div class="gauge hp"><em>❤ HP</em><div class="track"><i style="width:' + hpPct + '%"></i></div><b>' + Math.round(S.hp * 10) / 10 + "<small>/" + P.maxHp() + "</small></b></div>" +
+          '<div class="gauge sp"><em>✦ SANITY</em><div class="track"><u></u><i class="' + (sp < 0 ? "neg" : "pos") + '" style="' + (sp < 0 ? "right:50%" : "left:50%") + ";width:" + spPct + '%"></i></div><b>' + (sp > 0 ? "+" : "") + sp + "<small> หัว " + Math.round(P.headChance() * 100) + "%</small></b></div>" +
+          (inBattle ? '<div class="gauge en"><em>⚡ พลังงาน</em><div class="pips">' + pips + "</div><b>" + S.energy + "<small>/" + P.maxEnergy() + "</small></b></div>" : "") +
+        "</div>" +
+        '<div class="sec wallet"><span class="coin"></span><div><small>AHN</small><b>' + S.ahn + "</b></div></div>" +
+      "</div>";
   },
 
   /* ---------- ส่วนควบคุมล่างกลาง ---------- */

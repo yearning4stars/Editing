@@ -47,85 +47,52 @@ G.Rest = {
     G.$("overlay").hidden = false;
     this.renderCraft();
   },
+  craftSel: null,
   renderCraft() {
-    const S = G.S, P = G.P;
+    const S = G.S, P = G.P, C = G.Cards;
     G.UI.top();
-    const ov = G.$("overlay"); ov.innerHTML = "";
-    const wrap = document.createElement("div"); wrap.className = "inv-wrap shopwrap"; ov.appendChild(wrap);
-    const head = document.createElement("div"); head.className = "shophead";
-    head.innerHTML = "<h2>🔨 คราฟของ</h2><span class='gold'>Ahn: <b>" + S.ahn + "</b></span>";
-    G.UI.addBtn(head, "✕ ปิด", "", () => this.closeShop());
-    wrap.appendChild(head);
-
-    const c1 = document.createElement("section"); c1.className = "inv-col"; wrap.appendChild(c1);
-    c1.appendChild(G.el("<h3>สูตร</h3>"));
-    const rl = document.createElement("div"); rl.className = "inv-list"; c1.appendChild(rl);
-    G.RECIPES.forEach(r => {
+    const f = C.frame({ title: "🔨 คราฟ", sub: "ทำของจากวัตถุดิบ", onClose: () => this.closeShop(), tabs: [{ label: "สูตรทั้งหมด", sub: G.RECIPES.length + " สูตร", on: true, fn: () => {} }] });
+    const showInfo = (r) => {
       const it = G.ITEMS[r.id];
-      const need = Object.keys(r.need).map(id => {
-        const ok = P.count(id) >= r.need[id];
-        return '<span class="' + (ok ? "l-good" : "l-bad") + '">' + G.ITEMS[id].name + " " + P.count(id) + "/" + r.need[id] + "</span>";
-      }).join(" · ");
-      const row = document.createElement("div"); row.className = "prow";
-      row.innerHTML = "<span><b>" + it.name + (r.n > 1 ? " ×" + r.n : "") + "</b><small>" + it.desc + "</small><small>" + need + (r.fee ? " · ค่าแรง " + r.fee + " Ahn" : "") + "</small></span>";
-      const b = document.createElement("button");
-      b.textContent = "คราฟ"; b.disabled = !P.canCraft(r);
-      b.onclick = () => { P.craft(r); G.Save.save(); this.renderCraft(); };
-      row.appendChild(b); rl.appendChild(row);
+      const need = Object.keys(r.need).map(id => '<div class="' + (P.count(id) >= r.need[id] ? "l-good" : "l-bad") + '">' + C.icon(id) + " " + G.ITEMS[id].name + " " + P.count(id) + "/" + r.need[id] + "</div>").join("");
+      f.info.innerHTML = "<b>" + it.name + (r.n > 1 ? " ×" + r.n : "") + "</b><div>" + it.desc + "</div>" + need + (r.fee ? "<div>ค่าแรง " + r.fee + " Ahn</div>" : "");
+    };
+    G.RECIPES.forEach(r => {
+      const ok = P.canCraft(r);
+      const c = C.card({ id: r.id, count: r.n, price: r.fee || 0, priceLabel: r.fee ? r.fee : "ฟรี", dim: !ok, on: this.craftSel === r.id, sub: ok ? "กดเพื่อคราฟ" : "วัตถุดิบไม่พอ",
+        fn: () => { if (this.craftSel === r.id && ok) { P.craft(r); G.Save.save(); this.renderCraft(); } else { this.craftSel = r.id; this.renderCraft(); } } });
+      f.grid.appendChild(c);
     });
-
-    const c2 = document.createElement("section"); c2.className = "inv-col"; wrap.appendChild(c2);
-    c2.appendChild(G.el("<h3>วัตถุดิบที่มี</h3>"));
-    const ml = document.createElement("div"); ml.className = "inv-list"; c2.appendChild(ml);
-    const mats = Object.keys(S.inv).filter(id => G.ITEMS[id].type === "material");
-    if (!mats.length) ml.appendChild(G.el("<p class='dim'>ยังไม่มีวัตถุดิบ — ได้จากการเอาชนะศัตรู</p>"));
-    mats.forEach(id => {
-      const row = document.createElement("div"); row.className = "prow";
-      row.innerHTML = "<span><b>" + G.ITEMS[id].name + " ×" + S.inv[id] + "</b><small>" + G.ITEMS[id].desc + "</small></span>";
-      ml.appendChild(row);
-    });
+    const r = G.RECIPES.find(x => x.id === this.craftSel);
+    if (r) showInfo(r);
   },
   closeShop() {
     G.$("overlay").hidden = true;
     this.render();
   },
 
+  shopTab: "buy", shopSel: null,
   renderShop() {
-    const S = G.S;
+    const S = G.S, C = G.Cards, P = G.P;
     G.UI.top();
-    const ov = G.$("overlay"); ov.innerHTML = "";
-    const wrap = document.createElement("div"); wrap.className = "inv-wrap shopwrap"; ov.appendChild(wrap);
-    const head = document.createElement("div"); head.className = "shophead";
-    head.innerHTML = "<h2>🛒 ร้านค้า</h2><span class='gold'>Ahn: <b>" + S.ahn + "</b></span>";
-    G.UI.addBtn(head, "✕ ปิด", "", () => this.closeShop());
-    wrap.appendChild(head);
-
-    const buy = document.createElement("section"); buy.className = "inv-col"; wrap.appendChild(buy);
-    buy.appendChild(G.el("<h3>ซื้อ</h3>"));
-    const bl = document.createElement("div"); bl.className = "inv-list"; buy.appendChild(bl);
-    G.SHOP_STOCK.forEach(id => {
-      const it = G.ITEMS[id];
-      const row = document.createElement("div"); row.className = "prow";
-      row.innerHTML = "<span><b>" + it.name + "</b><small>" + it.desc + "</small></span>";
-      const b = document.createElement("button");
-      b.textContent = it.price + " Ahn"; b.disabled = S.ahn < it.price;
-      b.onclick = () => { G.P.buy(id); G.Save.save(); this.renderShop(); };
-      row.appendChild(b); bl.appendChild(row);
-    });
-
-    const sell = document.createElement("section"); sell.className = "inv-col"; wrap.appendChild(sell);
-    sell.appendChild(G.el("<h3>ขาย</h3>"));
-    const sl = document.createElement("div"); sl.className = "inv-list"; sell.appendChild(sl);
-    const ids = Object.keys(S.inv).filter(id => G.ITEMS[id].type !== "consumable");
-    if (!ids.length) sl.appendChild(G.el("<p class='dim'>ไม่มีของให้ขาย</p>"));
+    const buy = this.shopTab === "buy";
+    const sellIds = Object.keys(S.inv).filter(id => G.ITEMS[id].type !== "consumable");
+    const f = C.frame({ title: "🛒 ร้านค้า", sub: buy ? "สินค้า" : "ขายของ", onClose: () => this.closeShop(),
+      tabs: [
+        { label: "ซื้อ", sub: "สินค้า " + G.SHOP_STOCK.length + " ชนิด", on: buy, fn: () => { this.shopTab = "buy"; this.shopSel = null; this.renderShop(); } },
+        { label: "ขาย", sub: "ของในกระเป๋า " + sellIds.length, on: !buy, fn: () => { this.shopTab = "sell"; this.shopSel = null; this.renderShop(); } }
+      ] });
+    const ids = buy ? G.SHOP_STOCK : sellIds;
+    if (!ids.length) f.grid.appendChild(G.el("<p class='dim'>ไม่มีของให้ขาย</p>"));
     ids.forEach(id => {
-      const it = G.ITEMS[id];
-      const row = document.createElement("div"); row.className = "prow";
-      row.innerHTML = "<span><b>" + it.name + " ×" + S.inv[id] + "</b><small>" + it.desc + "</small></span>";
-      const b = document.createElement("button");
-      b.textContent = "ขาย +" + G.P.sellPrice(id);
-      b.onclick = () => { G.P.sell(id); G.Save.save(); this.renderShop(); };
-      row.appendChild(b); sl.appendChild(row);
+      const it = G.ITEMS[id], price = buy ? it.price : P.sellPrice(id);
+      f.grid.appendChild(C.card({ id, count: buy ? 0 : S.inv[id], price, disabled: buy && S.ahn < price, on: this.shopSel === id, sub: buy ? "" : "ขาย",
+        fn: () => {
+          if (this.shopSel === id) { if (buy) P.buy(id); else P.sell(id); G.Save.save(); }
+          else this.shopSel = id;
+          this.renderShop();
+        } }));
     });
+    if (this.shopSel && G.ITEMS[this.shopSel]) f.info.innerHTML = "<b>" + G.ITEMS[this.shopSel].name + "</b><div>" + G.ITEMS[this.shopSel].desc + "</div><div class='gold'>แตะซ้ำเพื่อ" + (buy ? "ซื้อ" : "ขาย") + "</div>";
   }
 };

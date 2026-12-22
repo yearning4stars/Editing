@@ -2,6 +2,7 @@
 /* จุดเริ่มเกม */
 (function () {
   G.$("btnReset").onclick = () => { if (confirm("กลับไปหน้าใบสมัคร? (เซฟเดิมยังอยู่จนกว่าจะยื่นใบสมัครใหม่)")) G.Flow.reset(); };
+  G.$("btnHome").onclick = () => { if (confirm("กลับไปหน้าลอบบี้? (เซฟล่าสุดยังอยู่ ทำงานต่อได้จากเมนูหลัก)")) G.Flow.reset(); };
   G.$("btnBag").onclick = () => G.Inventory.open();
   G.$("btnLog").onclick = () => { G.$("logbox").classList.toggle("on"); };
   G.$("btnMenu").onclick = () => { G.$("menu").hidden = !G.$("menu").hidden; };
