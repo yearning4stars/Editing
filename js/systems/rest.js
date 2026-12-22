@@ -11,10 +11,10 @@ G.Rest = {
 
   act(a) {
     const S = G.S;
-    if (S.restLeft <= 0 || S.ahn < a.cost) return;
-    S.restLeft--;
-    G.P.ahn(-a.cost); G.Sfx.play(a.id === "gym" ? "levelup" : "heal");
-    this.shop = a.shop;
+    if (S.restLeft <= 0) return;
+    S.restLeft = 0;
+    G.Sfx.play(a.id === "gym" ? "levelup" : "heal");
+    this.shop = a.shop; this.did = a;
     a.run();
     G.Save.save();
     this.render();
@@ -25,16 +25,17 @@ G.Rest = {
     G.UI.top();
     const m = G.UI.clearMain();
     G.UI.setScene({ shop: this.shop, left: "player", dim: true, caption: "ช่วงพักผ่อน" });
-    m.appendChild(G.el("<h2>☕ พักผ่อน</h2><p>เลือกทำได้อีก <b>" + S.restLeft + "</b> อย่างก่อนเริ่มเวฟถัดไป · ซื้อของและเปิดกระเป๋าไม่เสียแอ็กชัน</p>"));
+    const done = S.restLeft <= 0;
+    m.appendChild(G.el("<h2>☕ พักผ่อน</h2><p>" + (done ? "คุณเลือก <b>" + (this.did ? this.did.label : "พักผ่อน") + "</b> แล้ว พร้อมไปเวฟถัดไป" : "เลือกทำได้ <b>เพียง 1 อย่าง</b> · ไม่เสีย Ahn") + "</p>"));
     const bt = G.UI.btns(m);
-    G.REST_ACTIONS.forEach(a => G.UI.addBtn(bt, a.label, a.sub, () => this.act(a), S.restLeft <= 0 || S.ahn < a.cost));
+    if (!done) G.REST_ACTIONS.forEach(a => G.UI.addBtn(bt, a.label, a.sub, () => this.act(a)));
     const nb = G.UI.btns(m);
-    G.UI.addBtn(nb, "🛒 ไปร้านค้า", "ซื้อ/ขายของ", () => this.openShop());
-    G.UI.addBtn(nb, "🔨 คราฟ", "ทำของจากวัตถุดิบ", () => this.openCraft());
     G.UI.addBtn(nb, "🎒 กระเป๋า", S.points > 0 ? "มีแต้มอัปเกรด " + S.points : "", () => G.Inventory.open());
-    G.UI.addBtn(nb, S.wave >= G.CONFIG.MAX_WAVE ? "จบวันสุดท้าย →" : "จบการพัก → เวฟถัดไป", "", () => G.Flow.nextWave());
+    G.UI.addBtn(nb, S.wave >= G.CONFIG.MAX_WAVE ? "จบวันสุดท้าย →" : "จบการพัก → เวฟถัดไป", "", () => G.Flow.nextWave(), !done);
   },
 
+  /* เปิดร้าน/คราฟจากเหตุการณ์: onClose = ทำต่อเมื่อปิดหน้าต่าง */
+  onClose: null,
   /* ร้านค้า: หน้าต่างกลางจอ (overlay) ซื้อ/ขายไม่เสียแอ็กชัน */
   openShop() {
     G.UI.setScene({ shop: G.SHOP_SCENE, left: "player", dim: true, caption: "ร้านค้า" });
@@ -68,7 +69,8 @@ G.Rest = {
   },
   closeShop() {
     G.$("overlay").hidden = true;
-    this.render();
+    const f = this.onClose; this.onClose = null;
+    if (f) f(); else this.render();
   },
 
   shopTab: "buy", shopSel: null,

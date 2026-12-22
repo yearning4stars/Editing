@@ -11,6 +11,11 @@ G.Event = {
     if (pool.length < 3) { G.usedEvents = []; pool = G.EVENTS.map((e, i) => i); }
     this.offer = [];
     while (this.offer.length < 3) this.offer.push(pool.splice(G.rnd(0, pool.length - 1), 1)[0]);
+    // เวฟคู่การันตีว่ามีร้านค้า/โรงช่างโผล่ 1 ใบให้เลือก
+    if (S.wave % 2 === 0 && !this.offer.some(i => G.EVENTS[i].kind)) {
+      const ks = G.EVENTS.map((e, i) => e.kind ? i : -1).filter(i => i >= 0);
+      this.offer[G.rnd(0, 2)] = ks[G.rnd(0, ks.length - 1)];
+    }
     this.renderOffer();
   },
 
@@ -39,22 +44,32 @@ G.Event = {
     return ev;
   },
 
-  /* หน้าเลือกเหตุการณ์ 1 ใน 3 */
+  /* หน้าเลือกเหตุการณ์ 1 ใน 3 — การ์ดแนวตั้ง 3 ใบแบบ "Where To Next?" */
   renderOffer() {
-    const evs = this.offer.map(i => G.EVENTS[i]);
-    this.view({
-      scene: { left: "player", npcs: evs.map((e, k) => ({ sprite: e.npc, name: e.title, idx: k })), caption: "เลือกเหตุการณ์" },
-      title: "เหตุการณ์ระหว่างทาง",
-      text: "คุณเจอเรื่องราว 3 อย่างในเวลาเดียวกัน เลือกได้เพียงอย่างเดียว",
-      choices: this.offer.map((i, k) => ({ label: (k + 1) + ". " + G.EVENTS[i].title, sub: G.EVENTS[i].hint, fn: () => this.pick(i) }))
-    });
-    G.$("eventview").querySelectorAll(".efig.npc").forEach(f => f.onclick = () => this.pick(this.offer[+f.dataset.idx]));
+    const S = G.S, P = G.P;
+    G.UI.top(); G.UI.clearMain();
+    G.$("game").classList.add("evmode");
+    const ev = G.$("eventview"); ev.hidden = false;
+    const cols = ["c1", "c2", "c3"];
+    ev.innerHTML =
+      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>❖ เหตุการณ์</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
+      "</b> · Ahn <b class='l-gold'>" + S.ahn + "</b> · Sanity <b>" + S.sp + "</b></span></div>" +
+      '<div class="wt"><div class="wt-title">ไปทางไหนต่อ?</div><div class="wt-cards">' +
+      this.offer.map((i, k) => {
+        const e = G.EVENTS[i];
+        const tag = e.kind === "shop" ? "🛒 ร้านค้า" : e.kind === "craft" ? "🔨 คราฟ" : "❖ เหตุการณ์";
+        return '<button class="wt-card ' + cols[k] + '" data-i="' + i + '"><h3>' + e.title + "</h3>" +
+          '<div class="wt-pic">' + G.UI.stage({ right: e.npc }) + "</div>" +
+          '<p class="wt-desc">' + e.hint + '</p><div class="wt-tag">' + tag + '</div><div class="wt-pick">✚ เลือกทางนี้</div></button>';
+      }).join("") + "</div></div>";
+    ev.querySelectorAll(".wt-card").forEach(c => c.onclick = () => this.pick(+c.dataset.i));
   },
 
   /* ตัวเลือกในเหตุการณ์ที่เลือก */
   pick(idx) {
     const ev = G.EVENTS[idx];
     if (!G.usedEvents.includes(idx)) G.usedEvents.push(idx);
+    if (ev.kind) return this.pickShop(ev);
     this.view({
       scene: { left: "player", right: ev.npc, caption: ev.title },
       title: ev.title, text: ev.text,
@@ -68,6 +83,21 @@ G.Event = {
         return { label: c.label, sub: this.fxText(c.fx) + (c.need && c.need.ahn > G.S.ahn ? " (Ahn ไม่พอ)" : ""),
           disabled: c.need && c.need.ahn > G.S.ahn, fn: () => this.finish(c.text, c.fx, ev, c.label) };
       })
+    });
+  },
+
+  /* เหตุการณ์ร้านค้า/โรงช่าง: เปิดหน้าต่างร้านหรือคราฟ ปิดแล้วจบเหตุการณ์ */
+  pickShop(ev) {
+    const open = () => {
+      G.Rest.onClose = () => this.finish(ev.leave, null, ev, ev.title);
+      if (ev.kind === "craft") G.Rest.openCraft(); else G.Rest.openShop();
+    };
+    this.view({
+      scene: { left: "player", right: ev.npc, caption: ev.title }, title: ev.title, text: ev.text,
+      choices: [
+        { label: ev.shopLabel, sub: ev.kind === "craft" ? "ไม่จำกัดจำนวนครั้ง" : "ซื้อ/ขายได้ไม่จำกัด", fn: open },
+        { label: "เดินผ่านไป", fn: () => this.finish("คุณเดินผ่านไปโดยไม่แวะ", null, ev, "เดินผ่านไป") }
+      ]
     });
   },
 

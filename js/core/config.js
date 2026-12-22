@@ -3,7 +3,7 @@
 G.CONFIG = {
   MAX_WAVE: 10,
   SAVE_KEY: "citydays_save_v2",
-  RESTS_PER_WAVE: 2,      // จำนวนแอ็กชันตอนพักผ่อนต่อเวฟ
+  RESTS_PER_WAVE: 1,      // กิจกรรมตอนพักผ่อนต่อเวฟ (เลือกได้ 1 อย่าง)
   START_ENERGY: 2,        // พลังงานตอนเริ่มต่อสู้
   POINTS_PER_LEVEL: 3,    // แต้มอัปเกรดต่อเลเวล
   MAX_LEVEL: 15

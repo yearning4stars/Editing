@@ -111,10 +111,10 @@ button.skill.card span{font-size:.72rem}
 
 button.skill.card{min-height:76px}
 button.skill.card .kind{color:#9fe0a8}
-.fig{bottom:31%!important;height:46%!important}
-.enemies{bottom:31%!important;height:46%!important}
-@media(max-width:700px){.fig{bottom:34%!important;height:34%!important}.enemies{bottom:34%!important;height:34%!important}}
-@media(max-height:520px){.fig,.enemies{bottom:36%!important;height:40%!important}}
+#scene .fig{bottom:31%!important;height:46%!important}
+#scene .enemies{bottom:31%!important;height:46%!important}
+@media(max-width:700px){#scene .fig,#scene .enemies{bottom:34%!important;height:34%!important}}
+@media(max-height:520px){#scene .fig,#scene .enemies{bottom:36%!important;height:40%!important}}
 .gauge{grid-template-columns:78px 1fr 92px}.gauge b{white-space:nowrap}
 @media(max-width:700px){.gauge{grid-template-columns:58px 1fr 84px}}
 @media(max-height:520px){
@@ -132,3 +132,29 @@ button.skill.card .kind{color:#9fe0a8}
   #order{display:none}
   .lbleft h2{font-size:.9rem}
 }
+
+/* ---------- หน้าเลือกเหตุการณ์ แบบ "Where To Next?" ---------- */
+.wt{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px;position:relative}
+.wt-title{position:relative;z-index:2;background:#6b6b6b;border:3px solid #3a3a3a;color:#fff;font-size:clamp(1.3rem,3vw,2.2rem);font-weight:800;padding:8px 36px;margin-bottom:-26px;text-shadow:2px 2px 0 #000;letter-spacing:.04em}
+.wt-cards{display:flex;width:min(1020px,100%);height:min(560px,calc(100% - 20px));border:4px solid #2c2c2c;box-shadow:0 8px 30px #000}
+.wt-card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:46px 14px 12px;border:0;border-right:3px solid #0003;color:#fff;font-family:inherit;text-align:center;position:relative}
+.wt-card:last-child{border-right:0}
+.wt-card.c1{background:#4b4b80}.wt-card.c2{background:#58303b}.wt-card.c3{background:#4a6b45}
+.wt-card:hover{filter:brightness(1.22);transform:none}
+.wt-card h3{margin:0;font-size:clamp(1.1rem,2.2vw,1.8rem);text-shadow:2px 2px 0 #0008;line-height:1.2}
+.wt-pic{position:relative;width:min(280px,86%);aspect-ratio:1;border:3px solid #0008;background:#000;overflow:hidden;flex:none}
+.wt-pic .stage{position:absolute;inset:0}
+.wt-pic .fig,.wt-pic .enemies{right:50%!important;left:auto!important;transform:translateX(50%);bottom:4%!important;height:80%!important;max-width:90%}
+.wt-desc{margin:0;font-size:clamp(.9rem,1.5vw,1.15rem);line-height:1.4;max-width:92%}
+.wt-tag{margin-top:auto;font-size:.78rem;background:#0006;padding:2px 12px;border-radius:10px}
+.wt-pick{font-size:1.05rem;font-weight:800;letter-spacing:.06em;text-shadow:1px 1px 0 #000}
+@media(max-width:700px){
+  .wt-cards{flex-direction:column;height:auto;max-height:calc(100% - 20px);overflow-y:auto}
+  .wt-card{flex:none;flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left;padding:10px 10px;border-right:0;border-bottom:3px solid #0003;gap:4px 10px}
+  .wt-card h3{width:100%}
+  .wt-pic{width:84px}.wt-desc{flex:1;max-width:none;font-size:.9rem}
+  .wt-tag,.wt-pick{margin:0;font-size:.72rem}
+  .wt-pick{display:none}.wt-title{padding:5px 18px}
+}
+@media(max-height:520px){.wt-card{padding-top:30px;gap:4px}.wt-pic{width:min(110px,60%)}.wt-desc{font-size:.75rem}.wt-tag,.wt-pick{display:none}.wt-card h3{font-size:.95rem}.wt-title{font-size:1rem;margin-bottom:-16px;padding:3px 20px}}
+@media(max-width:700px){.wt-card:first-child{padding-top:30px}}
