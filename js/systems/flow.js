@@ -14,7 +14,12 @@ G.Flow = {
     G.usedEvents = [];
     const S = G.S = G.newGame();
     const j = app.job, r = app.reason;
-    S.name = app.name; S.job = j.id; S.reason = r.id;
+    const o = app.origin || G.originEffect("backstreets");
+    S.name = app.name; S.job = j.id; S.reason = r.id; S.origin = o.id; S.originSub = o.sub;
+    Object.keys(o.stats).forEach(k => S.stats[k] += o.stats[k]);
+    S.ahn += o.ahn; S.sp += o.sp;
+    Object.keys(o.inv).forEach(id => S.inv[id] = (S.inv[id] || 0) + o.inv[id]);
+    Object.keys(o.equip).forEach(slot => S.equip[slot] = o.equip[slot]);
     [j.stats, r.stats].forEach(o => Object.keys(o).forEach(k => S.stats[k] += o[k]));
     S.ahn += (j.ahn || 0) + (r.ahn || 0);
     S.sp += r.sp || 0;

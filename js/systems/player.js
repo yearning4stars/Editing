@@ -39,9 +39,9 @@ G.P = {
     while (S.level < G.CONFIG.MAX_LEVEL && S.xp >= this.xpNeed(S.level)) {
       S.xp -= this.xpNeed(S.level);
       S.level++;
-      S.points += G.CONFIG.POINTS_PER_LEVEL;
+      S.points += G.CONFIG.POINTS_PER_LEVEL + (S.origin === "fixer" ? 1 : 0);
       this.heal(10);
-      msgs.push("เลเวลอัป! เลเวล " + S.level + " (แต้มอัปเกรด +" + G.CONFIG.POINTS_PER_LEVEL + ")");
+      msgs.push("เลเวลอัป! เลเวล " + S.level + " (แต้มอัปเกรด +" + (G.CONFIG.POINTS_PER_LEVEL + (S.origin === "fixer" ? 1 : 0)) + ")");
     }
     return msgs;
   },

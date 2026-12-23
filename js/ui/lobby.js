@@ -1,7 +1,7 @@
 "use strict";
 /* หน้า Lobby: ใบสมัครงาน (กระดาษ 3 มิติที่เอียงตามเมาส์) + ร้านสำนักงาน (ใช้ Ahn สะสม) */
 G.Lobby = {
-  sel: { job: "citizen", reason: "money", name: "", shop: false, open: null, view: "hub", from: "hub" },
+  sel: { origin: "backstreets", sub: null, job: "citizen", reason: "money", name: "", shop: false, open: null, view: "hub", from: "hub" },
   cam: { x: 0, y: 0, tx: 0, ty: 0, last: 0, raf: 0 },
 
   open() {
@@ -44,9 +44,9 @@ G.Lobby = {
   },
   stopCam() { if (this.cam.raf) cancelAnimationFrame(this.cam.raf); this.cam.raf = 0; },
 
-  preview(job, reason) {
+  preview(job, reason, origin) {
     const st = {};
-    [job.stats, reason.stats].forEach(o => Object.keys(o).forEach(k => st[k] = (st[k] || 0) + o[k]));
+    [job.stats, reason.stats, origin.stats].forEach(o => Object.keys(o).forEach(k => st[k] = (st[k] || 0) + o[k]));
     return st;
   },
 
@@ -130,7 +130,9 @@ G.Lobby = {
     const job = G.JOBS.find(j => j.id === sel.job), reason = G.REASONS.find(r => r.id === sel.reason);
     const saved = G.Save.load();
     const hasSave = saved && saved.stats && saved.inv;
-    const st = this.preview(job, reason);
+    const origin = G.originEffect(sel.origin, sel.sub);
+    const st = this.preview(job, reason, origin);
+    const oDef = G.ORIGINS.find(x => x.id === sel.origin), subs = oDef.sub ? G.ORIGIN_SUBS[oDef.sub] : null;
     const statTxt = G.STATS.map(s => '<span class="' + (st[s.k] ? "up" : "") + '">' + s.th + " +" + (st[s.k] || 0) + "</span>").join("");
     const perks = G.Meta.load().perks.length;
 
@@ -142,6 +144,12 @@ G.Lobby = {
         this.tab("FORMER OFFICE", "อดีตสังกัด") + '<div class="lb-field ro">' + job.org + "</div>" + "</div>" +
         '<div class="lb-photo">' + this.tab("PHOTO I.D", "") + '<label class="lb-frame" title="กดเพื่อใส่รูป">' + G.UI.ball("lb") + '<input id="lbFile" type="file" accept="image/*" hidden></label>' +
         "<small>" + (G.Avatar.get() ? '<a id="lbPhClear">ลบรูป</a>' : "กดกรอบเพื่อใส่รูป · ไม่ใส่ = หมายเลข " + G.Avatar.number()) + "</small></div></div>" +
+      '<div class="lb-origin">' + this.tab("ORIGIN", "ที่มา") + '<div class="lb-orow"><div class="lb-ocol">' +
+        '<button class="lb-select' + (sel.open === "origin" ? " open" : "") + '" data-open="origin"><span>' + oDef.icon + " " + oDef.name + "</span><i>▾</i></button>" +
+        (sel.open === "origin" ? '<div class="lb-menu down">' + G.ORIGINS.map(x => '<button class="lb-row' + (x.id === sel.origin ? " on" : "") + '" data-origin="' + x.id + '"><span>' + x.icon + " <b>" + x.name + "</b></span><small>" + (x.sub ? "เลือกต่อ ▸" : x.perk) + "</small></button>").join("") + "</div>" : "") + "</div>" +
+        (subs ? '<div class="lb-ocol"><button class="lb-select' + (sel.open === "sub" ? " open" : "") + '" data-open="sub"><span>' + origin.icon + " " + (G.ORIGIN_SUBS[oDef.sub].find(x => x.id === origin.sub) || {}).name + "</span><i>▾</i></button>" +
+        (sel.open === "sub" ? '<div class="lb-menu down">' + subs.map(x => '<button class="lb-row' + (x.id === origin.sub ? " on" : "") + '" data-sub="' + x.id + '"><span>' + x.icon + " <b>" + x.name + "</b></span><small>" + x.perk + "</small></button>").join("") + "</div>" : "") + "</div>" : "") + "</div>" +
+        '<div class="lb-note"><b>' + origin.name + "</b><br>" + origin.note + '<div class="perk">โบนัส: ' + origin.perk + "</div></div></div>" +
       '<div class="lb-cols">' +
         '<div class="lb-col">' + this.tab("REASON", "เหตุผลที่สมัครงานนี้") + '<div class="lb-hint">กดเพื่อเลือก</div>' +
           '<button class="lb-select' + (sel.open === "reason" ? " open" : "") + '" data-open="reason"><span>' + reason.name + "</span><i>▾</i></button>" +
@@ -162,6 +170,8 @@ G.Lobby = {
 
     lb.querySelectorAll("[data-open]").forEach(b => b.onclick = e => { e.stopPropagation(); this.keepName(); sel.open = sel.open === b.dataset.open ? null : b.dataset.open; this.render(); });
     lb.querySelectorAll("[data-job]").forEach(b => b.onclick = () => { this.keepName(); sel.open = null; if (b.dataset.locked) { sel.shop = true; return this.render(); } sel.job = b.dataset.job; this.render(); });
+    lb.querySelectorAll("[data-origin]").forEach(b => b.onclick = () => { this.keepName(); sel.origin = b.dataset.origin; sel.sub = null; sel.open = null; this.render(); });
+    lb.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { this.keepName(); sel.sub = b.dataset.sub; sel.open = null; this.render(); });
     lb.querySelectorAll("[data-reason]").forEach(b => b.onclick = () => { this.keepName(); sel.reason = b.dataset.reason; sel.open = null; this.render(); });
     lb.onclick = e => { if (sel.open && !e.target.closest(".lb-menu, .lb-select")) { this.keepName(); sel.open = null; this.render(); } };
     G.$("lbShop").onclick = () => { this.keepName(); sel.shop = true; this.render(); };
@@ -182,7 +192,7 @@ G.Lobby = {
     const stamp = document.createElement("div");
     stamp.className = "lb-stamp"; stamp.textContent = "รับเข้าทำงาน";
     lb.appendChild(stamp); G.Sfx.play("stamp");
-    setTimeout(() => { this.close(); G.Flow.begin({ name, job, reason }); }, 900);
+    setTimeout(() => { this.close(); G.Flow.begin({ name, job, reason, origin: G.originEffect(this.sel.origin, this.sel.sub) }); }, 900);
   },
 
   continueGame(saved) {

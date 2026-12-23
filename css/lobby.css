@@ -126,3 +126,11 @@ input.lb-field:focus{outline:2px solid #000;background:#e8e8e8}
 @media(max-width:700px){.hub{grid-template-columns:1fr;padding:3vh 4vw;gap:8px;overflow-y:auto;align-content:start}.hub-btn{padding:8px 12px}.hub-btn b{font-size:1rem}.hub-stats{grid-template-columns:repeat(4,1fr)}.hub-stats b{font-size:.75rem}}
 @media(max-height:520px){.hub{padding:2vh 4vw;grid-template-columns:1fr 240px;overflow-y:auto}.hub-title h1{font-size:2rem}.hub-menu{gap:5px}.hub-btn{padding:5px 10px}.hub-btn .hi{width:28px;height:28px;font-size:1rem}.hub-btn small{display:none}}
 .codex .hub-title h1{font-size:2rem;letter-spacing:.05em}
+
+/* ---------- ORIGIN (ที่มา) ---------- */
+.lb-origin{margin-top:10px;border-top:4px solid #000;padding-top:2px}
+.lb-orow{display:flex;gap:16px;flex-wrap:wrap}
+.lb-ocol{position:relative;flex:1 1 220px;min-width:0}
+.lb-menu.down{bottom:auto;top:calc(100% - 4px)}
+.lb-origin .lb-note{margin-top:6px}
+@media(max-width:700px){.lb-orow{gap:2px}.lb-ocol{flex-basis:100%}}
