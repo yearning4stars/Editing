@@ -57,13 +57,20 @@ G.Event = {
       '<div class="wt"><div class="wt-title">ไปทางไหนต่อ?</div><div class="wt-cards">' +
       this.offer.map((i, k) => {
         const e = G.EVENTS[i];
-        const tag = e.kind === "shop" ? "🛒 ร้านค้า" : e.kind === "craft" ? "🔨 คราฟ" : "❖ เหตุการณ์";
+        const tag = e.kind === "shop" ? "🛒 ร้านค้า" : e.kind === "craft" ? "🔨 คราฟ" : this.hasSpecial(e) ? "✦ มีทางพิเศษสำหรับคุณ" : "❖ เหตุการณ์";
         return '<button class="wt-card ' + cols[k] + '" data-i="' + i + '"><h3>' + e.title + "</h3>" +
           '<div class="wt-pic">' + G.UI.stage({ right: e.npc }) + "</div>" +
-          '<p class="wt-desc">' + e.hint + '</p><div class="wt-tag">' + tag + '</div><div class="wt-pick">✚ เลือกทางนี้</div></button>';
+          '<p class="wt-desc">' + e.hint + '</p><div class="wt-tag' + (this.hasSpecial(e) ? " sp" : "") + '">' + tag + '</div><div class="wt-pick">✚ เลือกทางนี้</div></button>';
       }).join("") + "</div></div>";
     ev.querySelectorAll(".wt-card").forEach(c => c.onclick = () => this.pick(+c.dataset.i));
   },
+
+  /* ตัวเลือกทั้งหมดของเหตุการณ์ = ปกติ + ตัวเลือกพิเศษที่ตรงกับที่มา/เหตุผลของผู้เล่น */
+  choicesOf(ev) {
+    const sp = (G.EVENT_SPECIALS[ev.title] || []).filter(c => G.matchReq(c.req));
+    return ev.choices.concat(sp);
+  },
+  hasSpecial(ev) { return !!(G.EVENT_SPECIALS[ev.title] || []).some(c => G.matchReq(c.req)); },
 
   /* ตัวเลือกในเหตุการณ์ที่เลือก */
   pick(idx) {
@@ -73,14 +80,15 @@ G.Event = {
     this.view({
       scene: { left: "player", right: ev.npc, caption: ev.title },
       title: ev.title, text: ev.text,
-      choices: ev.choices.map(c => {
+      choices: this.choicesOf(ev).map(c => {
+        const sp = c.req ? "✦ " + G.reqName(G.matchReq(c.req)) : "";
         if (c.check) {
           const n = this.coins(c.check.stat);
-          return { badge: "เช็ก " + this.statTh(c.check.stat), label: c.label, check: true,
+          return { badge: sp ? sp + " · เช็ก " + this.statTh(c.check.stat) : "เช็ก " + this.statTh(c.check.stat), label: c.label, check: true,
             sub: "ทอย " + n + " เหรียญ · ต้องหัว ≥ " + c.check.need + " · โอกาสสำเร็จ " + Math.round(this.chance(n, c.check.need) * 100) + "%",
             fn: () => this.resolveCheck(c, ev) };
         }
-        return { label: c.label, sub: this.fxText(c.fx) + (c.need && c.need.ahn > G.S.ahn ? " (Ahn ไม่พอ)" : ""),
+        return { badge: sp || undefined, label: c.label, sub: this.fxText(c.fx) + (c.need && c.need.ahn > G.S.ahn ? " (Ahn ไม่พอ)" : ""),
           disabled: c.need && c.need.ahn > G.S.ahn, fn: () => this.finish(c.text, c.fx, ev, c.label) };
       })
     });

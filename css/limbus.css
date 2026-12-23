@@ -158,3 +158,4 @@ button.skill.card .kind{color:#9fe0a8}
 }
 @media(max-height:520px){.wt-card{padding-top:30px;gap:4px}.wt-pic{width:min(110px,60%)}.wt-desc{font-size:.75rem}.wt-tag,.wt-pick{display:none}.wt-card h3{font-size:.95rem}.wt-title{font-size:1rem;margin-bottom:-16px;padding:3px 20px}}
 @media(max-width:700px){.wt-card:first-child{padding-top:30px}}
+.wt-tag.sp{background:#e09a12;color:#1a1000;font-weight:700}

@@ -89,3 +89,4 @@ assets/
 | ร้านค้า / คราฟ | `js/systems/rest.js` |
 | กระเป๋า (แท็บ ไอเทม/อุปกรณ์/สถานะ) | `js/ui/inventory.js` |
 | เมนูหลัก (เริ่มเกม/ทำงานต่อ/ร้าน/ท่าต่างๆ) และสมุดท่า | `js/ui/lobby.js` → `renderHub()`, `renderSkills()` |
+| ตัวเลือกพิเศษในเหตุการณ์ที่ขึ้นตามที่มา (Origin) / เหตุผล (Reason) | `js/data/event_specials.js` |
