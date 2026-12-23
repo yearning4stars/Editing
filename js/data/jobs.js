@@ -20,5 +20,17 @@ G.REASONS = [
   { id: "money", name: "ต้องการเงินด่วน", note: "ค่าเช่าค้าง หนี้ไม่เลือกวัน", ahn: 20, stats: {}, sp: 0, perk: "Ahn +20" },
   { id: "protect", name: "มีคนที่ต้องดูแล", note: "ยังมีบ้านให้กลับไปหา", ahn: 0, stats: { con: 1 }, sp: 0, perk: "CON +1" },
   { id: "nochoice", name: "ไม่มีทางเลือกอื่น", note: "ที่อื่นปฏิเสธหมดแล้ว", ahn: 0, stats: { lck: 1 }, sp: 0, perk: "LCK +1" },
-  { id: "curious", name: "อยากเห็นว่าเมืองนี้จะพาไปไหน", note: "ความอยากรู้เป็นเรื่องอันตราย", ahn: 0, stats: { int: 1 }, sp: 5, perk: "INT +1 · Sanity +5" }
+  { id: "curious", name: "อยากเห็นว่าเมืองนี้จะพาไปไหน", note: "ความอยากรู้เป็นเรื่องอันตราย", ahn: 0, stats: { int: 1 }, sp: 5, perk: "INT +1 · Sanity +5" },
+  { id: "revenge", name: "ต้องการแก้แค้น", note: "มีชื่อบางชื่อที่ยังจำได้ไม่ลืม", ahn: 0, stats: { str: 1 }, sp: -5, perk: "STR +1 · Sanity -5" },
+  { id: "debt", name: "หนีหนี้ก้อนโต", note: "คนทวงหนี้ตามมาถึงหน้าประตู จึงต้องหาทางไปให้ไกล", ahn: 0, stats: { dex: 1 }, sp: 0, perk: "DEX +1" },
+  { id: "missing", name: "ตามหาคนที่หายไป", note: "ไม่มีใครบอกว่าเขาไปไหน แต่คุณไม่ยอมแพ้", ahn: 0, stats: { int: 1, fth: 1 }, sp: -5, perk: "INT +1 · FTH +1 · Sanity -5" },
+  { id: "dream", name: "อยากย้ายเข้า Nest", note: "ชีวิตที่ดีกว่ามีอยู่จริง แค่ต้องไปให้ถึง", ahn: 10, stats: { int: 1 }, sp: 0, perk: "INT +1 · Ahn +10" },
+  { id: "fame", name: "อยากมีชื่อเสียง", note: "ใครสักคนต้องจำชื่อคุณให้ได้", ahn: 0, stats: { str: 1, lck: 1 }, sp: -5, perk: "STR +1 · LCK +1 · Sanity -5" },
+  { id: "faith", name: "เชื่อว่าโชคชะตาพามา", note: "ทุกอย่างเกิดขึ้นด้วยเหตุผลบางอย่างเสมอ", ahn: 0, stats: { fth: 2 }, sp: 0, perk: "FTH +2" },
+  { id: "bored", name: "เบื่อชีวิตซ้ำๆ", note: "อะไรก็ได้ที่ไม่ใช่วันเดิมๆ", ahn: 0, stats: { dex: 1, lck: 1 }, sp: 0, perk: "DEX +1 · LCK +1" },
+  { id: "lost", name: "สูญเสียทุกอย่างไปแล้ว", note: "ไม่เหลืออะไรให้เสียอีก จึงไม่กลัวอะไร", ahn: 0, stats: { con: 2 }, sp: -10, perk: "CON +2 · Sanity -10" },
+  { id: "debtor", name: "ติดค้างบุญคุณใครบางคน", note: "ต้องตอบแทนให้ได้สักวัน", ahn: 0, stats: { fth: 1, con: 1 }, sp: 0, perk: "FTH +1 · CON +1" },
+  { id: "escape", name: "หนีจากอดีต", note: "ที่เดิมไม่ปลอดภัยอีกต่อไป ชื่อเก่าจึงถูกทิ้ง", ahn: 0, stats: { dex: 2 }, sp: 5, perk: "DEX +2 · Sanity +5" },
+  { id: "family", name: "ทำตามคำสั่งเสียครอบครัว", note: "มีสิ่งหนึ่งที่ต้องทำให้สำเร็จ", ahn: 30, stats: {}, sp: 5, perk: "Ahn +30 · Sanity +5" },
+  { id: "thrill", name: "ชอบความเสี่ยง", note: "ยิ่งอันตรายยิ่งรู้สึกว่ายังมีชีวิต", ahn: 0, stats: { str: 1, dex: 1 }, sp: -5, perk: "STR +1 · DEX +1 · Sanity -5" }
 ];
