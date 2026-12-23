@@ -26,7 +26,7 @@ G.ORIGIN_SUBS = {
   ],
   syndicates: [
     { id: "thumb", icon: "👍", name: "The Thumb", note: "ลำดับชั้นเด็ดขาด ใครขัดถูกลงโทษ ถูกมองว่าน่ากลัวที่สุดในหมู่ Fixer", perk: "STR +1 · CON +1", stats: { str: 1, con: 1 } },
-    { id: "index", icon: "☝", name: "The Index", note: "ทำตามคำสั่ง Prescript ที่ดูสุ่มแต่เหมือนทำนายชะตา", perk: "LCK +2", stats: { lck: 2 } },
+    { id: "index", icon: "☝", name: "The Index", note: "ศรัทธาและภักดีต่อบทบัญญัติ (Prescript) ที่ทุกคนในเขตต้องทำตาม แม้ดูสุ่มแต่เชื่อว่าชี้ชะตา", perk: "FTH +2", stats: { fth: 2 } },
     { id: "middle", icon: "🖕", name: "The Middle", note: "จัดตั้งแบบครอบครัว แก้แค้นให้คนที่ถูกดูหมิ่นไม่เลิก", perk: "CON +1 · Sanity +5 · ผ้าพันแผล ×2", stats: { con: 1 }, sp: 5, inv: { bandage: 2 } },
     { id: "ring", icon: "💍", name: "The Ring", note: "หมกมุ่นศิลปะ ภาพวาดและประติมากรรม มีแกลเลอรีทั่ว Backstreets", perk: "INT +1 · FTH +1 · Ahn +15", stats: { int: 1, fth: 1 }, ahn: 15 },
     { id: "pinky", icon: "🤙", name: "The Pinky", note: "ลึกลับ สมาชิกแฝงตัวในกลุ่มอื่น มารวมตัวเมื่อถูกเรียก", perk: "DEX +1 · LCK +1 · ยากระตุ้น ×1", stats: { dex: 1, lck: 1 }, inv: { stim: 1 } },
