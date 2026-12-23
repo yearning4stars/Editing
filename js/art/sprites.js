@@ -124,6 +124,29 @@ G.SPRITES = {
   shop_armor: _shop("เกราะ", "#2f2a22", "#7aa8e0")
 };
 
+/* ---- ศัตรูด่าน Backstreets (ทำจากภาพเดิมเปลี่ยนสี + ภาพใหม่) ---- */
+const _rc = (svg, map) => Object.keys(map).reduce((a, k) => a.split(k).join(map[k]), svg);
+G.SPRITES.g9 = _rc(G.SPRITES.freelancer, { "#3a4654": "#5a5a5a", "#d9b25f": "#8a8a8a", "#222a33": "#3a3a3a" });
+G.SPRITES.g8 = _rc(G.SPRITES.freelancer, { "#3a4654": "#3a5a46", "#d9b25f": "#b7c26a" });
+G.SPRITES.g7 = G.SPRITES.freelancer;
+G.SPRITES.g6 = _rc(G.SPRITES.freelancer, { "#3a4654": "#5a3a4a", "#d9b25f": "#e0442f", "#222a33": "#2a1f25" });
+G.SPRITES.iron = G.SPRITES.mimic;
+G.SPRITES.zwei = _rc(G.SPRITES.collector, { "#5a5a5e": "#3a5a8a", "#6a6a70": "#4a6a9a", "#4a4a4e": "#2f4a70", "#8a7a50": "#aab6c8" });
+G.SPRITES.dogs = G.SPRITES.strays.replace(/<rect x="96" y="40"[^>]*\/>/, "");
+G.SPRITES.butcher = _sv(_sh +
+  '<rect x="44" y="144" width="13" height="48" fill="#2a2420"/><rect x="63" y="144" width="13" height="48" fill="#2a2420"/>' +
+  '<rect x="30" y="72" width="60" height="78" rx="8" fill="#6a2a2a"/><path d="M40 80 L80 80 L84 150 L36 150 Z" fill="#e8e4dc"/><path d="M44 110 L52 120 M70 100 L66 116 M56 134 L64 130" stroke="#a02a2a" stroke-width="4"/>' +
+  '<rect x="18" y="80" width="14" height="46" rx="5" fill="#6a2a2a"/><rect x="88" y="80" width="14" height="46" rx="5" fill="#6a2a2a"/>' +
+  '<circle cx="60" cy="54" r="16" fill="#c4a48a"/><rect x="42" y="34" width="36" height="14" rx="3" fill="#e8e4dc"/><circle cx="54" cy="56" r="2" fill="#111"/><circle cx="66" cy="56" r="2" fill="#111"/>' +
+  '<path d="M100 60 L118 62 L116 96 L100 96 Z" fill="#cfd6dd"/><rect x="96" y="94" width="8" height="34" fill="#5a3a22"/>');
+G.SPRITES.axegang = _sv(_sh +
+  '<rect x="42" y="144" width="14" height="48" fill="#26262c"/><rect x="64" y="144" width="14" height="48" fill="#26262c"/>' +
+  '<rect x="30" y="72" width="60" height="78" rx="8" fill="#3a3a44"/><path d="M30 72 L90 72 L84 90 L36 90 Z" fill="#c0392b"/>' +
+  '<rect x="18" y="82" width="14" height="46" rx="5" fill="#3a3a44"/><rect x="88" y="82" width="14" height="46" rx="5" fill="#3a3a44"/>' +
+  '<circle cx="60" cy="54" r="16" fill="#b79a82"/><path d="M42 48 L50 34 L58 46 L66 32 L78 48 Z" fill="#c0392b"/><circle cx="54" cy="56" r="2" fill="#111"/><circle cx="66" cy="56" r="2" fill="#111"/>' +
+  '<rect x="104" y="20" width="6" height="150" fill="#6b5a3a"/><path d="M104 22 L82 34 L82 70 L104 82 Z M110 22 L132 34 L132 70 L110 82 Z" fill="#cfd6dd"/>');
+
+
 function _shop(label, wall, glow) {
   return '<svg class="sp shop" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">' +
     '<rect x="10" y="20" width="280" height="180" fill="' + wall + '"/>' +

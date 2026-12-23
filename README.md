@@ -67,7 +67,7 @@ assets/
 
 ## ใส่ภาพของตัวเอง
 วางไฟล์ PNG ชื่อตรงกับ id แล้วเกมจะใช้แทน SVG สำรองอัตโนมัติ
-- `assets/chars/`: `player`, `rats`, `golem`, `thug`, `strays`, `freelancer`, `distortion`, `collector`, `mimic`, `boss5`, `boss10`, `vendor`, `child`, `signboard`, `shopkeeper`, `light`, `gang`, `books`, `scrap`
+- `assets/chars/`: `player`, `rats`, `g9`, `g8`, `g7`, `g6`, `iron`, `butcher`, `axegang`, `dogs`, `zwei`, `boss5`, `boss10`, `vendor`, `child`, `signboard`, `shopkeeper`, `light`, `gang`, `books`, `scrap`
 - `assets/shops/`: `home`, `diner`, `tea`, `gym`, `armor`
 - พื้นหลัง: `assets/bg/alley.png`
 
@@ -90,3 +90,4 @@ assets/
 | กระเป๋า (แท็บ ไอเทม/อุปกรณ์/สถานะ) | `js/ui/inventory.js` |
 | เมนูหลัก (เริ่มเกม/ทำงานต่อ/ร้าน/ท่าต่างๆ) และสมุดท่า | `js/ui/lobby.js` → `renderHub()`, `renderSkills()` |
 | ตัวเลือกพิเศษในเหตุการณ์ที่ขึ้นตามที่มา (Origin) / เหตุผล (Reason) | `js/data/event_specials.js` |
+| ศัตรู (เรียงเก่ง→กาก, tier 1-5) และทีมที่สุ่มในแต่ละเวฟ (`G.WAVE_PLAN`) | `js/data/enemies.js` |

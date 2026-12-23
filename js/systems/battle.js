@@ -22,10 +22,7 @@ G.Battle = {
         skill: null, speed: 0
       };
     };
-    const tier = wave <= 3 ? 1 : wave <= 8 ? 2 : 3;
-    const pool = G.ENEMIES.filter(e => e.tier <= tier && e.tier >= Math.max(1, tier - 1));
-    const count = plan.adds || plan.n;
-    for (let i = 0; i < count; i++) enemies.push(make(G.pick(pool), false));
+    G.pick(plan.squads).forEach(id => enemies.push(make(G.ENEMIES.find(e => e.id === id), false)));
     if (plan.boss) enemies.push(make(G.BOSSES[plan.boss], true));
     // ตั้งชื่อ A/B/C ถ้าชื่อซ้ำ
     const seen = {};
