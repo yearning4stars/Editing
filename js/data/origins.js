@@ -53,6 +53,28 @@ G.originEffect = function (originId, subId) {
   const o = G.ORIGINS.find(x => x.id === originId) || G.ORIGINS[0];
   const s = o.sub ? (G.ORIGIN_SUBS[o.sub].find(x => x.id === subId) || G.ORIGIN_SUBS[o.sub][0]) : null;
   const src = s || o;
-  return { id: o.id, sub: s ? s.id : null, name: s ? o.name + " · " + s.name : o.name, icon: s ? s.icon : o.icon,
+  return { id: o.id, sub: s ? s.id : null, org: s ? s.name : (o.id === "backstreets" ? "ไม่มีสังกัด" : o.name), name: s ? o.name + " · " + s.name : o.name, icon: s ? s.icon : o.icon,
     note: src.note, perk: src.perk, stats: src.stats || {}, ahn: src.ahn || 0, sp: src.sp || 0, inv: src.inv || {}, equip: src.equip || {}, fixer: !!o.fixer };
 };
+
+/* ราคาปลดล็อก (Ahn สะสม) — ไม่ระบุ = ฟรี · คีย์ = id หรือ "หมวด:id ย่อย" เช่น "wing:j"
+   ทุกหมวดมีตัวเลือกย่อยฟรี 1 อัน (W Corp. / Rats / Zwei) */
+G.ORIGIN_COST = {
+  fixer: 150, nest: 400,
+  "wing:j": 150, "wing:k": 120, "wing:m": 130, "wing:r": 180, "wing:t": 160, "wing:q": 150, "wing:h": 140, "wing:x": 100,
+  "syndicate:thumb": 220, "syndicate:index": 160, "syndicate:middle": 160, "syndicate:ring": 140, "syndicate:pinky": 140, "syndicate:yuro": 120,
+  "association:hana": 150, "association:tres": 100, "association:shi": 150, "association:cinq": 200, "association:liu": 150,
+  "association:seven": 160, "association:eight": 120, "association:devyat": 150, "association:dieci": 160, "association:oufi": 150
+};
+
+/* รายการที่ปลดล็อกได้ทั้งหมดแบบแบน: { id(key), cat, icon, name, cost, perk } — ใช้กับร้านสำนักงานและ G.Meta */
+G.originEntries = function () {
+  const out = [];
+  G.ORIGINS.forEach(o => {
+    if (!o.sub) out.push({ id: o.id, cat: o.id, icon: o.icon, name: o.name, perk: o.perk, cost: G.ORIGIN_COST[o.id] || 0 });
+    else G.ORIGIN_SUBS[o.sub].forEach(x => { const k = o.id + ":" + x.id; out.push({ id: k, cat: o.id, icon: x.icon, name: o.name + " · " + x.name, perk: x.perk, cost: G.ORIGIN_COST[k] || 0 }); });
+  });
+  return out;
+};
+G.originKey = (o, sub) => sub ? o + ":" + sub : o;
+G.originOwned = (o, sub) => G.Meta.hasJob({ id: G.originKey(o, sub), cost: G.ORIGIN_COST[G.originKey(o, sub)] || 0 });

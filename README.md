@@ -53,8 +53,9 @@ assets/
 | แก้กิจกรรมตอนพัก | `js/data/rest.js` |
 | ปรับสูตรค่าสถานะ (HP, คริ, หลบ) | `js/systems/player.js` |
 | ปรับกติกาการต่อสู้/Clash | `js/systems/battle.js` |
-| เงิน Ahn สะสม / ร้านสำนักงาน / อัปเกรดถาวร (ราคา `cost` ในแต่ละประวัติ + รายการ `G.PERKS`) | `js/data/jobs.js` · `G.Meta` ใน `js/core/state.js` |
-| เพิ่ม/แก้ประวัติการทำงาน (คลาส) และเหตุผลสมัครในหน้า Lobby | `js/data/jobs.js` (หน้าตา: `js/ui/lobby.js` + `css/lobby.css`) |
+| เงิน Ahn สะสม / ร้านสำนักงาน (ราคาที่มา = `G.ORIGIN_COST` ใน `js/data/origins.js`, อัปเกรดถาวร = `G.PERKS` ใน `js/data/jobs.js`) | `G.Meta` ใน `js/core/state.js` |
+| เพิ่ม/แก้ "ที่มา" (Origin: Wings/Syndicates/Association ฯลฯ) และโบนัส/ราคา | `js/data/origins.js` |
+| เหตุผลสมัคร (REASON) | `js/data/jobs.js` (หน้าตา: `js/ui/lobby.js` + `css/lobby.css`) |
 | เพิ่ม/แก้เหตุการณ์ (สุ่ม 3 ให้เลือก 1 · ตัวเลือกตายตัว/เช็กค่าสถานะด้วยเหรียญ) | `js/data/events.js` (ตรรกะ: `js/systems/event.js`) |
 | เสียงเอฟเฟค (เสียงสังเคราะห์ในตัว · ใส่ไฟล์เสียงของตัวเองแทนได้) | `js/core/sfx.js` / `js/data/sfx.js` + โฟลเดอร์ `assets/sfx/` |
 | เพิ่ม/แก้สูตรคราฟ (วัตถุดิบ ค่าแรง ของที่ได้) | `js/data/recipes.js` (ไอเทมใหม่ใส่ที่ `js/data/items.js`) |

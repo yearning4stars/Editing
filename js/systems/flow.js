@@ -13,18 +13,16 @@ G.Flow = {
     G.$("log").innerHTML = "";
     G.usedEvents = [];
     const S = G.S = G.newGame();
-    const j = app.job, r = app.reason;
+    const r = app.reason;
     const o = app.origin || G.originEffect("backstreets");
-    S.name = app.name; S.job = j.id; S.reason = r.id; S.origin = o.id; S.originSub = o.sub;
+    S.name = app.name; S.reason = r.id; S.origin = o.id; S.originSub = o.sub;
     Object.keys(o.stats).forEach(k => S.stats[k] += o.stats[k]);
     S.ahn += o.ahn; S.sp += o.sp;
     Object.keys(o.inv).forEach(id => S.inv[id] = (S.inv[id] || 0) + o.inv[id]);
     Object.keys(o.equip).forEach(slot => S.equip[slot] = o.equip[slot]);
-    [j.stats, r.stats].forEach(o => Object.keys(o).forEach(k => S.stats[k] += o[k]));
-    S.ahn += (j.ahn || 0) + (r.ahn || 0);
+    Object.keys(r.stats).forEach(k => S.stats[k] += r.stats[k]);
+    S.ahn += r.ahn || 0;
     S.sp += r.sp || 0;
-    Object.keys(j.inv || {}).forEach(id => S.inv[id] = (S.inv[id] || 0) + j.inv[id]);
-    Object.keys(j.equip || {}).forEach(slot => S.equip[slot] = j.equip[slot]);
     G.PERKS.filter(pk => G.Meta.hasPerk(pk.id)).forEach(pk => {      // อัปเกรดถาวรที่ซื้อไว้
       const e = pk.effect;
       S.ahn += e.ahn || 0; S.sp += e.sp || 0; S.points += e.points || 0;
@@ -33,7 +31,7 @@ G.Flow = {
       Object.keys(e.equip || {}).forEach(slot => { if (!S.equip[slot]) S.equip[slot] = e.equip[slot]; else G.P.addItem(e.equip[slot]); });
     });
     G.P.clampHp();
-    G.log(app.name + " ผ่านการคัดเลือก · อดีต: " + j.name + " · เหตุผล: " + r.name, "info");
+    G.log(app.name + " ผ่านการคัดเลือก" + " · เหตุผล: " + r.name, "info");
     G.log("คุณคือคนธรรมดาคนหนึ่งใน The City ช่วงเวลาที่ Limbus Company ก้าวเข้าสู่ Canto 10 โลกรอบตัวไม่สงบ แต่ชีวิตก็ต้องไปต่อ", "info");
     G.Battle.start();
   },
