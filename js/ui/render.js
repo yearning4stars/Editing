@@ -11,8 +11,20 @@ G.UI = {
   },
   art(id, folder) {
     if (id === "player" && folder === "chars") return this.ball();
+    if (folder === "chars" && G.POSES && G.POSES[id]) return this.poseArt(id, "idle");
     const key = folder === "shops" ? "shop_" + id : id;
     return '<img src="assets/' + folder + "/" + id + '.png" alt="" onerror="G.UI.fallback(this,\'' + key + '\')">';
+  },
+  /* ภาพศัตรูที่มีหลายท่าทาง: assets/chars/<id>_<pose>.png · rel = ความสูงเทียบท่า idle (G.POSES ใน js/data/enemies.js) */
+  poseArt(id, pose) {
+    const P = G.POSES[id], rel = P[pose] || P.idle;
+    return '<img class="pose" data-sprite="' + id + '" data-pose="' + pose + '" style="--rel:' + rel + '" src="assets/chars/' + id + "_" + pose + '.png" alt="" onerror="G.UI.fallback(this,\'' + id + '\')">';
+  },
+  setPose(fig, pose) {
+    const img = fig && fig.querySelector("img.pose"); if (!img) return;
+    const id = img.dataset.sprite, P = G.POSES[id]; if (!P || img.dataset.pose === pose) return;
+    img.dataset.pose = pose; img.style.setProperty("--rel", P[pose] || P.idle);
+    img.src = "assets/chars/" + id + "_" + pose + ".png";
   },
   fallback(img, key) { img.outerHTML = G.SPRITES[key] || ""; },
 
@@ -39,9 +51,9 @@ G.UI = {
         const pct = Math.round(Math.max(0, e.hp) / e.max * 100);
         h += '<div class="efig' + (e.boss ? " boss" : "") + (e.selected ? " sel" : "") + (e.dead ? " dead" : "") + '" data-uid="' + e.uid + '">' +
           '<div class="elabel">' + e.name + "</div>" +
-          (e.skill ? '<div class="eskill t-' + e.skill.type + '">' + (e.skill.danger ? "⚠ " : "") + e.skill.name + " ×" + e.skill.coins + "</div>" : "") +
+          (e.skill ? (e.skill.guard ? '<div class="eskill t-guard">🛡 ' + e.skill.name + "</div>" : '<div class="eskill t-' + e.skill.type + '">' + (e.skill.danger ? "⚠ " : "") + e.skill.name + " ×" + e.skill.coins + "</div>") : "") +
           '<div class="bar ehp"><i style="width:' + pct + '%"></i></div>' +
-          this.art(e.sprite, "chars") + "</div>";
+          (G.POSES && G.POSES[e.sprite] ? this.poseArt(e.sprite, e.dead ? "death" : e.skill && e.skill.guard ? "guard" : "idle") : this.art(e.sprite, "chars")) + "</div>";
       });
       h += "</div>";
     }

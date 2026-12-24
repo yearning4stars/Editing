@@ -62,6 +62,7 @@ G.Battle = {
     for (const k in B.cd) if (B.cd[k] > 0) B.cd[k]--;
     this.alive().forEach(e => {
       e.skill = this.pickSkill(e);
+      e.guardMult = e.skill.kind === "guard" ? e.skill.guard : 1;
       e.speed = e.init + G.rnd(0, 3) + Math.random() * 0.01;
     });
     B.pSpeed = G.P.initiative() + Math.random() * 0.01;
@@ -167,6 +168,15 @@ G.Battle = {
   /* ---------- Clash ---------- */
   clash(skill, e, ev) {
     const S = G.S, P = G.P, sk = e.skill;
+    if (sk.kind === "guard") {      // ศัตรูตั้งรับ ไม่มีท่าโจมตี → ตีตรงๆ ไม่เกิด Clash แต่ดาเมจลดลง
+      ev.push({ t: "actor", id: "p" });
+      ev.push({ t: "guard", uid: e.uid });
+      let total = 0;
+      for (let i = 0; i < skill.coins && e.alive; i++) total += this.playerHit(skill, e, ev).dmg;
+      ev.push({ t: "log", text: e.name + " ตั้งรับ (" + sk.name + ") ดาเมจลด " + Math.round((1 - e.guardMult) * 100) + "% → ใส่ " + total + " ดาเมจ", cls: "info" });
+      ev.push({ t: "reset" });
+      return;
+    }
     let pc = skill.coins, ec = sk.coins, ties = 0, rounds = 0;
     ev.push({ t: "actor", id: "p" });
     ev.push({ t: "clash_begin", uid: e.uid, pName: skill.name, eName: sk.name, pCoins: pc, eCoins: ec, pType: skill.type, eType: sk.type });
@@ -219,17 +229,23 @@ G.Battle = {
     const head = Math.random() < P.headChance();
     const mult = e.res[skill.type];
     const crit = Math.random() * 100 < P.critChance();
-    const d = Math.max(1, Math.round((skill.power + P.atk() + (head ? skill.cp : 0)) * mult * (crit ? P.critDmg() / 100 : 1)));
+    const gm = e.guardMult || 1;
+    const d = Math.max(1, Math.round((skill.power + P.atk() + (head ? skill.cp : 0)) * mult * gm * (crit ? P.critDmg() / 100 : 1)));
     e.hp = Math.max(0, e.hp - d);
     P.sanity(head ? 1 : -1);
     const kill = e.hp <= 0;
-    ev.push({ t: "hit", from: "p", to: e.uid, dmg: d, head, crit, mult, type: skill.type, hpAfter: e.hp, maxHp: e.maxHp });
+    ev.push({ t: "hit", from: "p", to: e.uid, dmg: d, head, crit, mult, guarded: gm < 1, type: skill.type, hpAfter: e.hp, maxHp: e.maxHp });
     if (kill) { this.kill(e); ev.push({ t: "down", uid: e.uid }); }
     return { dmg: d, kill };
   },
 
   enemyAttack(e, ev) {
     const S = G.S, sk = e.skill;
+    if (sk.kind === "guard") {      // ตั้งรับอย่างเดียว ไม่โจมตี
+      ev.push({ t: "guard", uid: e.uid });
+      ev.push({ t: "log", text: e.name + " ตั้งรับ (" + sk.name + ") ดาเมจที่ได้รับลด " + Math.round((1 - e.guardMult) * 100) + "%", cls: "info" });
+      return;
+    }
     ev.push({ t: "actor", id: e.uid });
     let total = 0, dodged = 0;
     for (let i = 0; i < sk.coins && S.hp > 0; i++) {
@@ -274,6 +290,7 @@ G.Battle = {
     return [Math.max(1, Math.round(sk.power * k)), Math.max(1, Math.round((sk.power + sk.cp) * k))];
   },
   isDanger(e, sk) {
+    if (sk.kind === "guard") return false;
     const r = this.dmgRange(e, sk);
     return sk.coins * (r[0] + r[1]) / 2 >= 10;
   },
@@ -315,7 +332,7 @@ G.Battle = {
       enemies: B.enemies.map(e => ({
         uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss,
         selected: e.uid === B.target && e.alive, dead: !e.alive,
-        skill: e.alive && e.skill ? { name: e.skill.name, type: e.skill.type, coins: e.skill.coins, danger: this.isDanger(e, e.skill) } : null
+        skill: e.alive && e.skill ? { name: e.skill.name, type: e.skill.type, coins: e.skill.coins, guard: e.skill.kind === "guard", danger: this.isDanger(e, e.skill) } : null
       }))
     });
     // คลิกที่ศัตรูในฉากเพื่อเลือกเป้าหมาย
@@ -381,7 +398,7 @@ G.Battle = {
       } else {
         const e = this.enemy(r.id), sk = e.skill;
         h += '<div class="oitem' + (r.id === B.target ? " tgt" : "") + '" data-id="' + e.uid + '"><b>' + e.name + "</b> <small>" + Math.floor(r.speed) + "</small>" +
-          G.UI.bar("ehp", e.hp, e.maxHp, " ") + "<small class='sk t-" + sk.type + "'>" + sk.name + " ×" + sk.coins + "</small></div>";
+          G.UI.bar("ehp", e.hp, e.maxHp, " ") + (sk.kind === "guard" ? "<small class='sk'>🛡 " + sk.name + "</small>" : "<small class='sk t-" + sk.type + "'>" + sk.name + " ×" + sk.coins + "</small>") + "</div>";
       }
     });
     return h;
@@ -392,6 +409,7 @@ G.Battle = {
     const e = this.enemy(G.B.target);
     if (!e) return "";
     const sk = e.skill, r = this.dmgRange(e, sk);
+    if (sk.kind === "guard") return "<b>" + e.name + "</b> HP " + e.hp + "/" + e.maxHp + '<div class="intent">ท่าที่เตรียมไว้: <b>🛡 ' + sk.name + "</b> · ตั้งรับ ดาเมจที่ได้รับลด " + Math.round((1 - sk.guard) * 100) + "% · ไม่โจมตีรอบนี้ (ตีตรงๆ ไม่เกิด Clash)</div>";
     const wk = Object.keys(e.res).map(k => G.TYPE_TH[k] + " ×" + e.res[k]).join(" · ");
     return "<b>" + e.name + "</b> HP " + e.hp + "/" + e.maxHp + ' <span class="weak">· ' + wk + "</span>" +
       '<div class="intent">ท่าที่เตรียมไว้: <b class="t-' + sk.type + '">' + sk.name + "</b> (" + G.TYPE_TH[sk.type] + ") · " + sk.coins + " เหรียญ · พลัง " +

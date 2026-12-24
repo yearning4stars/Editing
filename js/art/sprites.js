@@ -160,3 +160,5 @@ function _shop(label, wall, glow) {
     '<rect x="250" y="120" width="26" height="20" fill="#1a1a1e"/><circle cx="263" cy="130" r="7" fill="#0b0b0e"/>' +
     '</svg>';
 }
+
+G.SPRITES.head_hooligan = G.SPRITES.thug;

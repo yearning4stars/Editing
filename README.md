@@ -91,3 +91,7 @@ assets/
 | เมนูหลัก (เริ่มเกม/ทำงานต่อ/ร้าน/ท่าต่างๆ) และสมุดท่า | `js/ui/lobby.js` → `renderHub()`, `renderSkills()` |
 | ตัวเลือกพิเศษในเหตุการณ์ที่ขึ้นตามที่มา (Origin) / เหตุผล (Reason) | `js/data/event_specials.js` |
 | ศัตรู (เรียงเก่ง→กาก, tier 1-5) และทีมที่สุ่มในแต่ละเวฟ (`G.WAVE_PLAN`) | `js/data/enemies.js` |
+
+## ศัตรูที่มีภาพหลายท่าทาง (Head Hooligan)
+ไฟล์ `assets/chars/<id>_<ท่า>.png` — ท่า: `idle` `moving` `hurt` `guard` `death` (ลงทะเบียนใน `G.POSES` ที่ js/data/enemies.js พร้อมค่าความสูงเทียบท่า idle ปรับได้)
+- Head Hooligan (tier 1 เท่า Rats): Hit (blunt ×2), Heavy Hit (blunt ×1 แรง), Guard (ตั้งรับ ไม่โจมตี ดาเมจที่ได้รับลด 50% และไม่เกิด Clash)

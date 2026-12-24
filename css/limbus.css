@@ -159,3 +159,9 @@ button.skill.card .kind{color:#9fe0a8}
 @media(max-height:520px){.wt-card{padding-top:30px;gap:4px}.wt-pic{width:min(110px,60%)}.wt-desc{font-size:.75rem}.wt-tag,.wt-pick{display:none}.wt-card h3{font-size:.95rem}.wt-title{font-size:1rem;margin-bottom:-16px;padding:3px 20px}}
 @media(max-width:700px){.wt-card:first-child{padding-top:30px}}
 .wt-tag.sp{background:#e09a12;color:#1a1000;font-weight:700}
+
+/* ศัตรูที่มีหลายท่าทาง: ความสูงตามท่า (--rel เทียบ idle) */
+.efig img.pose{height:calc(100% * var(--rel,1));width:auto;margin-top:calc(100% * (1 - var(--rel,1)));object-fit:contain;display:block}
+.efig .eskill.t-guard{color:#9fd0ff}
+.efig.dead{opacity:.55}
+.efig.dead .bar,.efig.dead .elabel{display:none}

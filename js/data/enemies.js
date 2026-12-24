@@ -11,8 +11,14 @@
    tier 4  Fixer เกรด 6 / Stray Dogs (อดีต The Middle ที่ตกอับ ใช้หมัดล้วนๆ)
    tier 3  Fixer เกรด 7 / Axe Gang (ขวานสองมือ)
    tier 2  Fixer เกรด 8 / Brotherhood of Iron (ดัดแปลงร่างเป็นหุ่นยนต์) / Backstreets Butchers (เชฟล่าเนื้อคน)
-   tier 1  Fixer เกรด 9 / Rats (คนจรจัดไร้สังกัด) — เกรด 9 อาจเก่งหรืออ่อนกว่า Rats ก็ได้
+   tier 1  Fixer เกรด 9 / Rats / Head Hooligan (ระดับเดียวกับ Rats · มีท่า Guard) (คนจรจัดไร้สังกัด) — เกรด 9 อาจเก่งหรืออ่อนกว่า Rats ก็ได้
    แต่ละเวฟสุ่ม "ทีม" จาก G.WAVE_PLAN (บางทีมมีหลายกลุ่มมารวมกัน) */
+/* ศัตรูที่มีภาพหลายท่าทาง: id ภาพ → { ท่า: ความสูงเทียบ idle } · ไฟล์ assets/chars/<id>_<ท่า>.png
+   ท่า = idle (ยืนเฉย) moving (พุ่งเข้าโจมตี) hurt (โดนตี) guard (ตั้งรับ) death (ตาย) */
+G.POSES = {
+  head_hooligan: { idle: 1, moving: 0.72, hurt: 0.72, guard: 0.68, death: 0.31 }
+};
+
 G.ENEMIES = [
   { id: "rats", name: "สมาชิก Rats", sprite: "rats", tier: 1, hp: 17, init: 4, xp: 3,
     res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "คนจรจัดไร้สังกัดที่ใช้ชื่อ Rats เดินกันเป็นกลุ่มเล็กๆ ในซอยหลัง",
@@ -28,6 +34,15 @@ G.ENEMIES = [
       { name: "ทุบด้วยด้าม", type: "blunt", coins: 1, power: 3, cp: 2, w: 1 }
     ],
     drops: [{ id: "scrap", chance: 0.35, n: [1, 1] }, { id: "chipped_knife", chance: 0.3, n: [1, 1] }] },
+
+  { id: "hooligan", name: "Head Hooligan", sprite: "head_hooligan", tier: 1, hp: 23, init: 3, xp: 4,
+    res: { slash: 1, pierce: 1, blunt: 0.75 }, flavor: "หัวโจกอันธพาลหน้ากากแดง ถือกระบองหนามเดินนำลูกกระจ๊อกในซอยหลัง",
+    skills: [
+      { name: "Hit", type: "blunt", coins: 2, power: 2, cp: 2, w: 3 },
+      { name: "Heavy Hit", type: "blunt", coins: 1, power: 5, cp: 3, w: 2 },
+      { name: "Guard", kind: "guard", guard: 0.5, type: "blunt", coins: 0, power: 0, cp: 0, w: 2 }
+    ],
+    drops: [{ id: "spiked_bat", chance: 0.07, n: [1, 1] }, { id: "torn_cloak", chance: 0.5, n: [1, 1] }, { id: "gang_token", chance: 0.3, n: [1, 2] }] },
 
   { id: "g8", name: "ฟิกเซอร์เกรด 8", sprite: "g8", tier: 2, hp: 30, init: 4, xp: 7,
     res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "สมัครเล่นการต่อสู้นิดหน่อย พอมีหมัดมีมีดติดตัว",
@@ -113,12 +128,12 @@ G.BOSSES = {
 /* แผนแต่ละเวฟ (index 0 = เวฟ 1): squads = ทีมที่สุ่มได้ (ลิสต์ id ศัตรู บางทีมมีหลายกลุ่มรวมกัน)
    boss = เวฟบอส (squads = ลูกกระจ๊อกที่มากับบอส) */
 G.WAVE_PLAN = [
-  { squads: [["rats"], ["g9"]] },
-  { squads: [["rats", "rats"], ["rats", "g9"], ["g9", "g9"]] },
-  { squads: [["g8", "rats"], ["butcher", "g9"], ["iron", "rats"]] },
+  { squads: [["rats"], ["g9"], ["hooligan"]] },
+  { squads: [["rats", "rats"], ["rats", "g9"], ["g9", "g9"], ["hooligan", "rats"]] },
+  { squads: [["g8", "rats"], ["butcher", "g9"], ["iron", "rats"], ["hooligan", "g9"]] },
   { squads: [["g8", "butcher"], ["iron", "g8"], ["g7", "rats"], ["g8", "g7"]] },
   { boss: 5, squads: [["g8"], ["butcher"], ["iron"]] },
-  { squads: [["g8", "rats", "rats"], ["butcher", "g9", "rats"], ["iron", "g9"]] },
+  { squads: [["g8", "hooligan", "rats"], ["butcher", "g9", "rats"], ["iron", "g9"]] },
   { squads: [["g8", "butcher", "g9"], ["g7", "g8"], ["iron", "butcher", "rats"]] },
   { squads: [["g7", "g8", "g9"], ["axe", "g8"], ["g7", "butcher", "rats"]] },
   { squads: [["g6", "g8"], ["dogs", "g7"], ["axe", "g7"]] },

@@ -39,6 +39,7 @@ G.Anim = {
   /* เลื่อนตัวละครไปยืนที่ x (พิกัดหน้าจอ) + offset — เรียกตอนตัวละครยังอยู่ตำแหน่งเดิมเท่านั้น */
   moveTo(ctx, id, x, offset) {
     const f = this.fig(ctx, id); if (!f || f.dataset.moved) return;
+    G.UI.setPose(f, "moving");
     const r = f.getBoundingClientRect();
     f.style.transition = "translate .3s ease-out";
     f.style.translate = Math.round(x + offset - (r.left + r.width / 2)) + "px 0";
@@ -46,6 +47,7 @@ G.Anim = {
   },
   stageCenterX(ctx) { const r = ctx.stage.getBoundingClientRect(); return r.left + r.width / 2; },
   resetAll(ctx) {
+    ctx.stage.querySelectorAll(".efig").forEach(f => { if (!f.classList.contains("dead")) G.UI.setPose(f, f.dataset.guard ? "guard" : "idle"); });
     ctx.stage.querySelectorAll(".fig,.efig").forEach(f => { f.style.transition = "translate .25s"; f.style.translate = "0 0"; delete f.dataset.moved; });
   },
 
@@ -185,18 +187,28 @@ G.Anim = {
           if (e.to === "p") G.Sfx.play("hurt_p", 60);
           this.fx(ctx, e.to, e.type);
           this.hurt(target);
-          const txt = "-" + e.dmg + (e.crit ? " CRIT!" : "") + (e.mult > 1 ? " จุดอ่อน" : e.mult < 1 ? " ต้านทาน" : "");
+          if (e.to !== "p" && target) { G.UI.setPose(target, e.hpAfter > 0 ? "hurt" : "death"); }
+          const txt = "-" + e.dmg + (e.guarded ? " 🛡" : "") + (e.crit ? " CRIT!" : "") + (e.mult > 1 ? " จุดอ่อน" : e.mult < 1 ? " ต้านทาน" : "");
           this.float(ctx, e.to, txt, e.to === "p" ? "dmg-p" : (e.crit ? "dmg crit" : "dmg"));
           this.setBar(ctx, e.to, e.hpAfter, e.maxHp);
         }
         await this.sleep(330);
+        if (e.to !== "p" && target && e.hpAfter > 0) G.UI.setPose(target, target.dataset.guard || target.dataset.moved ? (target.dataset.guard ? "guard" : "moving") : "idle");
+        break;
+      }
+
+      case "guard": {
+        const f = this.fig(ctx, e.uid);
+        if (f) { f.dataset.guard = "1"; G.UI.setPose(f, "guard"); }
+        G.Sfx.play("guard");
+        await this.sleep(450);
         break;
       }
 
       case "down": {
         G.Sfx.play("down");
         const f = this.fig(ctx, e.uid);
-        if (f) f.classList.add("dead");
+        if (f) { f.classList.add("dead"); G.UI.setPose(f, "death"); }
         document.querySelectorAll('.oitem[data-id="' + e.uid + '"]').forEach(x => x.classList.add("dead"));
         await this.sleep(450);
         break;
