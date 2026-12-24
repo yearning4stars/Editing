@@ -27,8 +27,8 @@ G.Event = {
     G.$("game").classList.add("evmode");
     const ev = G.$("eventview"); ev.hidden = false;
     ev.innerHTML =
-      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>❖ เหตุการณ์</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
-      "</b> · Ahn <b class='l-gold'>" + S.ahn + "</b> · Sanity <b>" + S.sp + "</b> (หัว " + Math.round(P.headChance() * 100) + "%)</span></div>" +
+      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>' + G.icon("event") + 'เหตุการณ์</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
+      "</b></span><span>Ahn <b class='l-gold'>" + S.ahn + "</b></span><span>Sanity <b>" + S.sp + "</b> (หัว " + Math.round(P.headChance() * 100) + "%)</span></div>" +
       '<div class="ev-body"><div class="ev-frame"><div class="ev-scene">' + G.UI.stage(o.scene) + '</div><div class="ev-cap">' + (o.scene.caption || "") + "</div></div>" +
       '<div class="ev-side"><h2 class="ev-title">' + o.title + '</h2><div class="ev-text">' + (o.text || "") + '</div><div class="ev-choices" id="evChoices"></div></div></div>';
     const box = G.$("evChoices");
@@ -52,15 +52,15 @@ G.Event = {
     const ev = G.$("eventview"); ev.hidden = false;
     const cols = ["c1", "c2", "c3"];
     ev.innerHTML =
-      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>❖ เหตุการณ์</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
-      "</b> · Ahn <b class='l-gold'>" + S.ahn + "</b> · Sanity <b>" + S.sp + "</b></span></div>" +
+      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>' + G.icon("event") + 'เหตุการณ์</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
+      "</b></span><span>Ahn <b class='l-gold'>" + S.ahn + "</b></span><span>Sanity <b>" + S.sp + "</b></span></div>" +
       '<div class="wt"><div class="wt-title">ไปทางไหนต่อ?</div><div class="wt-cards">' +
       this.offer.map((i, k) => {
         const e = G.EVENTS[i];
-        const tag = e.kind === "shop" ? "🛒 ร้านค้า" : e.kind === "craft" ? "🔨 คราฟ" : this.hasSpecial(e) ? "✦ มีทางพิเศษสำหรับคุณ" : "❖ เหตุการณ์";
+        const tag = e.kind === "shop" ? G.icon("shop") + "ร้านค้า" : e.kind === "craft" ? G.icon("craft") + "คราฟ" : this.hasSpecial(e) ? "มีทางพิเศษสำหรับคุณ" : G.icon("event") + "เหตุการณ์";
         return '<button class="wt-card ' + cols[k] + '" data-i="' + i + '"><h3>' + e.title + "</h3>" +
           '<div class="wt-pic">' + G.UI.stage({ right: e.npc }) + "</div>" +
-          '<p class="wt-desc">' + e.hint + '</p><div class="wt-tag' + (this.hasSpecial(e) ? " sp" : "") + '">' + tag + '</div><div class="wt-pick">✚ เลือกทางนี้</div></button>';
+          '<p class="wt-desc">' + e.hint + '</p><div class="wt-tag' + (this.hasSpecial(e) ? " sp" : "") + '">' + tag + '</div><div class="wt-pick">เลือกทางนี้</div></button>';
       }).join("") + "</div></div>";
     ev.querySelectorAll(".wt-card").forEach(c => c.onclick = () => this.pick(+c.dataset.i));
   },
@@ -81,11 +81,11 @@ G.Event = {
       scene: { left: "player", right: ev.npc, caption: ev.title },
       title: ev.title, text: ev.text,
       choices: this.choicesOf(ev).map(c => {
-        const sp = c.req ? "✦ " + G.reqName(G.matchReq(c.req)) : "";
+        const sp = c.req ? G.reqName(G.matchReq(c.req)) : "";
         if (c.check) {
           const n = this.coins(c.check.stat);
-          return { badge: sp ? sp + " · เช็ก " + this.statTh(c.check.stat) : "เช็ก " + this.statTh(c.check.stat), label: c.label, check: true,
-            sub: "ทอย " + n + " เหรียญ · ต้องหัว ≥ " + c.check.need + " · โอกาสสำเร็จ " + Math.round(this.chance(n, c.check.need) * 100) + "%",
+          return { badge: sp ? sp + ", เช็ก " + this.statTh(c.check.stat) : "เช็ก " + this.statTh(c.check.stat), label: c.label, check: true,
+            sub: "ทอย " + n + " เหรียญ ต้องออกหัวอย่างน้อย " + c.check.need + " (โอกาสสำเร็จ " + Math.round(this.chance(n, c.check.need) * 100) + "%)",
             fn: () => this.resolveCheck(c, ev) };
         }
         return { badge: sp || undefined, label: c.label, sub: this.fxText(c.fx) + (c.need && c.need.ahn > G.S.ahn ? " (Ahn ไม่พอ)" : ""),
@@ -130,7 +130,7 @@ G.Event = {
     const pips = flips.map((h, i) => '<span class="cpip ' + (h ? "h" : "t") + '" style="animation-delay:' + (i * 0.3) + 's">' + (h ? "●" : "○") + "</span>").join("");
     const t = n * 0.3 + 0.3;
     const html =
-      '<div class="sc"><div class="sc-head">การตรวจสอบ ' + this.statTh(c.check.stat) + " · " + c.label + "</div>" +
+      '<div class="sc"><div class="sc-head">การตรวจสอบ ' + this.statTh(c.check.stat) + ": " + c.label + "</div>" +
       '<div class="cpips">' + pips + "</div>" +
       '<div class="sc-row"><div class="sc-box">เกณฑ์<b>≥ ' + c.check.need + '</b></div><div class="sc-arrow">›</div>' +
       '<div class="sc-box late" style="animation-delay:' + t + 's">ผลลัพธ์<b class="' + (ok ? "l-good" : "l-bad") + '">' + heads + "</b></div></div>" +
@@ -149,7 +149,7 @@ G.Event = {
     if (fx.points) t.push("แต้มอัปเกรด +" + fx.points);
     Object.keys(fx.stats || {}).forEach(k => t.push(this.statTh(k) + " +" + fx.stats[k]));
     Object.keys(fx.items || {}).forEach(id => t.push(G.ITEMS[id].name + " ×" + fx.items[id]));
-    return t.join(" · ");
+    return t.join(", ");
   },
   apply(fx) {
     if (!fx) return "";
@@ -174,7 +174,7 @@ G.Event = {
     if (S.hp <= 0) return G.Flow.gameOver();
     S.phase = "rest"; S.restLeft = G.CONFIG.RESTS_PER_WAVE;
     G.Save.save();
-    const v = this.view({ scene: { left: "player", right: ev.npc, caption: ev.title }, title: label, text: "", choices: [{ label: "ไปต่อ → พักผ่อน", fn: () => G.Rest.start() }] });
+    const v = this.view({ scene: { left: "player", right: ev.npc, caption: ev.title }, title: label, text: "", choices: [{ label: "ไปต่อที่ช่วงพักผ่อน", fn: () => G.Rest.start() }] });
     const side = v.querySelector(".ev-side"), txt = side.querySelector(".ev-text");
     txt.outerHTML = html;
     const btn = side.querySelector(".ev-choice");

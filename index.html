@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>City Days — เมืองแห่งวันธรรมดา (Fan Game)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Mali:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Mali:wght@500;600&family=Sarabun:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/stage.css">
 <link rel="stylesheet" href="css/battle.css">
@@ -21,15 +21,15 @@
   <!-- ชั้น HUD: ทุกอย่างอยู่บนจอเดียว -->
   <div id="hud">
     <div id="topleft">
-      <button id="btnHome" class="hudbtn">🏠 ลอบบี้</button>
-      <button id="btnBag" class="hudbtn">🎒 กระเป๋า</button>
-      <button id="btnLog" class="hudbtn">📜 บันทึก</button>
-      <button id="btnMenu" class="hudbtn">⚙</button>
+      <button id="btnHome" class="hudbtn" data-icon="home"><span>ลอบบี้</span></button>
+      <button id="btnBag" class="hudbtn" data-icon="bag"><span>กระเป๋า</span></button>
+      <button id="btnLog" class="hudbtn" data-icon="log"><span>บันทึก</span></button>
+      <button id="btnMenu" class="hudbtn" data-icon="gear" aria-label="ตั้งค่า"></button>
       <div id="menu" hidden>
         <h4>CITY DAYS</h4>
         <button id="btnReset" class="small">เริ่มเกมใหม่</button>
         <label class="opt"><input type="checkbox" id="optAnim" checked> อนิเมชันการต่อสู้</label>
-        <label class="opt">🔊 เสียงเอฟเฟค <input type="range" id="optVol" min="0" max="100" step="5" style="width:110px"></label>
+        <label class="opt">เสียงเอฟเฟค <input type="range" id="optVol" min="0" max="100" step="5" style="width:110px"></label>
         <small>เกมแฟนเมด ธีม Project Moon ช่วง Limbus Company Canto 10<br>แฟนเกมไม่เป็นทางการ ไม่เกี่ยวข้องกับ Project Moon</small>
       </div>
     </div>
@@ -38,9 +38,9 @@
       <div id="waveText">เวฟ 1 / 10</div>
       <div id="place"></div>
       <div id="phases">
-        <span id="ph-battle">⚔ ต่อสู้</span>
-        <span id="ph-event">❖ เหตุการณ์</span>
-        <span id="ph-rest">☕ พักผ่อน</span>
+        <span id="ph-battle" data-icon="battle">ต่อสู้</span>
+        <span id="ph-event" data-icon="event">เหตุการณ์</span>
+        <span id="ph-rest" data-icon="rest">พักผ่อน</span>
       </div>
     </div>
 
@@ -62,6 +62,7 @@
 
 <!-- ลำดับสคริปต์สำคัญ: core → data → art → state → systems → ui → main -->
 <script src="js/core/util.js"></script>
+<script src="js/ui/icons.js"></script>
 <script src="js/core/config.js"></script>
 <script src="js/data/sfx.js"></script>
 <script src="js/core/sfx.js"></script>

@@ -1,5 +1,5 @@
 /* ธีม Limbus: โลหะบรอนซ์ + เน้นสีส้ม/แดง/ฟ้า แยกส่วนชัดเจน (โหลดหลังสุด ทับสไตล์เดิม) */
-:root{--bronze:#a8742f;--bronze2:#5a3d1a;--orange:#ff9a2e;--hp:#e0392b;--spb:#4aa3ff;--spn:#9b59d0;--plate:linear-gradient(#2a2124,#150f11)}
+:root{--bronze:#a8742f;--bronze2:#5a3d1a;--orange:#ff9a2e;--hp:#e0392b;--spb:#4aa3ff;--spn:#9b59d0;--plate:var(--raise)}
 #dock{width:min(980px,calc(100% - 16px));background:var(--plate);border:2px solid var(--bronze);box-shadow:0 0 0 1px #000,0 4px 18px #000c;padding:8px 10px}
 .hudrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:stretch}
 .sec{background:rgba(0,0,0,.35);border:1px solid var(--bronze2);padding:5px 8px}
@@ -31,7 +31,7 @@
 /* แถวท่า */
 .battlerow{display:flex;gap:8px;margin-top:6px;align-items:stretch}
 .skillrow{flex:1;display:flex;gap:6px;overflow-x:auto;padding:2px 0 3px}
-button.skill.card{flex:1 0 104px;max-width:150px;min-height:92px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:flex-start;text-align:center;padding:16px 4px 4px;background:linear-gradient(#35282b,#17100f);border:2px solid var(--bronze2);position:relative}
+button.skill.card{flex:1 0 104px;max-width:150px;min-height:92px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:flex-start;text-align:center;padding:16px 4px 4px;background:var(--raise);border:2px solid var(--bronze2);position:relative}
 button.skill.card:hover:not(:disabled){border-color:var(--orange);transform:translateY(-3px)}
 button.skill.card b{font-size:.82rem;color:#fff}
 button.skill.card .cost{position:absolute;left:-2px;top:-2px;width:22px;height:22px;display:grid;place-items:center;background:#e09a12;color:#1a1000;font-weight:800;font-size:.8rem;clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
@@ -42,10 +42,10 @@ button.skill.card em{position:absolute;inset:0;display:grid;place-items:center;b
 button.skill.card span{font-size:.72rem}
 .ty-slash{border-bottom-color:#e0392b!important}.ty-pierce{border-bottom-color:#4aa3ff!important}.ty-blunt{border-bottom-color:#e0a62b!important}.ty-none{border-bottom-color:#5fbf6a!important}
 .sidebtns{display:flex;flex-direction:column;gap:6px;width:92px}
-.sidebtns button{flex:1;border:2px solid var(--bronze2);background:linear-gradient(#35282b,#17100f)}
+.sidebtns button{flex:1;border:2px solid var(--bronze2);background:var(--raise)}
 #popup{border-color:var(--bronze)}
 #order,#infobox{border:1px solid var(--bronze2);background:rgba(15,10,12,.88)}
-#topleft button{border-color:var(--bronze);background:linear-gradient(#35282b,#17100f)}
+#topleft button{border-color:var(--bronze);background:var(--raise)}
 #phases span.on{border-color:var(--orange);background:#4a2a0e;color:#fff}
 @media(max-width:700px){
   .hudrow{grid-template-columns:1fr auto;grid-template-areas:"p w" "g g"}
@@ -67,11 +67,11 @@ button.skill.card span{font-size:.72rem}
 .lbwrap{width:min(1040px,100%);height:min(620px,96%);display:grid;grid-template-columns:230px 1fr;gap:10px}
 .lbleft{background:var(--plate);border:2px solid var(--bronze);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto}
 .lbleft h2{margin:0 0 4px;font-size:1.25rem;color:#fff;border-bottom:2px solid var(--orange);padding-bottom:6px}
-.lbtab{text-align:left;padding:9px 12px;border:2px solid var(--bronze2);background:linear-gradient(#35282b,#17100f);display:flex;flex-direction:column}
+.lbtab{text-align:left;padding:9px 12px;border:2px solid var(--bronze2);background:var(--raise);display:flex;flex-direction:column}
 .lbtab span{font-weight:700;color:#fff}.lbtab em{font-style:normal;font-size:.72rem;color:var(--gold)}
-.lbtab.on{border-color:var(--orange);background:linear-gradient(#5a3512,#2a1608)}
+.lbtab.on{border-color:var(--orange);background:#4a3617}
 .lbinfo{flex:1;min-height:70px;background:#0008;border:1px solid var(--bronze2);padding:8px;font-size:.8rem;overflow-y:auto}
-.lbclose{border-color:var(--hp);background:linear-gradient(#5a1a14,#2a0a08)}
+.lbclose{border-color:var(--hp);background:#3a1613}
 .lbright{background:var(--plate);border:2px solid var(--bronze);display:flex;flex-direction:column;min-height:0}
 .lbtop{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:2px solid var(--bronze2);background:#0006}
 .lbtitle{font-weight:700;color:#fff;letter-spacing:.06em}
@@ -79,7 +79,7 @@ button.skill.card span{font-size:.72rem}
 .mcoin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e2a91d 55%,#8a5a06);border:1px solid #fff4;vertical-align:middle;flex:none}
 .lbwallet .mcoin{width:34px;height:34px}
 .lbgrid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;align-content:start}
-.icard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;background:linear-gradient(#2c2124,#140d0f);border:2px solid var(--bronze2);position:relative}
+.icard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;background:var(--raise);border:2px solid var(--bronze2);position:relative}
 .icard:hover:not(:disabled){border-color:var(--orange);transform:translateY(-2px)}
 .icard.on{border-color:var(--orange);box-shadow:0 0 10px #ff9a2e88}
 .icard.dimc{opacity:.55}
@@ -165,3 +165,119 @@ button.skill.card .kind{color:#9fe0a8}
 .efig .eskill.t-guard{color:#9fd0ff}
 .efig.dead{opacity:.55}
 .efig.dead .bar,.efig.dead .elabel{display:none}
+
+/* ================= ภาษาเอกสารชุดเดียวทั้งเกม: สีทึบ เหลี่ยม มุมตัด ไม่มีแสงเรือง ================= */
+#dock,#popup,.lbleft,.lbright{background:var(--ink);border:1px solid var(--line);box-shadow:none}
+#dock{border-top:3px solid var(--paper)}
+.sec{background:none;border:0;border-right:1px solid var(--line)}
+.sec:last-child{border-right:0}
+.portrait .ball,.portrait .ball.ball{border-color:var(--paper);box-shadow:none}
+.ball.hex{border-radius:50%}
+.wallet .coin{display:none}
+.wallet b,.gauge b,#waveText,.cpow,.floatnum,.lbwallet b,.ptag,.scard b{font-family:var(--head)}
+.wallet small,.gauge em,.scard em{letter-spacing:0;font-size:.75rem}
+.gauge em{color:var(--text)!important;white-space:nowrap}
+.gauge.hp em .ic-svg{color:#ff7b6b}.gauge.sp em .ic-svg{color:#7fc0ff}.gauge.en em .ic-svg{color:#ffd36b}
+.gauge.hp .track i,.hpt i{background:var(--hp)}
+.gauge.sp .track{background:#000}
+.gauge.sp .track i.pos{background:#4a96d6}.gauge.sp .track i.neg{background:#9b62c9}
+.track{border-color:var(--line)}
+.pip{transform:none}.pip.on{background:#e0a92e;border-color:#e0a92e;box-shadow:none}
+.cn{background:#e0a92e;border:0}
+.mcoin{background:#d8a32c;border:2px solid #8a6414}
+
+button{border-radius:0}
+button.skill.card{background:var(--raise);border:0;border-top:4px solid var(--line);padding-top:14px;clip-path:var(--cut)}
+button.skill.card:hover:not(:disabled){transform:none;background:#383031}
+button.skill.card.ty-slash{border-top-color:#d5473a!important}button.skill.card.ty-pierce{border-top-color:#4a96d6!important}
+button.skill.card.ty-blunt{border-top-color:#d9a02c!important}button.skill.card.ty-none{border-top-color:#64a86c!important}
+button.skill.card .cost{left:0;top:0;width:20px;height:20px;clip-path:none;background:var(--paper);color:var(--ink);font-family:var(--head)}
+button.skill.card b,button.skill.card span{display:block}
+button.skill.card .coins{display:flex}
+.sidebtns button{background:var(--raise);border:1px solid var(--line)}
+.sidebtns small{display:block}
+#topleft button{background:var(--ink);border:1px solid var(--line)}
+#topleft #btnHome{border-color:var(--line)}
+#order,#infobox{background:var(--ink);border:1px solid var(--line)}
+#phases span.on{background:var(--paper);color:var(--ink);border-color:var(--paper);text-shadow:none}
+.clashbox{box-shadow:none;border:0;border-top:3px solid var(--paper);background:var(--ink)}
+.efig.sel{filter:drop-shadow(0 0 2px var(--paper))}
+
+/* กระเป๋า / ร้าน */
+.lbleft h2{border-bottom:2px solid var(--paper)}
+.lbtab{border:0;border-bottom:1px solid var(--line);background:none}
+.lbtab.on{background:var(--paper);color:var(--ink)}
+.lbtab.on span,.lbtab.on em{color:var(--ink)}
+.lbtitle{letter-spacing:0;font-family:var(--head)}
+.lbinfo,.scard,.statlist .strow{background:#1d191a;border:0}
+.icard{background:var(--raise);border:1px solid var(--line)}
+.icard:hover:not(:disabled){transform:none;border-color:var(--paper)}
+.icard.on{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.iart{background:none;border:0;color:var(--paper)}
+.iart>.ic-svg{margin:0;width:48px;height:48px;stroke-width:1.5}
+.iart .bdg{background:var(--paper)}
+
+/* ใบสมัคร */
+.lb-sheet{box-shadow:none}
+.lb-paper{box-shadow:0 16px 40px rgba(0,0,0,.6);border-radius:2px;background:var(--paper)}
+.lb-sheet.s1{border-radius:2px;background:#bdbcb5}
+.lb-lab span{letter-spacing:0}
+.lb-field,input[type=text].lb-field,.lb-row,.lb-select,.lb-note,.lb-item{background:#d6d5ce}
+.lb-note,.lb-row,.lb-sum,.lb-select{font-family:"Sarabun",system-ui,sans-serif}
+.lb-row.on{background:#141112;color:#fff}.lb-row.on small{color:#ddd}
+.lb-select i{width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px}
+.lb-money{border-radius:0;clip-path:var(--cut)}
+.lb-item>.ic .ic-svg{margin:0}
+.lb-actions button{border-radius:0}
+.lb-actions .primary{clip-path:var(--cut)}
+.lb-submit-note{color:#666;letter-spacing:0}
+.lb-stamp{letter-spacing:.02em}
+.lb-cat{letter-spacing:0}
+
+/* สมุดท่า */
+.hub.codex{display:grid;grid-template-columns:1fr;align-content:stretch;justify-content:stretch;align-items:stretch;overflow:hidden}
+.codex .hub-title h1{font-size:2.2rem}
+.sk-card{background:var(--ink);border:0;border-left:5px solid var(--line)}
+.sk-card.ty-slash{border-left-color:#d5473a}.sk-card.ty-pierce{border-left-color:#4a96d6}.sk-card.ty-blunt{border-left-color:#d9a02c}.sk-card.ty-none{border-left-color:#64a86c}
+
+/* เหตุการณ์ */
+#eventview{background:var(--ink)}
+.ev-top{background:var(--ink)}
+.ev-top span.r{color:var(--dim)}
+.ev-top span+span{margin-left:0}
+.ev-frame{border:1px solid var(--line);border-radius:0;box-shadow:none}
+.ev-title{font-family:var(--head)}
+.ev-choice{background:var(--raise);border:0;border-left:4px solid var(--line)}
+.ev-choice:hover:not(:disabled){background:#383031;border-left-color:var(--paper)}
+.ev-choice.check{background:#2b2434;border-left-color:#9472c4}
+.ev-choice .badge,.wt-tag{border-radius:0}
+.sc{background:var(--raise);border:0;border-top:3px solid var(--paper)}
+.wt-title{background:var(--paper);color:var(--ink);border:0;text-shadow:none;letter-spacing:0;font-family:var(--head);clip-path:var(--cut)}
+.wt-cards{border:0;gap:6px;box-shadow:none}
+.wt-card{border:0;clip-path:var(--cut)}
+.wt-card.c1{background:#3d3f66}.wt-card.c2{background:#5c2d33}.wt-card.c3{background:#3c5a3d}
+.wt-card h3{color:var(--paper);text-shadow:none;font-family:var(--head)}
+.wt-card:hover{filter:brightness(1.18)}
+.wt-pic{border:1px solid #0006}
+.wt-tag.sp{background:var(--brass)}
+.wt-pick{width:100%;padding-top:8px;border-top:1px solid #ffffff55;text-shadow:none;letter-spacing:0}
+@media(max-width:700px){.wt-pick{display:none}}
+
+/* จอแคบ: กันปุ่มบน / ลำดับเทิร์น / ตัวละครทับกัน */
+@media(max-width:700px){
+  .hudbtn>span{display:none}.hudbtn .ic-svg{margin:0}
+  #topleft{flex-wrap:nowrap}
+  .sec{border-right:0}.gauges{border-top:1px solid var(--line)}
+  .gauge{grid-template-columns:76px 1fr 78px}
+}
+@media(max-width:700px) and (min-height:521px){#scene .fig,#scene .enemies{bottom:44%!important;height:28%!important}}
+.sidebtns button{padding-left:4px;padding-right:4px;white-space:nowrap}
+.sidebtns .ic-svg{display:block;margin:0 auto 2px}
+@media(min-width:701px) and (max-height:860px){.lb-stage{padding:8px 10px}.lb-paper{padding:10px 20px}.lb-head{margin-bottom:6px;padding-bottom:4px}.lb-logo{width:34px;height:34px}.lb-head h1{font-size:1.4rem}.lb-frame{width:104px;height:104px}.ball.lb{width:76px;height:76px}.ball.lb.num b{font-size:2.2rem}.lb-lab{margin:4px 0 3px}.lb-field{min-height:28px;padding:2px 8px}.lb-select{min-height:32px;padding:3px 12px}.lb-note{padding:4px 10px;line-height:1.35}.lb-cols{margin-top:6px}.lb-foot{margin-top:6px}.lb-actions button{padding:5px 16px}}
+@media(max-height:520px){
+  button.skill.card{padding-top:10px}
+  .sidebtns .ic-svg{display:inline-block;margin:0 .25em 0 0}
+  .sidebtns button{min-height:0;line-height:1.2}.sidebtns small{display:none}
+  .gauge em{font-size:.62rem}
+}
+.clashbox .pip{flex:none;width:auto;height:auto;max-width:none;background:none;border:0;transform:none}

@@ -1,14 +1,19 @@
 /* พื้นฐาน + เลย์เอาต์จอเดียว: #scene (ฉาก) ด้านล่าง, #hud (UI) ซ้อนด้านบน */
 :root{
-  --bg:#0d0a0b; --panel:#1a1214; --panel2:#241719; --line:#4a2a2e;
-  --gold:#d9b25f; --red:#c0392b; --text:#e9dfd0; --dim:#9a8b7c;
-  --green:#5fa56a; --blue:#5a8fc7;
-  --hud:rgba(18,13,15,.9);
+  /* ชุดสี: หมึก เขม่า เส้น ทองเหลือง เลือด กระดาษ */
+  --ink:#141112; --raise:#272122; --line:#4d4445; --brass:#c9973f; --blood:#b4382c; --paper:#e6e5df;
+  --bg:var(--ink); --panel:#1d191a; --panel2:var(--raise);
+  --gold:var(--brass); --red:var(--blood); --text:#ebe6dc; --dim:#a39a91;
+  --green:#6aa873; --blue:#6295c4;
+  --hud:var(--ink);
+  --head:"Chakra Petch","Sarabun",sans-serif;
+  --cut:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);  /* มุมตัดแบบแท็บแฟ้มเอกสาร */
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;margin:0;overflow:hidden;background:#000}
 body{color:var(--text);font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;line-height:1.45;font-size:15px}
+h1,h2,h3,h4{font-family:var(--head)}
 h2,h3,h4{color:var(--gold);margin:0}
 h2{font-size:1.1rem;margin-bottom:4px}
 h3{font-size:.95rem;margin-bottom:6px}
@@ -21,7 +26,7 @@ h3{font-size:.95rem;margin-bottom:6px}
 
 /* ---------- ปุ่มซ้ายบน + เมนู ---------- */
 #topleft{position:absolute;left:10px;top:10px;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;max-width:60%}
-.hudbtn{background:rgba(18,13,15,.8);border:1px solid #555;border-radius:18px;padding:5px 12px;font-size:.85rem}
+.hudbtn{background:rgba(18,13,15,.8);border:1px solid #555;border-radius:0;padding:5px 12px;font-size:.85rem}
 #menu{position:absolute;left:0;top:40px;width:260px;background:var(--hud);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
 #menu small{color:var(--dim);font-size:.72rem}
 label.opt{cursor:pointer;color:var(--text);font-size:.85rem}
@@ -49,8 +54,8 @@ label.opt input{vertical-align:middle}
 /* ---------- ปุ่ม ---------- */
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 #dock .btns button{flex:1 1 150px}
-button{background:#2b1a1d;color:var(--text);border:1px solid var(--line);padding:7px 12px;cursor:pointer;font:inherit}
-button:hover:not(:disabled){border-color:var(--gold);background:#3a2226}
+button{background:var(--raise);color:var(--text);border:1px solid var(--line);padding:7px 12px;cursor:pointer;font:inherit}
+button:hover:not(:disabled){border-color:var(--gold);background:#383031}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.small{padding:3px 10px;font-size:.8rem}
 button.on{border-color:var(--gold);background:#3a2a16}
@@ -78,3 +83,8 @@ input[type=text]{width:100%;background:#120d0e;color:var(--text);border:1px soli
   #phases{display:none}
   #dock{bottom:6px;padding:6px 8px 8px}
 }
+
+/* ---------- ไอคอน + ปุ่มโฟกัส ---------- */
+.ic-svg{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--brass);outline-offset:2px}
+.hudbtn[data-icon="gear"] .ic-svg{margin:0}

@@ -1,7 +1,7 @@
 "use strict";
 /* ตัวเลือกพิเศษในเหตุการณ์ ที่ขึ้นมาเมื่อ "ที่มา (Origin)" หรือ "เหตุผล (Reason)" ของผู้เล่นตรงเงื่อนไข
    คีย์ = ชื่อเหตุการณ์ (title) ใน js/data/events.js
-   req = รายการเงื่อนไข ตรงข้อใดข้อหนึ่งก็ขึ้น · แต่ละข้อใช้ได้: { origin, sub, reason }
+   req = รายการเงื่อนไข ตรงข้อใดข้อหนึ่งก็ขึ้น, แต่ละข้อใช้ได้: { origin, sub, reason }
      ตัวอย่าง  [{ origin: "wing", sub: "r" }, { reason: "revenge" }]  = Wing R Corp. หรือ เหตุผลแก้แค้น
    รูปแบบตัวเลือกเหมือนใน events.js: { label, fx, text } หรือ { label, check, win, lose } */
 G.EVENT_SPECIALS = {

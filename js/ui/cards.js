@@ -2,13 +2,12 @@
 /* ส่วนประกอบหน้าร้าน/คราฟ/กระเป๋าแบบ Limbus: แผงเมนูซ้าย + แถบเหรียญบน + กริดการ์ดไอเทม */
 G.Cards = {
   icon(id) {
-    const m = { bandage: "🩹", tonic: "🧪", stim: "💉", gang_token: "🪙", torn_cloak: "🧣", rock: "🪨", scrap: "🔩", chipped_knife: "🔪", shard: "🔮" };
-    if (m[id]) return m[id];
+    const m = { bandage: "bandage", tonic: "flask", stim: "syringe", gang_token: "coin", torn_cloak: "cloak", rock: "rock", scrap: "nut", chipped_knife: "knife", shard: "shard" };
+    if (m[id]) return G.icon(m[id]);
     const it = G.ITEMS[id] || {};
-    const s = { weapon: "🗡️", helmet: "🪖", chest: "🦺", legs: "👖", boots: "👟" };
-    if (it.slot && s[it.slot]) return s[it.slot];
-    if (it.slot) return "💍";
-    return it.type === "consumable" ? "🧪" : "📦";
+    const s = { weapon: "blade", helmet: "helmet", chest: "vest", legs: "pants", boots: "boot" };
+    if (it.slot) return G.icon(s[it.slot] || "ring");
+    return G.icon(it.type === "consumable" ? "flask" : "box");
   },
   coin() { return '<span class="mcoin"></span>'; },
 
@@ -26,7 +25,7 @@ G.Cards = {
     });
     const info = document.createElement("div"); info.className = "lbinfo"; info.innerHTML = opts.note || "<span class='dim'>แตะการ์ดเพื่อดูรายละเอียด</span>";
     left.appendChild(info);
-    const close = document.createElement("button"); close.className = "lbclose"; close.textContent = "◀ กลับ"; close.onclick = opts.onClose; left.appendChild(close);
+    const close = document.createElement("button"); close.className = "lbclose"; close.innerHTML = G.icon("back") + "กลับ"; close.onclick = opts.onClose; left.appendChild(close);
 
     const right = document.createElement("section"); right.className = "lbright"; w.appendChild(right);
     const top = document.createElement("div"); top.className = "lbtop";

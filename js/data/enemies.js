@@ -1,17 +1,17 @@
 "use strict";
 /* ศัตรู
-   tier = ระดับ (ใช้เลือกตามเวฟ) · init = ความเร็ว · res = ตัวคูณดาเมจตามประเภท (>1 = จุดอ่อน)
+   tier = ระดับ (ใช้เลือกตามเวฟ), init = ความเร็ว, res = ตัวคูณดาเมจตามประเภท (>1 = จุดอ่อน)
    sprite = id ภาพ (assets/chars/<id>.png หรือ SVG ใน js/art/sprites.js)
    skills = ท่าที่ศัตรูสุ่มใช้ในแต่ละรอบ (บอกผู้เล่นล่วงหน้า)
-     name = ชื่อท่า · type = slash/pierce/blunt · coins = จำนวนเหรียญ
-     power = พลังต่อเหรียญ · cp = พลังเพิ่มเมื่อออกหัว · w = น้ำหนักการสุ่ม (ค่าเริ่มต้น 1)
+     name = ชื่อท่า, type = slash/pierce/blunt, coins = จำนวนเหรียญ
+     power = พลังต่อเหรียญ, cp = พลังเพิ่มเมื่อออกหัว, w = น้ำหนักการสุ่ม (ค่าเริ่มต้น 1)
    drops = ของที่อาจดรอป [{ id, chance (0-1), n: [min,max] }] */
 /* ลำดับความเก่งของศัตรูในด่าน Backstreets (เก่ง → กาก)
    tier 5  Zwei South Section 6 Crews (หน่วยที่อ่อนที่สุดของ Zwei แต่ยังเก่งสุดในด่านนี้ อาจมี Fixer เกรด 7-8 ปนมา)
    tier 4  Fixer เกรด 6 / Stray Dogs (อดีต The Middle ที่ตกอับ ใช้หมัดล้วนๆ)
    tier 3  Fixer เกรด 7 / Axe Gang (ขวานสองมือ)
    tier 2  Fixer เกรด 8 / Brotherhood of Iron (ดัดแปลงร่างเป็นหุ่นยนต์) / Backstreets Butchers (เชฟล่าเนื้อคน)
-   tier 1  Fixer เกรด 9 / Rats / Head Hooligan (ระดับเดียวกับ Rats · มีท่า Guard) (คนจรจัดไร้สังกัด) — เกรด 9 อาจเก่งหรืออ่อนกว่า Rats ก็ได้
+   tier 1  Fixer เกรด 9 / Rats / Head Hooligan (ระดับเดียวกับ Rats, มีท่า Guard) (คนจรจัดไร้สังกัด) — เกรด 9 อาจเก่งหรืออ่อนกว่า Rats ก็ได้
    แต่ละเวฟสุ่ม "ทีม" จาก G.WAVE_PLAN (บางทีมมีหลายกลุ่มมารวมกัน) */
 /* ศัตรูที่มีภาพหลายท่าทาง: id ภาพ → { ท่า: ความสูงเทียบ idle } · ไฟล์ assets/chars/<id>_<ท่า>.png
    ท่า = idle (ยืนเฉย) moving (พุ่งเข้าโจมตี) hurt (โดนตี) guard (ตั้งรับ) death (ตาย) */

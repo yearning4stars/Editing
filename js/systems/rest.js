@@ -26,12 +26,12 @@ G.Rest = {
     const m = G.UI.clearMain();
     G.UI.setScene({ shop: this.shop, left: "player", dim: true, caption: "ช่วงพักผ่อน" });
     const done = S.restLeft <= 0;
-    m.appendChild(G.el("<h2>☕ พักผ่อน</h2><p>" + (done ? "คุณเลือก <b>" + (this.did ? this.did.label : "พักผ่อน") + "</b> แล้ว พร้อมไปเวฟถัดไป" : "เลือกทำได้ <b>เพียง 1 อย่าง</b> · ไม่เสีย Ahn") + "</p>"));
+    m.appendChild(G.el("<h2>" + G.icon("rest") + "พักผ่อน</h2><p>" + (done ? "คุณเลือก <b>" + (this.did ? this.did.label : "พักผ่อน") + "</b> แล้ว พร้อมไปเวฟถัดไป" : "เลือกทำได้ <b>เพียง 1 อย่าง</b>, ไม่เสีย Ahn") + "</p>"));
     const bt = G.UI.btns(m);
-    if (!done) G.REST_ACTIONS.forEach(a => G.UI.addBtn(bt, a.label, a.sub, () => this.act(a)));
+    if (!done) G.REST_ACTIONS.forEach(a => G.UI.addBtn(bt, G.icon(a.id === "gym" ? "train" : "sleep") + a.label, a.sub, () => this.act(a)));
     const nb = G.UI.btns(m);
-    G.UI.addBtn(nb, "🎒 กระเป๋า", S.points > 0 ? "มีแต้มอัปเกรด " + S.points : "", () => G.Inventory.open());
-    G.UI.addBtn(nb, S.wave >= G.CONFIG.MAX_WAVE ? "จบวันสุดท้าย →" : "จบการพัก → เวฟถัดไป", "", () => G.Flow.nextWave(), !done);
+    G.UI.addBtn(nb, G.icon("bag") + "กระเป๋า", S.points > 0 ? "มีแต้มอัปเกรด " + S.points : "", () => G.Inventory.open());
+    G.UI.addBtn(nb, S.wave >= G.CONFIG.MAX_WAVE ? "จบวันสุดท้าย" : "จบการพัก ไปเวฟถัดไป", "", () => G.Flow.nextWave(), !done);
   },
 
   /* เปิดร้าน/คราฟจากเหตุการณ์: onClose = ทำต่อเมื่อปิดหน้าต่าง */
@@ -52,7 +52,7 @@ G.Rest = {
   renderCraft() {
     const S = G.S, P = G.P, C = G.Cards;
     G.UI.top();
-    const f = C.frame({ title: "🔨 คราฟ", sub: "ทำของจากวัตถุดิบ", onClose: () => this.closeShop(), tabs: [{ label: "สูตรทั้งหมด", sub: G.RECIPES.length + " สูตร", on: true, fn: () => {} }] });
+    const f = C.frame({ title: G.icon("craft") + "คราฟ", sub: "ทำของจากวัตถุดิบ", onClose: () => this.closeShop(), tabs: [{ label: "สูตรทั้งหมด", sub: G.RECIPES.length + " สูตร", on: true, fn: () => {} }] });
     const showInfo = (r) => {
       const it = G.ITEMS[r.id];
       const need = Object.keys(r.need).map(id => '<div class="' + (P.count(id) >= r.need[id] ? "l-good" : "l-bad") + '">' + C.icon(id) + " " + G.ITEMS[id].name + " " + P.count(id) + "/" + r.need[id] + "</div>").join("");
@@ -79,7 +79,7 @@ G.Rest = {
     G.UI.top();
     const buy = this.shopTab === "buy";
     const sellIds = Object.keys(S.inv).filter(id => G.ITEMS[id].type !== "consumable");
-    const f = C.frame({ title: "🛒 ร้านค้า", sub: buy ? "สินค้า" : "ขายของ", onClose: () => this.closeShop(),
+    const f = C.frame({ title: G.icon("shop") + "ร้านค้า", sub: buy ? "สินค้า" : "ขายของ", onClose: () => this.closeShop(),
       tabs: [
         { label: "ซื้อ", sub: "สินค้า " + G.SHOP_STOCK.length + " ชนิด", on: buy, fn: () => { this.shopTab = "buy"; this.shopSel = null; this.renderShop(); } },
         { label: "ขาย", sub: "ของในกระเป๋า " + sellIds.length, on: !buy, fn: () => { this.shopTab = "sell"; this.shopSel = null; this.renderShop(); } }

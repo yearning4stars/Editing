@@ -31,7 +31,7 @@ G.Flow = {
       Object.keys(e.equip || {}).forEach(slot => { if (!S.equip[slot]) S.equip[slot] = e.equip[slot]; else G.P.addItem(e.equip[slot]); });
     });
     G.P.clampHp();
-    G.log(app.name + " ผ่านการคัดเลือก" + " · เหตุผล: " + r.name, "info");
+    G.log(app.name + " ผ่านการคัดเลือก" + ", เหตุผล: " + r.name, "info");
     G.log("คุณคือคนธรรมดาคนหนึ่งใน The City ช่วงเวลาที่ Limbus Company ก้าวเข้าสู่ Canto 10 โลกรอบตัวไม่สงบ แต่ชีวิตก็ต้องไปต่อ", "info");
     G.Battle.start();
   },
@@ -45,7 +45,7 @@ G.Flow = {
 
   /* ข้อความสรุปเงินสะสมที่ได้รับ */
   payText(r) {
-    return "<p class='l-gold'>ค่าตอบแทนจากสำนักงาน: " + r.parts.map(x => x[0] + " +" + x[1]).join(" · ") + " = <b>+" + r.total + " Ahn</b> (รวมในคลัง " + G.Meta.ahn() + ")</p>";
+    return "<p class='l-gold'>ค่าตอบแทนจากสำนักงาน: " + r.parts.map(x => x[0] + " +" + x[1]).join(", ") + " = <b>+" + r.total + " Ahn</b> (รวมในคลัง " + G.Meta.ahn() + ")</p>";
   },
 
   gameOver() {

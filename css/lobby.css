@@ -13,17 +13,17 @@
 /* หัวกระดาษ */
 .lb-head{display:flex;align-items:center;gap:12px;padding-bottom:8px;border-bottom:4px solid #000;margin-bottom:12px}
 .lb-logo{width:46px;height:46px;flex:none}
-.lb-head h1{margin:0;font:700 1.9rem/1 "Kanit","Sarabun",sans-serif;letter-spacing:.04em;color:#000}
+.lb-head h1{margin:0;font:700 1.9rem/1 "Chakra Petch","Sarabun",sans-serif;letter-spacing:.04em;color:#000}
 .lb-head small{color:#555;font-size:.8rem}
-.lb-money{margin-left:auto;background:#000;color:#ffd978;padding:4px 12px;border-radius:16px;font:600 1rem "Kanit",sans-serif;white-space:nowrap}
+.lb-money{margin-left:auto;background:#000;color:#ffd978;padding:4px 12px;border-radius:16px;font:600 1rem "Chakra Petch",sans-serif;white-space:nowrap}
 .lb-money b{font-size:1.2rem}
 
 /* ป้ายหัวข้อสีดำ */
 .lb-lab{display:flex;align-items:flex-end;margin:8px 0 4px}
-.lb-lab span{background:#000;color:#fff;padding:2px 26px 2px 12px;font:600 .95rem/1.3 "Kanit",sans-serif;letter-spacing:.04em;clip-path:polygon(0 0,100% 0,90% 100%,0 100%);white-space:nowrap}
+.lb-lab span{background:#000;color:#fff;padding:2px 26px 2px 12px;font:600 .95rem/1.3 "Chakra Petch",sans-serif;letter-spacing:.04em;clip-path:polygon(0 0,100% 0,90% 100%,0 100%);white-space:nowrap}
 .lb-lab small{font-weight:400;opacity:.7;font-size:.72rem;margin-left:4px}
 .lb-lab::after{content:"";flex:1;border-bottom:4px solid #000;margin-bottom:0}
-.lb-hint{color:#aaa;font:500 .72rem "Kanit",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.lb-hint{color:#aaa;font:500 .72rem "Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 
 /* ช่องกรอก (สีเทา ตัวหนังสือลายมือ) */
 .lb-field{display:block;width:100%;background:#ddd;border:0;padding:5px 10px;text-align:center;font:500 1rem "Mali",sans-serif;color:#111;margin:0 0 4px;min-height:32px}
@@ -57,9 +57,9 @@ input.lb-field:focus{outline:2px solid #000;background:#e8e8e8}
 
 /* ท้ายกระดาษ + ปุ่ม */
 .lb-foot{margin-top:12px;text-align:center}
-.lb-submit-note{color:#aaa;font:600 .85rem "Kanit",sans-serif;letter-spacing:.06em;margin-bottom:6px}
+.lb-submit-note{color:#aaa;font:600 .85rem "Chakra Petch",sans-serif;letter-spacing:.06em;margin-bottom:6px}
 .lb-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.lb-actions button{min-width:150px;padding:9px 16px;font:600 1rem "Kanit",sans-serif;background:#fff;color:#000;border:3px solid #000;border-radius:4px}
+.lb-actions button{min-width:150px;padding:9px 16px;font:600 1rem "Chakra Petch",sans-serif;background:#fff;color:#000;border:3px solid #000;border-radius:4px}
 .lb-actions button:hover:not(:disabled){background:#000;color:#fff;border-color:#000}
 .lb-actions .primary{background:#000;color:#fff}
 .lb-actions .primary:hover{background:#900;border-color:#900}
@@ -68,13 +68,13 @@ input.lb-field:focus{outline:2px solid #000;background:#e8e8e8}
 .lb-item{display:flex;align-items:center;gap:10px;padding:6px 10px;margin-bottom:5px;background:#ddd;color:#111}
 .lb-item .ic{font-size:1.4rem;flex:none}.lb-item .tx{flex:1;min-width:0}
 .lb-item b{display:block;font-size:.92rem}.lb-item small{display:block;color:#555;font-size:.74rem}
-.lb-item button{background:#000;color:#fff;border:0;border-radius:0;flex:none;min-width:84px;font-family:"Kanit",sans-serif}
+.lb-item button{background:#000;color:#fff;border:0;border-radius:0;flex:none;min-width:84px;font-family:"Chakra Petch",sans-serif}
 .lb-item button:hover:not(:disabled){background:#900}
 .lb-item button:disabled{background:#999;color:#eee}
 .lb-item em{color:#1d6b32;font-size:.8rem;font-style:normal;flex:none;font-weight:600}
 .lb-item.owned{opacity:.65}
 
-.lb-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);font:800 3rem "Kanit",sans-serif;color:#c0392b;border:6px solid #c0392b;padding:6px 22px;background:rgba(255,255,255,.88);letter-spacing:.1em;animation:stamp .35s ease-out both;pointer-events:none;z-index:5}
+.lb-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);font:800 3rem "Chakra Petch",sans-serif;color:#c0392b;border:6px solid #c0392b;padding:6px 22px;background:rgba(255,255,255,.88);letter-spacing:.1em;animation:stamp .35s ease-out both;pointer-events:none;z-index:5}
 @keyframes stamp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
 
 @media(max-width:700px){
@@ -99,25 +99,29 @@ input.lb-field:focus{outline:2px solid #000;background:#e8e8e8}
 .lb-menu .lb-row{margin-bottom:3px}
 
 /* ---------- เมนูหลัก / สมุดท่า ---------- */
-.hub{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(260px,1fr) minmax(220px,300px);grid-template-rows:auto 1fr;gap:14px 24px;padding:6vh 6vw;align-content:center;color:var(--text)}
-.hub-title{grid-column:1/-1}
-.hub-title small{letter-spacing:.3em;color:var(--orange,#ff9a2e);font-size:.7rem}
-.hub-title h1{margin:0;font-size:clamp(2.2rem,7vw,4.2rem);letter-spacing:.12em;color:#fff;text-shadow:0 0 18px #ff9a2e66}
-.hub-title p{margin:2px 0 0;color:var(--dim)}
-.hub-menu{display:flex;flex-direction:column;gap:10px;align-self:start}
-.hub-btn{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;background:linear-gradient(#35282b,#17100f);border:2px solid #5a3d1a;font-size:1.05rem}
-.hub-btn .hi{width:38px;height:38px;display:grid;place-items:center;font-size:1.4rem;background:#0008;border:1px solid #5a3d1a;flex:none}
-.hub-btn b{display:block;color:#fff;font-size:1.1rem}.hub-btn small{color:var(--dim)}
-.hub-btn:hover:not(:disabled){border-color:#ff9a2e;transform:translateX(6px)}
-.hub-btn.primary{background:linear-gradient(#7a4210,#3a1e08);border-color:#ff9a2e}
-.hub-side{display:flex;flex-direction:column;gap:12px;align-self:start}
-.hub-wallet{display:flex;align-items:center;gap:12px;background:linear-gradient(#2a2124,#150f11);border:2px solid #a8742f;padding:10px 14px}
-.hub-wallet .mcoin{width:42px;height:42px}.hub-wallet small{display:block;color:var(--dim);letter-spacing:.12em;font-size:.65rem}.hub-wallet b{font-size:1.8rem;color:var(--gold);line-height:1}
-.hub-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hub-stats>div{background:#0008;border:1px solid #5a3d1a;padding:6px 10px}.hub-stats small{display:block;color:var(--gold);font-size:.65rem}.hub-stats b{color:#fff}
+.hub{position:relative;z-index:2;height:100%;overflow-y:auto;display:grid;grid-template-columns:minmax(0,440px) 280px;justify-content:space-between;align-content:center;align-items:end;gap:24px 40px;padding:6vh 7vw;color:var(--text);font-family:"Sarabun",system-ui,sans-serif}
+.hub-title h1{margin:0;font:700 clamp(2.8rem,8vw,5.2rem)/.95 var(--head);color:var(--paper)}
+.hub-title p{margin:8px 0 0;color:var(--text);font-size:1.05rem}
+.hub-menu{display:flex;flex-direction:column;margin-top:28px;border-top:2px solid var(--paper)}
+.hub-btn{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:12px 14px;background:rgba(20,17,18,.82);border:0;border-bottom:1px solid var(--line)}
+.hub-btn .ic-svg{grid-row:span 2;width:24px;height:24px}
+.hub-btn b{font:600 1.15rem var(--head)}.hub-btn small{display:block;color:var(--dim)}
+.hub-btn:hover:not(:disabled){background:var(--raise);box-shadow:inset 4px 0 0 var(--brass)}
+.hub-btn.primary{background:var(--brass);color:var(--ink);clip-path:var(--cut)}
+.hub-btn.primary small{color:#2e2210}
+.hub-btn.primary:hover:not(:disabled){background:#dbab50;box-shadow:none}
+.hub-legal{margin:14px 0 0;color:var(--dim);font-size:.8rem}
+.hub-slip{background:var(--paper);color:#141112;padding:14px 18px 18px;clip-path:var(--cut)}
+.hub-slip h2{color:#141112;font-size:1.1rem;padding-bottom:6px;border-bottom:3px solid #141112}
+.hub-slip dl{margin:0}
+.hub-slip dl>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #aaa79f}
+.hub-slip dd{margin:0;font:700 1.05rem var(--head);font-variant-numeric:tabular-nums}
+.hub-foot button .ic-svg{vertical-align:-.2em}
+@media(max-width:760px){.hub{grid-template-columns:1fr;align-content:start;padding:24px 16px}.hub-menu{margin-top:18px}}
+@media(max-height:520px){.hub{padding:10px 24px;gap:12px 24px;grid-template-columns:minmax(0,1fr) 220px;align-content:start}.hub-title h1{font-size:2rem}.hub-title p{margin:0;font-size:.85rem}.hub-menu{margin-top:8px}.hub-btn{padding:4px 10px}.hub-btn small,.hub-legal{display:none}.hub-slip{font-size:.8rem;padding:8px 12px}.hub-slip dl>div{padding:2px 0}}
 .hub.codex{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:100%;padding:4vh 5vw}
 .sk-list{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-content:start}
-.sk-card{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;background:linear-gradient(#2c2124,#140d0f);border:2px solid #5a3d1a;border-left-width:6px;padding:8px 10px}
+.sk-card{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;background:var(--raise);border:2px solid #5a3d1a;border-left-width:6px;padding:8px 10px}
 .sk-card.ty-slash{border-left-color:#e0392b}.sk-card.ty-pierce{border-left-color:#4aa3ff}.sk-card.ty-blunt{border-left-color:#e0a62b}.sk-card.ty-none{border-left-color:#5fbf6a}
 .sk-cost{width:28px;height:28px;display:grid;place-items:center;background:#e09a12;color:#1a1000;font-weight:800}
 .sk-body b{color:#fff}.sk-body small{display:block;color:var(--dim)}.sk-body .coins{display:inline-flex;gap:3px;margin-left:6px}
@@ -134,4 +138,4 @@ input.lb-field:focus{outline:2px solid #000;background:#e8e8e8}
 .lb-menu.down{bottom:auto;top:calc(100% - 4px)}
 .lb-origin .lb-note{margin-top:6px}
 @media(max-width:700px){.lb-orow{gap:2px}.lb-ocol{flex-basis:100%}}
-.lb-cat{font:700 .8rem/1 "Kanit",sans-serif;letter-spacing:.08em;background:#000;color:#fff;padding:4px 8px;margin:10px 0 4px;display:inline-block}
+.lb-cat{font:700 .8rem/1 "Chakra Petch",sans-serif;letter-spacing:.08em;background:#000;color:#fff;padding:4px 8px;margin:10px 0 4px;display:inline-block}

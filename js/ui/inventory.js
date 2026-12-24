@@ -21,7 +21,7 @@ G.Inventory = {
   render() {
     const S = G.S, P = G.P, C = G.Cards;
     const tab = (k, label, sub) => ({ label, sub, on: this.tab === k, fn: () => { this.tab = k; this.render(); } });
-    const f = C.frame({ title: "🎒 กระเป๋า", sub: { items: "ไอเทม", equip: "อุปกรณ์", stats: "สถานะตัวละคร" }[this.tab], onClose: () => this.close(),
+    const f = C.frame({ title: G.icon("bag") + "กระเป๋า", sub: { items: "ไอเทม", equip: "อุปกรณ์", stats: "สถานะตัวละคร" }[this.tab], onClose: () => this.close(),
       tabs: [tab("items", "ไอเทม", Object.keys(S.inv).length + " ชนิด"), tab("equip", "อุปกรณ์", "ช่องสวมใส่"), tab("stats", "สถานะ", S.points > 0 ? "แต้ม " + S.points : "ค่าต่างๆ")] });
 
     if (this.tab === "items") {
@@ -57,11 +57,11 @@ G.Inventory = {
       const r = P.initRange();
       const hpPct = Math.max(0, Math.min(100, S.hp / P.maxHp() * 100));
       let h = "<div class='statgrid'>" +
-        "<div class='scard'><em>❤ HP</em><b class='hpn'>" + Math.round(S.hp * 10) / 10 + " / " + P.maxHp() + "</b><div class='track hpt'><i style='width:" + hpPct + "%'></i></div></div>" +
-        "<div class='scard'><em>✦ SANITY</em><b class='spn'>" + (S.sp > 0 ? "+" : "") + S.sp + "</b><small>เหรียญหัว " + Math.round(P.headChance() * 100) + "%</small></div>" +
+        "<div class='scard'><em>" + G.icon("heart") + "HP</em><b class='hpn'>" + Math.round(S.hp * 10) / 10 + " / " + P.maxHp() + "</b><div class='track hpt'><i style='width:" + hpPct + "%'></i></div></div>" +
+        "<div class='scard'><em>" + G.icon("mind") + "Sanity</em><b class='spn'>" + (S.sp > 0 ? "+" : "") + S.sp + "</b><small>เหรียญหัว " + Math.round(P.headChance() * 100) + "%</small></div>" +
         "<div class='scard'><em>LV " + S.level + "</em><b>" + S.xp + " / " + P.xpNeed(S.level) + "</b><small>XP</small></div>" +
-        "<div class='scard'><em>⚡ พลังงานสูงสุด</em><b>" + P.maxEnergy() + "</b></div></div>" +
-        "<div class='gold' style='margin:10px 0 4px'>แต้มอัปเกรด: <b>" + S.points + "</b>" + (S.points > 0 ? " · กด + ที่ค่าสถานะ" : "") + "</div><div class='statlist'></div>" +
+        "<div class='scard'><em>" + G.icon("bolt") + "พลังงานสูงสุด</em><b>" + P.maxEnergy() + "</b></div></div>" +
+        "<div class='gold' style='margin:10px 0 4px'>แต้มอัปเกรด: <b>" + S.points + "</b>" + (S.points > 0 ? ", กด + ที่ค่าสถานะ" : "") + "</div><div class='statlist'></div>" +
         "<div class='statgrid sub'>" +
         "<div class='scard'><em>ความเร็ว</em><b>" + r[0] + "–" + r[1] + "</b></div>" +
         "<div class='scard'><em>ดาเมจเพิ่ม</em><b>+" + P.atk() + "</b></div>" +

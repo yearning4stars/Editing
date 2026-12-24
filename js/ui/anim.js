@@ -20,7 +20,7 @@ G.Anim = {
     const main = G.$("dock");
     main.classList.add("busy");
     const skipBtn = document.createElement("button");
-    skipBtn.className = "skipbtn small"; skipBtn.textContent = "⏩ ข้าม";
+    skipBtn.className = "skipbtn small"; skipBtn.innerHTML = G.icon("skip") + "ข้าม";
     skipBtn.onclick = () => { this.skip = true; };
     G.$("game").appendChild(skipBtn);
     const ctx = { stage, root: G.$("game"), ov: null };
@@ -113,7 +113,7 @@ G.Anim = {
         const pips = n => new Array(n + 1).join('<span class="pip">●</span>');
         ov.innerHTML =
           '<div class="cside l"><div class="cname t-' + e.pType + '">' + e.pName + '</div><div class="pips" id="pPips">' + pips(e.pCoins) + '</div><div class="cpow" id="pPow">—</div><div class="cheads" id="pHd"></div></div>' +
-          '<div class="cvs" id="cVs">⚔</div>' +
+          '<div class="cvs" id="cVs">ปะทะ</div>' +
           '<div class="cside r"><div class="cname t-' + e.eType + '">' + e.eName + '</div><div class="pips" id="ePips">' + pips(e.eCoins) + '</div><div class="cpow" id="ePow">—</div><div class="cheads" id="eHd"></div></div>';
         ctx.root.appendChild(ov);
         ctx.ov = ov;
@@ -127,7 +127,7 @@ G.Anim = {
         // ทอยเหรียญ: โชว์เลขกลิ้งสั้นๆ แล้วเฉลย
         const roll = (el, hd, n) => { el.textContent = "?"; hd.textContent = new Array(n + 1).join("◌"); };
         roll(q("#pPow"), q("#pHd"), e.pCoins); roll(q("#ePow"), q("#eHd"), e.eCoins);
-        q("#cVs").textContent = "⚔";
+        q("#cVs").textContent = "ปะทะ";
         for (let i = 0; i < Math.max(e.pCoins, e.eCoins); i++) G.Sfx.play("coin", i * 70);
         await this.sleep(350);
         q("#pPow").textContent = e.pPower; q("#ePow").textContent = e.ePower;
@@ -188,7 +188,7 @@ G.Anim = {
           this.fx(ctx, e.to, e.type);
           this.hurt(target);
           if (e.to !== "p" && target) { G.UI.setPose(target, e.hpAfter > 0 ? "hurt" : "death"); }
-          const txt = "-" + e.dmg + (e.guarded ? " 🛡" : "") + (e.crit ? " CRIT!" : "") + (e.mult > 1 ? " จุดอ่อน" : e.mult < 1 ? " ต้านทาน" : "");
+          const txt = "-" + e.dmg + (e.guarded ? " (กัน)" : "") + (e.crit ? " CRIT!" : "") + (e.mult > 1 ? " จุดอ่อน" : e.mult < 1 ? " ต้านทาน" : "");
           this.float(ctx, e.to, txt, e.to === "p" ? "dmg-p" : (e.crit ? "dmg crit" : "dmg"));
           this.setBar(ctx, e.to, e.hpAfter, e.maxHp);
         }

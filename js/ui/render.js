@@ -33,7 +33,7 @@ G.UI = {
      o.right    : id NPC ฝั่งขวา (เหตุการณ์)
      o.enemies  : [{ uid, sprite, name, hp, max, boss, skill:{name,type,coins,danger}, selected, dead }] (ต่อสู้)
      o.pbar     : { hp, max } แถบ HP เหนือหัวผู้เล่น (ต่อสู้)
-     o.shop     : id ฉากร้าน · o.dim : ทำฉากให้มืดลง · o.caption : ข้อความมุมซ้ายล่าง */
+     o.shop     : id ฉากร้าน, o.dim : ทำฉากให้มืดลง, o.caption : ข้อความมุมซ้ายล่าง */
   stage(o) {
     let h = '<div class="stage ' + (o.bg || "bg-alley") + (o.dim ? " dim" : "") + '">';
     if (o.shop) h += '<div class="shopbox">' + this.art(o.shop, "shops") + "</div>";
@@ -51,7 +51,7 @@ G.UI = {
         const pct = Math.round(Math.max(0, e.hp) / e.max * 100);
         h += '<div class="efig' + (e.boss ? " boss" : "") + (e.selected ? " sel" : "") + (e.dead ? " dead" : "") + '" data-uid="' + e.uid + '">' +
           '<div class="elabel">' + e.name + "</div>" +
-          (e.skill ? (e.skill.guard ? '<div class="eskill t-guard">🛡 ' + e.skill.name + "</div>" : '<div class="eskill t-' + e.skill.type + '">' + (e.skill.danger ? "⚠ " : "") + e.skill.name + " ×" + e.skill.coins + "</div>") : "") +
+          (e.skill ? (e.skill.guard ? '<div class="eskill t-guard">' + G.icon("guard") + e.skill.name + "</div>" : '<div class="eskill t-' + e.skill.type + '">' + (e.skill.danger ? G.icon("warn") : "") + e.skill.name + " ×" + e.skill.coins + "</div>") : "") +
           '<div class="bar ehp"><i style="width:' + pct + '%"></i></div>' +
           (G.POSES && G.POSES[e.sprite] ? this.poseArt(e.sprite, e.dead ? "death" : e.skill && e.skill.guard ? "guard" : "idle") : this.art(e.sprite, "chars")) + "</div>";
       });
@@ -79,7 +79,7 @@ G.UI = {
     G.$("waveText").textContent = "เวฟ " + S.wave + " / " + G.CONFIG.MAX_WAVE;
     ["battle", "event", "rest"].forEach(p => G.$("ph-" + p).classList.toggle("on", S.phase === p));
     G.$("btnBag").disabled = S.phase === "battle" || S.phase === "end";
-    G.$("btnBag").textContent = "🎒 กระเป๋า" + (S.points > 0 ? " (" + S.points + ")" : "");
+    G.$("btnBag").innerHTML = G.icon("bag") + "<span>กระเป๋า" + (S.points > 0 ? " (" + S.points + ")" : "") + "</span>";
     const inBattle = S.phase === "battle" && G.B && !G.B.over;
     const sp = S.sp, spPct = Math.abs(sp) / 45 * 50;
     const hpPct = Math.max(0, Math.min(100, S.hp / P.maxHp() * 100));
@@ -90,14 +90,14 @@ G.UI = {
     G.$("statusbar").innerHTML =
       '<div class="hudrow">' +
         '<div class="sec portrait">' + this.ball("hex") +
-          '<div class="who"><b>' + (S.name || "ตัวเรา").replace(/</g, "&lt;") + '</b><small>LV ' + S.level + " · XP " + S.xp + "/" + P.xpNeed(S.level) + "</small>" +
+          '<div class="who"><b>' + (S.name || "ตัวเรา").replace(/</g, "&lt;") + '</b><small>LV ' + S.level + ", XP " + S.xp + "/" + P.xpNeed(S.level) + "</small>" +
           '<small>เกราะ ' + P.armor() + " (-" + P.armorPct() + "%)</small></div></div>" +
         '<div class="sec gauges">' +
-          '<div class="gauge hp"><em>❤ HP</em><div class="track"><i style="width:' + hpPct + '%"></i></div><b>' + Math.round(S.hp * 10) / 10 + "<small>/" + P.maxHp() + "</small></b></div>" +
-          '<div class="gauge sp"><em>✦ SANITY</em><div class="track"><u></u><i class="' + (sp < 0 ? "neg" : "pos") + '" style="' + (sp < 0 ? "right:50%" : "left:50%") + ";width:" + spPct + '%"></i></div><b>' + (sp > 0 ? "+" : "") + sp + "<small> หัว " + Math.round(P.headChance() * 100) + "%</small></b></div>" +
-          (inBattle ? '<div class="gauge en"><em>⚡ พลังงาน</em><div class="pips">' + pips + "</div><b>" + S.energy + "<small>/" + P.maxEnergy() + "</small></b></div>" : "") +
+          '<div class="gauge hp"><em>' + G.icon("heart") + 'HP</em><div class="track"><i style="width:' + hpPct + '%"></i></div><b>' + Math.round(S.hp * 10) / 10 + "<small>/" + P.maxHp() + "</small></b></div>" +
+          '<div class="gauge sp"><em>' + G.icon("mind") + 'Sanity</em><div class="track"><u></u><i class="' + (sp < 0 ? "neg" : "pos") + '" style="' + (sp < 0 ? "right:50%" : "left:50%") + ";width:" + spPct + '%"></i></div><b>' + (sp > 0 ? "+" : "") + sp + "<small> หัว " + Math.round(P.headChance() * 100) + "%</small></b></div>" +
+          (inBattle ? '<div class="gauge en"><em>' + G.icon("bolt") + 'พลังงาน</em><div class="pips">' + pips + "</div><b>" + S.energy + "<small>/" + P.maxEnergy() + "</small></b></div>" : "") +
         "</div>" +
-        '<div class="sec wallet"><span class="coin"></span><div><small>AHN</small><b>' + S.ahn + "</b></div></div>" +
+        '<div class="sec wallet"><span class="coin"></span><div><small>Ahn</small><b>' + S.ahn + "</b></div></div>" +
       "</div>";
   },
 
