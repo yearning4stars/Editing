@@ -286,3 +286,12 @@ button.skill.card .coins{display:flex}
 .efig .posebox{display:block;height:100%;position:relative}
 .efig .posebox img.pose{position:absolute;bottom:0;left:50%;transform:translateX(-50%);margin:0;max-width:none}
 @media(min-width:701px) and (min-height:521px){#scene .fig,#scene .enemies{bottom:37%!important;height:42%!important}}
+
+/* ขนาดตัวศัตรู: สูงเท่าผู้เล่น (ลูกบอล = 46% ของกรอบตัวละคร, 46px คือที่ว่างของป้ายชื่อ) บอสใหญ่กว่า 1.5 เท่า */
+#scene .enemies .efig:not(.npc){height:calc(46% + 46px);min-width:78px}
+#scene .enemies .efig.boss:not(.npc){height:calc(69% + 46px)}
+#scene .enemies{gap:14px}
+#scene .efig .posebox{margin:0 auto}
+#scene .efig>img,#scene .efig>svg{margin-left:auto;margin-right:auto}
+@media(max-width:700px){#scene .enemies{gap:4px}}
+.efig .eskill .ic-svg{display:inline-block;width:1.15em;height:1.15em}
