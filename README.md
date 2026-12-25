@@ -99,3 +99,6 @@ assets/
 
 ## Rats (3 แบบ)
 ไฟล์ `assets/chars/rats_<ท่า>.png`, `rats_b_<ท่า>.png`, `rats_c_<ท่า>.png` ท่า: idle moving slash pierce blunt guard evade hurt death (death ใช้ภาพเดียวกับ hurt, evade ยังไม่ถูกเรียกใช้เพราะศัตรูยังไม่มีระบบหลบ)
+
+## ภาพประกอบเหตุการณ์
+วางไฟล์ 16:9 ใน `assets/events/` แล้วใส่ `img` (และ `pos` สำหรับจุดครอปการ์ด) ให้เหตุการณ์ใน `js/data/events.js`

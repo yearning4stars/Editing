@@ -29,7 +29,7 @@ G.Event = {
     ev.innerHTML =
       '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>' + G.icon("event") + 'เหตุการณ์</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
       "</b></span><span>Ahn <b class='l-gold'>" + S.ahn + "</b></span><span>Sanity <b>" + S.sp + "</b> (หัว " + Math.round(P.headChance() * 100) + "%)</span></div>" +
-      '<div class="ev-body"><div class="ev-frame"><div class="ev-scene">' + G.UI.stage(o.scene) + '</div><div class="ev-cap">' + (o.scene.caption || "") + "</div></div>" +
+      '<div class="ev-body"><div class="ev-frame' + (o.scene.img ? " has-art" : "") + '"><div class="ev-scene">' + G.UI.stage(o.scene) + '</div><div class="ev-cap">' + (o.scene.caption || "") + "</div></div>" +
       '<div class="ev-side"><h2 class="ev-title">' + o.title + '</h2><div class="ev-text">' + (o.text || "") + '</div><div class="ev-choices" id="evChoices"></div></div></div>';
     const box = G.$("evChoices");
     (o.choices || []).forEach(c => {
@@ -59,7 +59,7 @@ G.Event = {
         const e = G.EVENTS[i];
         const tag = e.kind === "shop" ? G.icon("shop") + "ร้านค้า" : e.kind === "craft" ? G.icon("craft") + "คราฟ" : this.hasSpecial(e) ? "มีทางพิเศษสำหรับคุณ" : G.icon("event") + "เหตุการณ์";
         return '<button class="wt-card ' + cols[k] + '" data-i="' + i + '"><h3>' + e.title + "</h3>" +
-          '<div class="wt-pic">' + G.UI.stage({ right: e.npc }) + "</div>" +
+          '<div class="wt-pic">' + G.UI.stage({ right: e.npc, img: e.img, pos: e.pos }) + "</div>" +
           '<p class="wt-desc">' + e.hint + '</p><div class="wt-tag' + (this.hasSpecial(e) ? " sp" : "") + '">' + tag + '</div><div class="wt-pick">เลือกทางนี้</div></button>';
       }).join("") + "</div></div>";
     ev.querySelectorAll(".wt-card").forEach(c => c.onclick = () => this.pick(+c.dataset.i));
@@ -78,7 +78,7 @@ G.Event = {
     if (!G.usedEvents.includes(idx)) G.usedEvents.push(idx);
     if (ev.kind) return this.pickShop(ev);
     this.view({
-      scene: { left: "player", right: ev.npc, caption: ev.title },
+      scene: { left: "player", right: ev.npc, caption: ev.title, img: ev.img },
       title: ev.title, text: ev.text,
       choices: this.choicesOf(ev).map(c => {
         const sp = c.req ? G.reqName(G.matchReq(c.req)) : "";
@@ -101,7 +101,7 @@ G.Event = {
       if (ev.kind === "craft") G.Rest.openCraft(); else G.Rest.openShop();
     };
     this.view({
-      scene: { left: "player", right: ev.npc, caption: ev.title }, title: ev.title, text: ev.text,
+      scene: { left: "player", right: ev.npc, caption: ev.title, img: ev.img }, title: ev.title, text: ev.text,
       choices: [
         { label: ev.shopLabel, sub: ev.kind === "craft" ? "ไม่จำกัดจำนวนครั้ง" : "ซื้อ/ขายได้ไม่จำกัด", fn: open },
         { label: "เดินผ่านไป", fn: () => this.finish("คุณเดินผ่านไปโดยไม่แวะ", null, ev, "เดินผ่านไป") }
@@ -174,7 +174,7 @@ G.Event = {
     if (S.hp <= 0) return G.Flow.gameOver();
     S.phase = "rest"; S.restLeft = G.CONFIG.RESTS_PER_WAVE;
     G.Save.save();
-    const v = this.view({ scene: { left: "player", right: ev.npc, caption: ev.title }, title: label, text: "", choices: [{ label: "ไปต่อที่ช่วงพักผ่อน", fn: () => G.Rest.start() }] });
+    const v = this.view({ scene: { left: "player", right: ev.npc, caption: ev.title, img: ev.img }, title: label, text: "", choices: [{ label: "ไปต่อที่ช่วงพักผ่อน", fn: () => G.Rest.start() }] });
     const side = v.querySelector(".ev-side"), txt = side.querySelector(".ev-text");
     txt.outerHTML = html;
     const btn = side.querySelector(".ev-choice");
