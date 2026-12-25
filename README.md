@@ -96,3 +96,6 @@ assets/
 ## ศัตรูที่มีภาพหลายท่าทาง (Head Hooligan)
 ไฟล์ `assets/chars/<id>_<ท่า>.png` — ท่า: `idle` `moving` `hurt` `guard` `death` (ลงทะเบียนใน `G.POSES` ที่ js/data/enemies.js พร้อมค่าความสูงเทียบท่า idle ปรับได้)
 - Head Hooligan (tier 1 เท่า Rats): Hit (blunt ×2), Heavy Hit (blunt ×1 แรง), Guard (ตั้งรับ ไม่โจมตี ดาเมจที่ได้รับลด 50% และไม่เกิด Clash)
+
+## Rats (3 แบบ)
+ไฟล์ `assets/chars/rats_<ท่า>.png`, `rats_b_<ท่า>.png`, `rats_c_<ท่า>.png` ท่า: idle moving slash pierce blunt guard evade hurt death (death ใช้ภาพเดียวกับ hurt, evade ยังไม่ถูกเรียกใช้เพราะศัตรูยังไม่มีระบบหลบ)

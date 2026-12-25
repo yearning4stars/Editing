@@ -281,3 +281,8 @@ button.skill.card .coins{display:flex}
   .gauge em{font-size:.62rem}
 }
 .clashbox .pip{flex:none;width:auto;height:auto;max-width:none;background:none;border:0;transform:none}
+
+/* ศัตรูภาพหลายท่าที่ผืนภาพกว้าง: จัดกลางกรอบ ให้อาวุธยื่นเกินได้โดยไม่ดันตัวข้างๆ */
+.efig .posebox{display:block;height:100%;position:relative}
+.efig .posebox img.pose{position:absolute;bottom:0;left:50%;transform:translateX(-50%);margin:0;max-width:none}
+@media(min-width:701px) and (min-height:521px){#scene .fig,#scene .enemies{bottom:37%!important;height:42%!important}}

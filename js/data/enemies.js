@@ -14,17 +14,30 @@
    tier 1  Fixer เกรด 9 / Rats / Head Hooligan (ระดับเดียวกับ Rats, มีท่า Guard) (คนจรจัดไร้สังกัด) — เกรด 9 อาจเก่งหรืออ่อนกว่า Rats ก็ได้
    แต่ละเวฟสุ่ม "ทีม" จาก G.WAVE_PLAN (บางทีมมีหลายกลุ่มมารวมกัน) */
 /* ศัตรูที่มีภาพหลายท่าทาง: id ภาพ → { ท่า: ความสูงเทียบ idle } · ไฟล์ assets/chars/<id>_<ท่า>.png
-   ท่า = idle (ยืนเฉย) moving (พุ่งเข้าโจมตี) hurt (โดนตี) guard (ตั้งรับ) death (ตาย) */
+   ท่า = idle (ยืนเฉย) moving (พุ่งเข้าโจมตี) slash/pierce/blunt (ท่าโจมตีตามประเภท) guard (ตั้งรับ) evade (หลบ) hurt (โดนตี) death (ตาย) */
+const RATS_POSES = { idle: 1, moving: 1, slash: 1, pierce: 1, blunt: 1, guard: 1, evade: 1, hurt: 1, death: 1 };   // ทุกท่าขนาดผืนภาพเท่ากัน
 G.POSES = {
-  head_hooligan: { idle: 1, moving: 0.72, hurt: 0.72, guard: 0.68, death: 0.31 }
+  head_hooligan: { idle: 1, moving: 0.72, hurt: 0.72, guard: 0.68, death: 0.31 },
+  rats: RATS_POSES, rats_b: RATS_POSES, rats_c: RATS_POSES
 };
+/* ภาพที่ผืนกว้างกว่าตัว (เผื่ออาวุธยื่น): กว้าง/สูง ของพื้นที่ที่ตัวละครกินจริงบนฉาก ส่วนเกินยื่นออกด้านข้างได้ */
+G.POSE_BOX = { rats: 0.66, rats_b: 0.66, rats_c: 0.66 };
 
 G.ENEMIES = [
-  { id: "rats", name: "สมาชิก Rats", sprite: "rats", tier: 1, hp: 17, init: 4, xp: 3,
+  { id: "rats", name: "สมาชิก Rats", sprite: "rats", tier: 1, hp: 10, init: 4, xp: 3,
     res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "คนจรจัดไร้สังกัดที่ใช้ชื่อ Rats เดินกันเป็นกลุ่มเล็กๆ ในซอยหลัง",
     skills: [
       { name: "แทงมีดสั้น", type: "pierce", coins: 2, power: 2, cp: 1, w: 3 },
       { name: "ปาดข้อมือ", type: "slash", coins: 1, power: 3, cp: 3, w: 1 }
+    ],
+    /* หน้าตาของ Rats สุ่มจากรายการนี้ (ใส่ skills เพื่อให้ท่าต่างจากตัวหลักได้) */
+    variants: [
+      { sprite: "rats" },
+      { sprite: "rats_b" },
+      { sprite: "rats_c", skills: [
+        { name: "ฟาดค้อน", type: "blunt", coins: 2, power: 2, cp: 1, w: 3 },
+        { name: "ทุบสุดแรง", type: "blunt", coins: 1, power: 3, cp: 3, w: 1 }
+      ] }
     ],
     drops: [{ id: "torn_cloak", chance: 0.6, n: [1, 1] }, { id: "gang_token", chance: 0.35, n: [1, 2] }] },
   { id: "g9", name: "ฟิกเซอร์เกรด 9", sprite: "g9", tier: 1, hp: 21, init: 3, xp: 4,

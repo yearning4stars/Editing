@@ -13,7 +13,14 @@ G.Battle = {
     const S = G.S, wave = S.wave, plan = G.WAVE_PLAN[wave - 1];
     S.phase = "battle";
     const enemies = [];
+    const used = [];      // หน้าตาที่ใช้ไปแล้ว จะได้ไม่ซ้ำกันในทีมเดียว
     const make = (base, boss) => {
+      if (base.variants) {
+        let pool = base.variants.filter(v => !used.includes(v.sprite));
+        const v = G.pick(pool.length ? pool : base.variants);
+        used.push(v.sprite);
+        base = Object.assign({}, base, v);
+      }
       const hp = Math.round(base.hp * (boss ? 1 : 1 + G.WAVE_SCALE.hp * (wave - 1)));
       return {
         uid: "e" + enemies.length, base, name: base.name, sprite: base.sprite, boss: !!boss,

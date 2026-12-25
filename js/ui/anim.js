@@ -175,6 +175,7 @@ G.Anim = {
           this.moveTo(ctx, e.from, tr.left + tr.width / 2, 70 * dir);
           await this.sleep(280);
         }
+        if (e.from !== "p") G.UI.setPose(attacker, e.type);
         this.strike(attacker, e.to === "p" ? -1 : 1);
         await this.sleep(110);
         if (e.dodged) {

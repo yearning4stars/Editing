@@ -18,12 +18,14 @@ G.UI = {
   /* ภาพศัตรูที่มีหลายท่าทาง: assets/chars/<id>_<pose>.png · rel = ความสูงเทียบท่า idle (G.POSES ใน js/data/enemies.js) */
   poseArt(id, pose) {
     const P = G.POSES[id], rel = P[pose] || P.idle;
-    return '<img class="pose" data-sprite="' + id + '" data-pose="' + pose + '" style="--rel:' + rel + '" src="assets/chars/' + id + "_" + pose + '.png" alt="" onerror="G.UI.fallback(this,\'' + id + '\')">';
+    const box = G.POSE_BOX && G.POSE_BOX[id];
+    const img = '<img class="pose" data-sprite="' + id + '" data-pose="' + pose + '" style="--rel:' + rel + '" src="assets/chars/' + id + "_" + pose + '.png" alt="" onerror="G.UI.fallback(this,\'' + id + '\')">';
+    return box ? '<span class="posebox" style="aspect-ratio:' + box + '">' + img + "</span>" : img;
   },
   setPose(fig, pose) {
     const img = fig && fig.querySelector("img.pose"); if (!img) return;
-    const id = img.dataset.sprite, P = G.POSES[id]; if (!P || img.dataset.pose === pose) return;
-    img.dataset.pose = pose; img.style.setProperty("--rel", P[pose] || P.idle);
+    const id = img.dataset.sprite, P = G.POSES[id]; if (!P || !P[pose] || img.dataset.pose === pose) return;   // ไม่มีภาพท่านี้ = คงท่าเดิม
+    img.dataset.pose = pose; img.style.setProperty("--rel", P[pose]);
     img.src = "assets/chars/" + id + "_" + pose + ".png";
   },
   fallback(img, key) { img.outerHTML = G.SPRITES[key] || ""; },
