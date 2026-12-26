@@ -34,3 +34,12 @@ G.REASONS = [
   { id: "family", name: "ทำตามคำสั่งเสียครอบครัว", note: "มีสิ่งหนึ่งที่ต้องทำให้สำเร็จ", ahn: 30, stats: {}, sp: 5, perk: "Ahn +30, Sanity +5" },
   { id: "thrill", name: "ชอบความเสี่ยง", note: "ยิ่งอันตรายยิ่งรู้สึกว่ายังมีชีวิต", ahn: 0, stats: { str: 1, dex: 1 }, sp: -5, perk: "STR +1, DEX +1, Sanity -5" }
 ];
+
+/* ราคาปลดล็อกเหตุผล (Ahn สะสม) — ไม่ระบุ = ฟรี · เริ่มต้นมีแค่ "ไม่มีทางเลือกอื่น" */
+G.REASON_COST = {
+  money: 60, bored: 60, lost: 60,
+  protect: 80, curious: 80, family: 80,
+  missing: 90, dream: 90, escape: 90,
+  debt: 100, fame: 100, faith: 100, debtor: 100, thrill: 100,
+  revenge: 120
+};

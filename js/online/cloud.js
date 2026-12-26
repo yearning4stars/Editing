@@ -42,7 +42,7 @@ G.Cloud = {
     if (uid !== G.Store.uid && G.Team) G.Team.detach();
     G.Store.uid = uid;
     G.Meta.d = null; G.Avatar.img = undefined; G.usedEvents = [];
-    G.Lobby.sel.origin = "backstreets"; G.Lobby.sel.sub = null; G.Lobby.sel.name = "";
+    G.Lobby.sel.origin = "backstreets"; G.Lobby.sel.sub = null; G.Lobby.sel.reason = "nochoice"; G.Lobby.sel.name = "";
   },
 
   async onUser(u) {

@@ -85,7 +85,7 @@ G.Event = {
         if (c.check) {
           const n = this.coins(c.check.stat);
           return { badge: sp ? sp + ", เช็ก " + this.statTh(c.check.stat) : "เช็ก " + this.statTh(c.check.stat), label: c.label, check: true,
-            sub: "ทอย " + n + " เหรียญ ต้องออกหัวอย่างน้อย " + c.check.need + " (โอกาสสำเร็จ " + Math.round(this.chance(n, c.check.need) * 100) + "%)",
+            sub: "ทอย " + n + " เหรียญ ต้องออกหัวอย่างน้อย " + c.check.need + " (โอกาสสำเร็จ " + Math.round(this.chance(n, c.check.need) * 100) + "%)" + this.unlockHint(c),
             fn: () => this.resolveCheck(c, ev) };
         }
         return { badge: sp || undefined, label: c.label, sub: this.fxText(c.fx) + (c.need && c.need.ahn > G.S.ahn ? " (Ahn ไม่พอ)" : ""),
@@ -139,6 +139,12 @@ G.Event = {
     this.result(ev, c.label, html, r.text + (eff ? " (" + eff + ")" : ""), ok ? "good" : "info", (t + 0.9) * 1000);
   },
 
+  /* บอกล่วงหน้าว่าตัวเลือกนี้ปลดล็อกอะไร (ถ้ายังไม่มี) */
+  unlockHint(c) {
+    const k = c.win && c.win.fx && c.win.fx.unlock;
+    return k && !G.Meta.hasJob(G.unlockEntry(k)) ? "<br>สำเร็จแล้วปลดล็อก" + G.unlockLabel(k) : "";
+  },
+
   /* ---------- ผลลัพธ์ ---------- */
   fxText(fx) {
     if (!fx) return "";
@@ -160,7 +166,8 @@ G.Event = {
     Object.keys(fx.stats || {}).forEach(k => G.S.stats[k] += fx.stats[k]);
     Object.keys(fx.items || {}).forEach(id => G.P.addItem(id, fx.items[id]));
     G.P.clampHp();
-    return this.fxText(fx);
+    const got = fx.unlock && G.Meta.unlock(fx.unlock) ? "ปลดล็อก" + G.unlockLabel(fx.unlock) : "";
+    return [this.fxText(fx), got].filter(Boolean).join(", ");
   },
   finish(text, fx, ev, label) {
     const eff = this.apply(fx);

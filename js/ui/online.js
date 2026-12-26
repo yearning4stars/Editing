@@ -1,7 +1,7 @@
 "use strict";
 /* หน้าจอบัญชี ห้องทีม และแถบสมาชิกระหว่างเล่น */
 G.OnlineUI = {
-  msg: "", busy: false, typed: "", pick: { origin: "backstreets", reason: "money" },
+  msg: "", busy: false, typed: "", pick: { origin: "backstreets", reason: "nochoice" },
 
   page(title, sub, body) {
     const lb = G.$("lobby");
@@ -77,6 +77,7 @@ G.OnlineUI = {
     const T = G.Team, me = T.me(), pick = this.pick;
     const origins = G.originEntries().filter(e => G.Meta.hasJob(e));
     if (!origins.some(e => e.id === pick.origin)) pick.origin = "backstreets";
+    if (!G.reasonOwned(pick.reason)) pick.reason = "nochoice";
     const rows = [0, 1, 2, 3].map(i => {
       const u = d.uids[i];
       if (!u) return '<li class="empty"><b>' + (i + 1) + "</b><span>ว่าง</span></li>";
@@ -86,7 +87,7 @@ G.OnlineUI = {
     const all = d.uids.every(u => d.ready[u]);
     this.page("ห้อง " + G.esc(T.code), "ส่งรหัสนี้ให้เพื่อนที่จะมาเล่นด้วย", '<ol class="on-team">' + rows + "</ol>" +
       '<label>ที่มาของตัวละคร<select id="onOrigin">' + opt(origins, pick.origin) + "</select></label>" +
-      '<label>เหตุผลที่สมัครงาน<select id="onReason">' + opt(G.REASONS, pick.reason) + "</select></label>" +
+      '<label>เหตุผลที่สมัครงาน<select id="onReason">' + opt(G.REASONS.filter(r => G.reasonOwned(r.id)), pick.reason) + "</select></label>" +
       '<div class="on-row"><button id="onReady"' + (d.ready[me] ? "" : ' class="primary"') + ">" + (d.ready[me] ? "บันทึกตัวละครใหม่" : "พร้อม") + "</button>" +
       (d.host === me ? '<button id="onStart" class="' + (all ? "primary" : "") + '"' + (all ? "" : " disabled") + ">เริ่มเกม</button>" : "") +
       '<button id="onLeave">ออกจากห้อง</button></div>');

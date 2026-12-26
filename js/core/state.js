@@ -80,6 +80,8 @@ G.Meta = {
   save() { try { localStorage.setItem(G.Store.key(this.KEY), JSON.stringify(this.d)); } catch (e) {} G.Store.changed(); },
   ahn() { return this.load().ahn; },
   hasJob(j) { return !j.cost || this.load().jobs.includes(j.id); },
+  /* ปลดล็อกฟรีจากเหตุการณ์/ความสำเร็จ คืน true เมื่อเพิ่งได้ใหม่ */
+  unlock(key) { if (this.hasJob(G.unlockEntry(key))) return false; this.load().jobs.push(key); this.save(); return true; },
   hasPerk(id) { return this.load().perks.includes(id); },
   buyJob(j) { const d = this.load(); if (this.hasJob(j) || d.ahn < j.cost) return false; d.ahn -= j.cost; d.jobs.push(j.id); this.save(); return true; },
   buyPerk(p) { const d = this.load(); if (this.hasPerk(p.id) || d.ahn < p.cost) return false; d.ahn -= p.cost; d.perks.push(p.id); this.save(); return true; },
@@ -92,6 +94,9 @@ G.Meta = {
     if (S.ahn >= 4) parts.push(["เก็บเงินที่เหลือ 25%", Math.floor(S.ahn / 4)]);
     const total = parts.reduce((a, p) => a + p[1], 0);
     d.ahn += total; d.runs++; d.best = Math.max(d.best || 0, S.wave); this.save();
-    return { parts, total };
+    const unlocked = [];                                   // ความสำเร็จสำคัญของรอบเล่น
+    if ((won || S.wave > 5) && this.unlock("fixer")) unlocked.push(G.unlockLabel("fixer"));
+    if (won && this.unlock("wing:w")) unlocked.push(G.unlockLabel("wing:w"));
+    return { parts, total, unlocked };
   }
 };

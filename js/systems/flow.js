@@ -54,7 +54,8 @@ G.Flow = {
 
   /* ข้อความสรุปเงินสะสมที่ได้รับ */
   payText(r) {
-    return "<p class='l-gold'>ค่าตอบแทนจากสำนักงาน: " + r.parts.map(x => x[0] + " +" + x[1]).join(", ") + " = <b>+" + r.total + " Ahn</b> (รวมในคลัง " + G.Meta.ahn() + ")</p>";
+    return "<p class='l-gold'>ค่าตอบแทนจากสำนักงาน: " + r.parts.map(x => x[0] + " +" + x[1]).join(", ") + " = <b>+" + r.total + " Ahn</b> (รวมในคลัง " + G.Meta.ahn() + ")</p>" +
+      (r.unlocked.length ? "<p class='l-good'>ปลดล็อกใหม่: <b>" + r.unlocked.join(", ") + "</b></p>" : "");
   },
 
   gameOver() {

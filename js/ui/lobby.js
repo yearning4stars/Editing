@@ -1,7 +1,7 @@
 "use strict";
 /* หน้า Lobby: ใบสมัครงาน (กระดาษ 3 มิติที่เอียงตามเมาส์) + ร้านสำนักงาน (ใช้ Ahn สะสม) */
 G.Lobby = {
-  sel: { origin: "backstreets", sub: null, reason: "money", name: "", shop: false, open: null, view: "hub", from: "hub" },
+  sel: { origin: "backstreets", sub: null, reason: "nochoice", name: "", shop: false, open: null, view: "hub", from: "hub" },
   cam: { x: 0, y: 0, tx: 0, ty: 0, last: 0, raf: 0 },
 
   open() {
@@ -66,6 +66,7 @@ G.Lobby = {
   renderShop() {
     const lb = G.$("lobby");
     const ents = G.originEntries().filter(e => e.cost);
+    const reasons = G.REASONS.map(G.reasonEntry).filter(e => e.cost);
     const card = (icon, name, desc, cost, owned, id, kind) =>
       '<div class="lb-item' + (owned ? " owned" : "") + '"><span class="ic">' + icon + "</span><span class='tx'><b>" + name + "</b><small>" + desc + "</small></span>" +
       (owned ? "<em>เป็นเจ้าของแล้ว</em>" : '<button data-buy="' + kind + ":" + id + '"' + (G.Meta.ahn() < cost ? " disabled" : "") + ">" + cost + " Ahn</button>") + "</div>";
@@ -73,12 +74,14 @@ G.Lobby = {
       '<div class="lb-head">' + this.logo() + '<div><h1>ร้านสำนักงาน</h1><small>ใช้ Ahn ที่สะสมจากการเล่นแต่ละรอบ</small></div><div class="lb-money">Ahn <b>' + G.Meta.ahn() + "</b></div></div>" +
       '<div class="lb-cols"><div class="lb-col">' + this.tab("ORIGIN", "ปลดล็อกที่มา") +
         (() => { let last = "", h = ""; ents.forEach(e => { if (e.cat !== last) { last = e.cat; const o = G.ORIGINS.find(x => x.id === e.cat); h += '<div class="lb-cat">' + o.name + "</div>"; } h += card(G.icon("file"), e.name, e.perk, e.cost, G.Meta.hasJob(e), e.id, "job"); }); return h; })() + "</div>" +
-      '<div class="lb-col">' + this.tab("PERMANENT PERKS", "อัปเกรดถาวร") +
+      '<div class="lb-col">' + this.tab("REASON", "ปลดล็อกเหตุผล") +
+        reasons.map(e => card(G.icon("file"), e.name, e.perk, e.cost, G.Meta.hasJob(e), e.id, "job")).join("") +
+        this.tab("PERMANENT PERKS", "อัปเกรดถาวร") +
         G.PERKS.map(pk => card(G.icon(({ p_cash: "coin", p_kit: "bandage", p_calm: "cup", p_lucky: "coin", p_train: "train", p_body: "heart" })[pk.id]), pk.name, pk.desc, pk.cost, G.Meta.hasPerk(pk.id), pk.id, "perk")).join("") + "</div></div>" +
       '<div class="lb-foot"><div class="lb-submit-note">จบรอบแต่ละครั้งจะได้ค่าตอบแทนเป็น Ahn</div><div class="lb-actions"><button id="lbBack">' + G.icon("back") + 'ย้อนกลับ</button></div></div>');
     lb.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
       const i = b.dataset.buy.indexOf(":"), kind = b.dataset.buy.slice(0, i), id = b.dataset.buy.slice(i + 1);
-      const ok = kind === "job" ? G.Meta.buyJob(G.originEntries().find(e => e.id === id)) : G.Meta.buyPerk(G.PERKS.find(x => x.id === id));
+      const ok = kind === "job" ? G.Meta.buyJob(G.unlockEntry(id)) : G.Meta.buyPerk(G.PERKS.find(x => x.id === id));
       if (ok) G.Sfx.play("buy"); this.renderShop();
     });
     G.$("lbBack").onclick = () => { this.sel.shop = false; this.render(); };
@@ -97,14 +100,15 @@ G.Lobby = {
       '<div class="hub-menu">' +
         (hasSave ? btn("hbCont", "play", "ทำงานต่อ", "เวฟ " + saved.wave + " เลเวล " + (saved.level || 1), "primary") : "") +
         btn("hbStart", "file", "เริ่มเกมใหม่", "กรอกใบสมัครงาน", hasSave ? "" : "primary") +
-        btn("hbShop", "shop", "ร้านสำนักงาน", "ซื้อที่มาและอัปเกรดถาวร") +
+        btn("hbShop", "shop", "ร้านสำนักงาน", "ปลดล็อกที่มา เหตุผล และอัปเกรด") +
         btn("hbSkills", "book", "ท่าต่างๆ", "รายการสกิลทั้งหมด") +
         btn("hbTeam", "team", "เล่นเป็นทีม", "สูงสุด 4 คน ผลัดกันออกท่า") +
         btn("hbAccount", "user", "บัญชี", G.Cloud.label()) + "</div>" +
       '<p class="hub-legal">เกมแฟนเมดไม่เป็นทางการ ไม่เกี่ยวข้องกับ Project Moon</p></div>' +
       '<div class="hub-slip"><h2>บัญชีผู้สมัคร</h2><dl>' +
         row("Ahn สะสม", M.ahn) + row("เล่นไปแล้ว", (M.runs || 0) + " รอบ") + row("ไปไกลสุด", "เวฟ " + (M.best || 0)) +
-        row("ที่มาที่ปลดล็อก", jobs.filter(e => G.Meta.hasJob(e)).length + " / " + jobs.length) + row("อัปเกรดถาวร", M.perks.length + " / " + G.PERKS.length) +
+        row("ที่มาที่ปลดล็อก", jobs.filter(e => G.Meta.hasJob(e)).length + " / " + jobs.length) +
+        row("เหตุผลที่ปลดล็อก", G.REASONS.filter(r => G.reasonOwned(r.id)).length + " / " + G.REASONS.length) + row("อัปเกรดถาวร", M.perks.length + " / " + G.PERKS.length) +
       "</dl></div></div>";
     G.$("hbStart").onclick = () => { sel.view = "form"; this.render(); };
     if (hasSave) G.$("hbCont").onclick = () => this.continueGame(saved);
@@ -138,6 +142,7 @@ G.Lobby = {
     if (this.sel.view === "team") return G.OnlineUI.renderTeam();
     const lb = G.$("lobby"), sel = this.sel;
     if (!G.originOwned(sel.origin, sel.sub)) { sel.origin = "backstreets"; sel.sub = null; }
+    if (!G.reasonOwned(sel.reason)) sel.reason = "nochoice";
     const reason = G.REASONS.find(r => r.id === sel.reason);
     const saved = G.Save.load();
     const hasSave = saved && saved.stats && saved.inv;
@@ -157,14 +162,14 @@ G.Lobby = {
         "<small>" + (G.Avatar.get() ? '<a id="lbPhClear">ลบรูป</a>' : "กดกรอบเพื่อใส่รูป, ไม่ใส่ = หมายเลข " + G.Avatar.number()) + "</small></div></div>" +
       '<div class="lb-origin">' + this.tab("ORIGIN", "ที่มา") + '<div class="lb-orow"><div class="lb-ocol">' +
         '<button class="lb-select' + (sel.open === "origin" ? " open" : "") + '" data-open="origin"><span>' + oDef.name + "</span><i></i></button>" +
-        (sel.open === "origin" ? '<div class="lb-menu down">' + G.ORIGINS.map(x => { const own = x.sub || G.originOwned(x.id); return '<button class="lb-row' + (x.id === sel.origin ? " on" : "") + (own ? "" : " locked") + '" data-origin="' + x.id + '"' + (own ? "" : " data-locked=1") + "><span>" + (own ? "" : G.icon("lock")) + "<b>" + x.name + "</b></span><small>" + (x.sub ? "เลือกต่อ" : own ? x.perk : G.ORIGIN_COST[x.id] + " Ahn") + "</small></button>"; }).join("") + "</div>" : "") + "</div>" +
+        (sel.open === "origin" ? '<div class="lb-menu down">' + G.ORIGINS.map(x => { const own = x.sub ? G.ORIGIN_SUBS[x.sub].some(s => G.originOwned(x.id, s.id)) : G.originOwned(x.id); return '<button class="lb-row' + (x.id === sel.origin ? " on" : "") + (own ? "" : " locked") + '" data-origin="' + x.id + '"' + (own ? "" : " data-locked=1") + "><span>" + (own ? "" : G.icon("lock")) + "<b>" + x.name + "</b></span><small>" + (x.sub ? (own ? "เลือกต่อ" : "เริ่มที่ " + Math.min(...G.ORIGIN_SUBS[x.sub].map(s => G.ORIGIN_COST[G.originKey(x.id, s.id)])) + " Ahn") : own ? x.perk : G.ORIGIN_COST[x.id] + " Ahn") + "</small></button>"; }).join("") + "</div>" : "") + "</div>" +
         (subs ? '<div class="lb-ocol"><button class="lb-select' + (sel.open === "sub" ? " open" : "") + '" data-open="sub"><span>' + (G.ORIGIN_SUBS[oDef.sub].find(x => x.id === origin.sub) || {}).name + "</span><i></i></button>" +
         (sel.open === "sub" ? '<div class="lb-menu down">' + subs.map(x => { const own = G.originOwned(sel.origin, x.id); return '<button class="lb-row' + (x.id === origin.sub ? " on" : "") + (own ? "" : " locked") + '" data-sub="' + x.id + '"' + (own ? "" : " data-locked=1") + "><span>" + (own ? "" : G.icon("lock")) + "<b>" + x.name + "</b></span><small>" + (own ? x.perk : G.ORIGIN_COST[G.originKey(sel.origin, x.id)] + " Ahn") + "</small></button>"; }).join("") + "</div>" : "") + "</div>" : "") + "</div>" +
         '<div class="lb-note"><b>' + origin.name + "</b><br>" + origin.note + '<div class="perk">โบนัส: ' + origin.perk + "</div></div></div>" +
       '<div class="lb-cols">' +
         '<div class="lb-col">' + this.tab("REASON", "เหตุผลที่สมัครงานนี้") +
           '<button class="lb-select' + (sel.open === "reason" ? " open" : "") + '" data-open="reason"><span>' + reason.name + "</span><i></i></button>" +
-          (sel.open === "reason" ? '<div class="lb-menu">' + G.REASONS.map(r => '<button class="lb-row' + (r.id === sel.reason ? " on" : "") + '" data-reason="' + r.id + '"><b>' + r.name + "</b><small>" + r.perk + "</small></button>").join("") + "</div>" : "") +
+          (sel.open === "reason" ? '<div class="lb-menu">' + G.REASONS.map(r => { const own = G.reasonOwned(r.id); return '<button class="lb-row' + (r.id === sel.reason ? " on" : "") + (own ? "" : " locked") + '" data-reason="' + r.id + '"' + (own ? "" : " data-locked=1") + "><span>" + (own ? "" : G.icon("lock")) + "<b>" + r.name + "</b></span><small>" + (own ? r.perk : G.REASON_COST[r.id] + " Ahn") + "</small></button>"; }).join("") + "</div>" : "") +
           '<div class="lb-note"><b>' + reason.name + "</b><br>" + reason.note + '<div class="perk">โบนัส: ' + reason.perk + "</div></div>" +
           '<div class="lb-sum">' + statTxt + "</div></div>" + "</div>" +
       '<div class="lb-foot">' + (perks ? '<div class="lb-submit-note">อัปเกรดถาวร ' + perks + ' อย่างทำงานอยู่</div>' : "") + '<div class="lb-actions">' +
@@ -176,7 +181,7 @@ G.Lobby = {
     lb.querySelectorAll("[data-open]").forEach(b => b.onclick = e => { e.stopPropagation(); this.keepName(); sel.open = sel.open === b.dataset.open ? null : b.dataset.open; this.render(); });
     lb.querySelectorAll("[data-origin]").forEach(b => b.onclick = () => { this.keepName(); sel.open = null; if (b.dataset.locked) { sel.shop = true; return this.render(); } sel.origin = b.dataset.origin; const od = G.ORIGINS.find(x => x.id === sel.origin); sel.sub = od.sub ? (G.ORIGIN_SUBS[od.sub].find(x => G.originOwned(sel.origin, x.id)) || {}).id || null : null; this.render(); });
     lb.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { this.keepName(); sel.open = null; if (b.dataset.locked) { sel.shop = true; return this.render(); } sel.sub = b.dataset.sub; this.render(); });
-    lb.querySelectorAll("[data-reason]").forEach(b => b.onclick = () => { this.keepName(); sel.reason = b.dataset.reason; sel.open = null; this.render(); });
+    lb.querySelectorAll("[data-reason]").forEach(b => b.onclick = () => { this.keepName(); sel.open = null; if (b.dataset.locked) { sel.shop = true; return this.render(); } sel.reason = b.dataset.reason; this.render(); });
     lb.onclick = e => { if (sel.open && !e.target.closest(".lb-menu, .lb-select")) { this.keepName(); sel.open = null; this.render(); } };
     G.$("lbShop").onclick = () => { this.keepName(); sel.shop = true; this.render(); };
     G.$("lbMenu").onclick = () => { this.keepName(); sel.view = "hub"; this.render(); };

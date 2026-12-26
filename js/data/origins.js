@@ -64,7 +64,8 @@ G.ORIGIN_COST = {
   "wing:j": 150, "wing:k": 120, "wing:m": 130, "wing:r": 180, "wing:t": 160, "wing:q": 150, "wing:h": 140, "wing:x": 100,
   "syndicate:thumb": 220, "syndicate:index": 160, "syndicate:middle": 160, "syndicate:ring": 140, "syndicate:pinky": 140, "syndicate:yuro": 120,
   "association:hana": 150, "association:tres": 100, "association:shi": 150, "association:cinq": 200, "association:liu": 150,
-  "association:seven": 160, "association:eight": 120, "association:devyat": 150, "association:dieci": 160, "association:oufi": 150
+  "association:seven": 160, "association:eight": 120, "association:devyat": 150, "association:dieci": 160, "association:oufi": 150,
+  "wing:w": 130, "syndicate:rats": 80, "association:zwei": 100
 };
 
 /* รายการที่ปลดล็อกได้ทั้งหมดแบบแบน: { id(key), cat, icon, name, cost, perk } — ใช้กับร้านสำนักงานและ G.Meta */
@@ -77,4 +78,13 @@ G.originEntries = function () {
   return out;
 };
 G.originKey = (o, sub) => sub ? o + ":" + sub : o;
-G.originOwned = (o, sub) => G.Meta.hasJob({ id: G.originKey(o, sub), cost: G.ORIGIN_COST[G.originKey(o, sub)] || 0 });
+G.originOwned = (o, sub) => {
+  if (!sub && (G.ORIGINS.find(x => x.id === o) || {}).sub) return false;   // หมวดที่มีสังกัดย่อย ต้องระบุสังกัด
+  return G.Meta.hasJob({ id: G.originKey(o, sub), cost: G.ORIGIN_COST[G.originKey(o, sub)] || 0 });
+};
+/* เหตุผลใช้คีย์ "reason:<id>" เก็บรวมกับที่มาใน G.Meta */
+G.reasonEntry = r => ({ id: "reason:" + r.id, name: r.name, perk: r.perk, cost: G.REASON_COST[r.id] || 0 });
+G.reasonOwned = id => G.Meta.hasJob(G.reasonEntry(G.REASONS.find(r => r.id === id)));
+/* หาข้อมูลของสิ่งที่ปลดล็อกได้จากคีย์ (ที่มา หรือ เหตุผล) */
+G.unlockEntry = key => key.startsWith("reason:") ? G.reasonEntry(G.REASONS.find(r => r.id === key.slice(7))) : G.originEntries().find(e => e.id === key);
+G.unlockLabel = key => (key.startsWith("reason:") ? "เหตุผล " : "ที่มา ") + G.unlockEntry(key).name;
