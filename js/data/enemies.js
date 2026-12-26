@@ -16,14 +16,17 @@
 /* ศัตรูที่มีภาพหลายท่าทาง: id ภาพ → { ท่า: ความสูงเทียบ idle } · ไฟล์ assets/chars/<id>_<ท่า>.png
    ท่า = idle (ยืนเฉย) moving (พุ่งเข้าโจมตี) slash/pierce/blunt (ท่าโจมตีตามประเภท) guard (ตั้งรับ) evade (หลบ) hurt (โดนตี) death (ตาย) */
 const RATS_POSES = { idle: 1, moving: 1, slash: 1, pierce: 1, blunt: 1, guard: 1, evade: 1, hurt: 1, death: 1 };   // ทุกท่าขนาดผืนภาพเท่ากัน
+/* Fixer เกรด 9 มีภาพท่าเดียว (ผืนสูงกว่าปกติเพราะอาวุธลากต่ำกว่าเท้า) */
+const G9_POSES = { idle: 1.201, death: 1.201 };
 G.POSES = {
+  g9: G9_POSES, g9_b: G9_POSES, g9_c: G9_POSES,
   head_hooligan: { idle: 1, moving: 0.72, hurt: 0.72, guard: 0.68, death: 0.31 },
   rats: RATS_POSES, rats_b: RATS_POSES, rats_c: RATS_POSES,
   // slash/evade มีปลายดาบต่ำกว่าเท้า ผืนภาพจึงสูงกว่า (ตำแหน่งชดเชยอยู่ใน css/limbus.css)
   finn: { idle: 1, moving: 1, slash: 1.187, pierce: 1, blunt: 1, guard: 1, evade: 1.061, hurt: 1, death: 1 }
 };
 /* ภาพที่ผืนกว้างกว่าตัว (เผื่ออาวุธยื่น): กว้าง/สูง ของพื้นที่ที่ตัวละครกินจริงบนฉาก ส่วนเกินยื่นออกด้านข้างได้ */
-G.POSE_BOX = { rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66 };
+G.POSE_BOX = { rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66, g9: 0.66, g9_b: 0.66, g9_c: 0.66 };
 
 G.ENEMIES = [
   /* Finn: ศัตรูตัวแรกของเกมเสมอ
@@ -56,8 +59,20 @@ G.ENEMIES = [
   { id: "g9", name: "ฟิกเซอร์เกรด 9", sprite: "g9", tier: 1, hp: 21, init: 3, xp: 4,
     res: { slash: 1, pierce: 1, blunt: 1.25 }, flavor: "ฟิกเซอร์เกรดต่ำสุด ฝีมืออาจพอๆ กับ Rats หรือแย่กว่า",
     skills: [
-      { name: "ฟันตามตำรา", type: "slash", coins: 2, power: 2, cp: 2, w: 2 },
-      { name: "ทุบด้วยด้าม", type: "blunt", coins: 1, power: 3, cp: 2, w: 1 }
+      { name: "ฟาดไม้ตะปู", type: "blunt", coins: 2, power: 2, cp: 2, w: 2 },
+      { name: "เกี่ยวด้วยตะปู", type: "pierce", coins: 1, power: 3, cp: 2, w: 1 }
+    ],
+    /* หน้าตาสุ่มตามอาวุธ: ไม้ตะปู (ท่าหลัก) / ท่อนเหล็ก / ไม้พันลวดหนาม */
+    variants: [
+      { sprite: "g9" },
+      { sprite: "g9_b", skills: [
+        { name: "หวดท่อนเหล็ก", type: "blunt", coins: 2, power: 2, cp: 2, w: 2 },
+        { name: "ฟาดสุดแรง", type: "blunt", coins: 1, power: 3, cp: 3, w: 1 }
+      ] },
+      { sprite: "g9_c", skills: [
+        { name: "หวดลวดหนาม", type: "blunt", coins: 2, power: 2, cp: 2, w: 2 },
+        { name: "ลากหนามกรีด", type: "slash", coins: 1, power: 3, cp: 2, w: 1 }
+      ] }
     ],
     drops: [{ id: "scrap", chance: 0.35, n: [1, 1] }, { id: "chipped_knife", chance: 0.3, n: [1, 1] }] },
 
