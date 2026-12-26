@@ -1,0 +1,33 @@
+/* บัญชี ห้องทีม และแถบสมาชิก */
+.online{position:relative;z-index:2;height:100%;overflow-y:auto;display:flex;padding:24px 16px;color:var(--text)}
+.on-card{margin:auto;width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--brass);padding:20px}
+.on-card h1{margin:0;font:700 1.8rem var(--head);color:var(--paper)}
+.on-sub{color:var(--dim);margin:4px 0 14px}
+.on-card label{display:block;margin:10px 0;color:var(--dim)}
+.on-card input,.on-card select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:1rem "Sarabun",system-ui,sans-serif;background:var(--paper);color:#141112;border:0;border-radius:0}
+.on-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.on-row button{flex:1 1 130px}
+.on-card button.primary{background:var(--brass);color:var(--ink)}
+.on-msg{margin:12px 0 0;padding:8px 10px;border-left:4px solid var(--blood);background:var(--raise)}
+.on-foot{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.on-team{list-style:none;margin:0 0 8px;padding:0}
+.on-team li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.on-team li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.on-team li.empty{color:var(--dim)}
+.on-team em{font-style:normal;color:var(--dim)}.on-team em.ok{color:var(--green)}
+
+.teamwrap{width:100%;margin-top:6px}
+.turnnote{margin:0 0 4px;text-align:center}
+.teamstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.mate{background:var(--panel);border:1px solid var(--line);padding:3px 7px;font-size:.8rem;min-width:0}
+.mate b{display:inline-block;max-width:70%;vertical-align:bottom;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mate small{float:right;color:var(--dim)}
+.mate.turn{border-color:var(--brass)}
+.mate.downed{opacity:.55}
+.mate .bar{height:6px}
+@media(max-height:520px){.teamstrip{grid-template-columns:repeat(4,1fr)}.mate small{display:none}.turnnote{font-size:.8rem}}
+/* จอใหญ่: ย้ายรายชื่อทีมไปมุมขวาบน ไม่ดันแผงคำสั่งขึ้นไปบังตัวละคร */
+@media(min-width:900px) and (min-height:600px){
+  .teamstrip.side{position:absolute;right:10px;top:112px;width:190px;grid-template-columns:1fr}
+  #tmSkip{display:block;margin:4px auto 0}
+}

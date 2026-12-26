@@ -16,3 +16,4 @@ G.log = (text, cls) => {
   G.$("log").appendChild(p);
   G.$("logbox").scrollTop = G.$("logbox").scrollHeight;
 };
+G.esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");

@@ -10,8 +10,23 @@
 G.Battle = {
   /* ---------- เริ่มการต่อสู้ ---------- */
   start() {
-    const S = G.S, wave = S.wave, plan = G.WAVE_PLAN[wave - 1];
+    const S = G.S, wave = S.wave;
     S.phase = "battle";
+    const enemies = this.buildEnemies(wave);
+
+    G.B = {
+      round: 0, enemies, cd: {}, guard: 1, over: false, busy: false, panicked: false, plan: null, pSpeed: 0,
+      target: enemies[0].uid, view: "main", bg: (G.S.wave === G.CONFIG.MAX_WAVE || G.S.wave === 5) ? "bg-battle2" : G.pick(["bg-battle1", "bg-battle2"]), loot: { ahn: 0, xp: 0, items: {} }
+    };
+    S.energy = Math.min(G.CONFIG.START_ENERGY, G.P.maxEnergy());
+    G.log("— เวฟ " + wave + ": เจอ " + enemies.map(e => e.name).join(", ") + " —", "gold");
+    G.log(enemies[enemies.length - 1].base.flavor, "info");
+    this.newRound();
+  },
+
+  /* สุ่มทีมศัตรูของเวฟ */
+  buildEnemies(wave) {
+    const plan = G.WAVE_PLAN[wave - 1];
     const enemies = [];
     const used = [];      // หน้าตาที่ใช้ไปแล้ว จะได้ไม่ซ้ำกันในทีมเดียว
     const make = (base, boss) => {
@@ -37,15 +52,7 @@ G.Battle = {
       const same = enemies.filter(x => x.base.name === e.base.name);
       if (same.length > 1) { seen[e.base.name] = (seen[e.base.name] || 0) + 1; e.name = e.base.name + " " + "ABCD"[seen[e.base.name] - 1]; }
     });
-
-    G.B = {
-      round: 0, enemies, cd: {}, guard: 1, over: false, busy: false, panicked: false, plan: null, pSpeed: 0,
-      target: enemies[0].uid, view: "main", bg: (G.S.wave === G.CONFIG.MAX_WAVE || G.S.wave === 5) ? "bg-battle2" : G.pick(["bg-battle1", "bg-battle2"]), loot: { ahn: 0, xp: 0, items: {} }
-    };
-    S.energy = Math.min(G.CONFIG.START_ENERGY, G.P.maxEnergy());
-    G.log("— เวฟ " + wave + ": เจอ " + enemies.map(e => e.name).join(", ") + " —", "gold");
-    G.log(enemies[enemies.length - 1].base.flavor, "info");
-    this.newRound();
+    return enemies;
   },
 
   alive() { return G.B.enemies.filter(e => e.alive); },
@@ -89,7 +96,7 @@ G.Battle = {
   /* ---------- ผู้เล่นเลือกการกระทำ ---------- */
   useSkill(skill) {
     const B = G.B, S = G.S;
-    if (B.busy || B.over || S.energy < skill.cost || (B.cd[skill.id] || 0) > 0) return;
+    if (!this.canAct() || B.busy || B.over || S.energy < skill.cost || (B.cd[skill.id] || 0) > 0) return;
     S.energy -= skill.cost;
     B.cd[skill.id] = skill.cd > 0 ? skill.cd + 1 : 0;
     B.plan = { kind: "skill", skill, target: B.target };
@@ -98,17 +105,19 @@ G.Battle = {
 
   useItem(id) {
     const B = G.B;
-    if (B.busy || B.over || !G.P.removeItem(id)) return;
+    if (!this.canAct() || B.busy || B.over || !G.P.removeItem(id)) return;
     B.plan = { kind: "item", id };
     this.resolveRound();
   },
 
   focus() {
     const B = G.B;
-    if (B.busy || B.over) return;
+    if (!this.canAct() || B.busy || B.over) return;
     B.plan = { kind: "focus" };
     this.resolveRound();
   },
+
+  canAct() { return !(G.Team && G.Team.active) || G.Team.myTurn(); },
 
   /* ---------- คำนวณทั้งรอบ ---------- */
   resolveRound() {
@@ -161,10 +170,12 @@ G.Battle = {
     }
 
     B.endState = S.hp <= 0 ? "lose" : this.alive().length === 0 ? "win" : null;
+    if (G.Team && G.Team.active) G.Team.commit(ev);     // ส่งผลให้เพื่อนในทีมก่อนเล่นอนิเมชัน
     G.Anim.play(ev, () => this.finishRound());
   },
 
   finishRound() {
+    if (G.Team && G.Team.active) return G.Team.afterAnim();
     const B = G.B;
     B.busy = false;
     if (B.endState === "lose") return this.end(false);
@@ -335,7 +346,7 @@ G.Battle = {
 
     G.UI.setScene({
       bg: B.bg, left: "player", pbar: { hp: S.hp, max: P.maxHp() },
-      caption: "ซอยหลังเมือง, รอบ " + B.round,
+      caption: "ซอยหลังเมือง, " + (G.Team && G.Team.active ? "ตาที่ " : "รอบ ") + B.round,
       enemies: B.enemies.map(e => ({
         uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss,
         selected: e.uid === B.target && e.alive, dead: !e.alive,
@@ -353,7 +364,8 @@ G.Battle = {
     });
     const ib = G.$("infobox"); ib.hidden = false; ib.innerHTML = this.targetInfo();
 
-    this.mainView(m);
+    if (this.canAct()) this.mainView(m);
+    if (G.Team && G.Team.active) G.OnlineUI.teamStrip(m);
     const pop = G.$("popup");
     if (B.view === "items") { pop.hidden = false; this.itemsView(pop); }
   },
@@ -398,10 +410,10 @@ G.Battle = {
     const B = G.B, S = G.S, P = G.P;
     const rows = [{ id: "p", speed: B.pSpeed }].concat(this.alive().map(e => ({ id: e.uid, speed: e.speed })));
     rows.sort((a, b) => b.speed - a.speed);
-    let h = "<h3>ลำดับเทิร์น, รอบ " + B.round + "</h3>";
+    let h = "<h3>ลำดับเทิร์น, " + (G.Team && G.Team.active ? "ตาที่ " : "รอบ ") + B.round + "</h3>";
     rows.forEach(r => {
       if (r.id === "p") {
-        h += '<div class="oitem me" data-id="p"><b>คุณ</b> <small>' + Math.floor(r.speed) + "</small>" + G.UI.bar("hp", S.hp, P.maxHp(), " ") + "</div>";
+        h += '<div class="oitem me" data-id="p"><b>' + (this.canAct() ? "คุณ" : G.esc(S.name)) + '</b> <small>' + Math.floor(r.speed) + "</small>" + G.UI.bar("hp", S.hp, P.maxHp(), " ") + "</div>";
       } else {
         const e = this.enemy(r.id), sk = e.skill;
         h += '<div class="oitem' + (r.id === B.target ? " tgt" : "") + '" data-id="' + e.uid + '"><b>' + e.name + "</b> <small>" + Math.floor(r.speed) + "</small>" +

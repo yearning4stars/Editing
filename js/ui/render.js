@@ -5,7 +5,7 @@ G.UI = {
   /* ใช้ PNG ที่ assets/<folder>/<id>.png ถ้ามี ไม่งั้นใช้ SVG สำรองจาก js/art/sprites.js */
   /* ผู้เล่น = ลูกบอลกลม มีรูปที่ผู้เล่นใส่ หรือเลขลำดับในทีม (ถ้าไม่ใส่รูป) */
   ball(cls) {
-    const img = G.Avatar.get();
+    const img = G.Team && G.Team.active && G.Team.viewUid !== G.Team.me() ? null : G.Avatar.get();   // รูปของเพื่อนร่วมทีมไม่ถูกส่งต่อ ใช้หมายเลขแทน
     return '<div class="ball' + (cls ? " " + cls : "") + (img ? "" : " num") + '">' +
       (img ? '<img src="' + img + '" alt="">' : "<b>" + G.Avatar.number() + "</b>") + "</div>";
   },
@@ -107,6 +107,7 @@ G.UI = {
 
   /* ---------- ส่วนควบคุมล่างกลาง ---------- */
   clearMain() {
+    const ts = G.$("teamstrip"); if (ts) ts.remove();
     G.$("game").classList.remove("evmode"); G.$("eventview").hidden = true;
     G.$("popup").hidden = true; G.$("popup").innerHTML = "";
     G.$("infobox").hidden = true; G.$("order").hidden = true;

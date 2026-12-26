@@ -16,22 +16,37 @@ G.newGame = () => ({
   equip: { helmet: null, chest: null, legs: null, boots: null, weapon: "simple_sword", charm1: null, charm2: null, charm3: null }
 });
 
+/* ที่เก็บในเครื่อง แยกตามบัญชี: ผู้เล่นทั่วไป (ไม่ล็อกอิน) ใช้คีย์เดิม, ล็อกอินแล้วเติม uid ต่อท้าย */
+G.Store = {
+  uid: "",
+  key(k) { return this.uid ? k + ":" + this.uid : k; },
+  changed() { if (this.uid && G.Cloud) G.Cloud.queue(); }
+};
+
 G.Save = {
-  save() { try { localStorage.setItem(G.CONFIG.SAVE_KEY, JSON.stringify(G.S)); } catch (e) {} },
-  load() { try { const r = localStorage.getItem(G.CONFIG.SAVE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } },
-  clear() { try { localStorage.removeItem(G.CONFIG.SAVE_KEY); } catch (e) {} }
+  save() {
+    if (G.Team && G.Team.active) return G.Team.saveMine();    // รอบทีมเก็บในห้องทีม ไม่ทับเซฟเดี่ยว
+    try { localStorage.setItem(G.Store.key(G.CONFIG.SAVE_KEY), JSON.stringify(G.S)); } catch (e) {}
+    G.Store.changed();
+  },
+  load() { try { const r = localStorage.getItem(G.Store.key(G.CONFIG.SAVE_KEY)); return r ? JSON.parse(r) : null; } catch (e) { return null; } },
+  clear() {
+    if (G.Team && G.Team.active) return;
+    try { localStorage.removeItem(G.Store.key(G.CONFIG.SAVE_KEY)); } catch (e) {}
+    G.Store.changed();
+  }
 };
 
 /* รูปประจำตัวผู้เล่น (เก็บในเครื่องผู้เล่นเท่านั้น ไม่เกี่ยวกับเซฟเกม) — ใช้เป็นหน้าลูกบอล */
 G.Avatar = {
   KEY: "citydays_avatar", img: undefined,
-  number() { return 1; },                       // ลำดับหมายเลขของผู้เล่นในทีม (ตอนนี้ทีมมีคนเดียว = 1)
+  number() { return G.Team && G.Team.active ? G.Team.numberOf(G.Team.viewUid) : 1; },   // ลำดับของผู้เล่นในทีม (เล่นเดี่ยว = 1)
   get() {
-    if (this.img === undefined) { try { this.img = localStorage.getItem(this.KEY) || null; } catch (e) { this.img = null; } }
+    if (this.img === undefined) { try { this.img = localStorage.getItem(G.Store.key(this.KEY)) || null; } catch (e) { this.img = null; } }
     return this.img;
   },
-  set(dataUrl) { this.img = dataUrl; try { localStorage.setItem(this.KEY, dataUrl); } catch (e) {} },
-  clear() { this.img = null; try { localStorage.removeItem(this.KEY); } catch (e) {} },
+  set(dataUrl) { this.img = dataUrl; try { localStorage.setItem(G.Store.key(this.KEY), dataUrl); } catch (e) {} G.Store.changed(); },
+  clear() { this.img = null; try { localStorage.removeItem(G.Store.key(this.KEY)); } catch (e) {} G.Store.changed(); },
   /* ย่อรูปเป็นสี่เหลี่ยมจัตุรัส 192px (ครอปกลางภาพ) แล้วบันทึก */
   fromFile(file, done) {
     const fr = new FileReader();
@@ -57,12 +72,12 @@ G.Meta = {
   load() {
     if (this.d) return this.d;
     let d = null;
-    try { d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
+    try { d = JSON.parse(localStorage.getItem(G.Store.key(this.KEY))); } catch (e) {}
     if (!d || typeof d.ahn !== "number") d = { ahn: 100, jobs: [], perks: [], runs: 0, best: 0 };   // เงินสมทบแรกเข้า 100
     d.jobs = d.jobs || []; d.perks = d.perks || [];
     return (this.d = d);
   },
-  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.d)); } catch (e) {} },
+  save() { try { localStorage.setItem(G.Store.key(this.KEY), JSON.stringify(this.d)); } catch (e) {} G.Store.changed(); },
   ahn() { return this.load().ahn; },
   hasJob(j) { return !j.cost || this.load().jobs.includes(j.id); },
   hasPerk(id) { return this.load().perks.includes(id); },

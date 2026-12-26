@@ -3,6 +3,7 @@
 G.Flow = {
   /* กลับไปหน้า Lobby (ใบสมัคร) */
   reset() {
+    if (G.Team && G.Team.active) G.Team.detach();
     G.UI.setScene({ dim: true });
     G.Lobby.open();
   },
@@ -12,7 +13,15 @@ G.Flow = {
     G.Save.clear();
     G.$("log").innerHTML = "";
     G.usedEvents = [];
-    const S = G.S = G.newGame();
+    G.S = this.makeChar(app);
+    G.log(app.name + " ผ่านการคัดเลือก" + ", เหตุผล: " + app.reason.name, "info");
+    G.log("คุณคือคนธรรมดาคนหนึ่งใน The City ช่วงเวลาที่ Limbus Company ก้าวเข้าสู่ Canto 10 โลกรอบตัวไม่สงบ แต่ชีวิตก็ต้องไปต่อ", "info");
+    G.Battle.start();
+  },
+
+  /* สร้างตัวละครจากใบสมัคร (ใช้ทั้งเล่นเดี่ยวและเล่นเป็นทีม) */
+  makeChar(app) {
+    const before = G.S, S = G.S = G.newGame();
     const r = app.reason;
     const o = app.origin || G.originEffect("backstreets");
     S.name = app.name; S.reason = r.id; S.origin = o.id; S.originSub = o.sub;
@@ -31,12 +40,12 @@ G.Flow = {
       Object.keys(e.equip || {}).forEach(slot => { if (!S.equip[slot]) S.equip[slot] = e.equip[slot]; else G.P.addItem(e.equip[slot]); });
     });
     G.P.clampHp();
-    G.log(app.name + " ผ่านการคัดเลือก" + ", เหตุผล: " + r.name, "info");
-    G.log("คุณคือคนธรรมดาคนหนึ่งใน The City ช่วงเวลาที่ Limbus Company ก้าวเข้าสู่ Canto 10 โลกรอบตัวไม่สงบ แต่ชีวิตก็ต้องไปต่อ", "info");
-    G.Battle.start();
+    G.S = before;
+    return S;
   },
 
   nextWave() {
+    if (G.Team && G.Team.active) return G.Team.ready();
     if (G.S.wave >= G.CONFIG.MAX_WAVE) return this.victory();
     G.S.wave++;
     G.Save.save();
@@ -49,6 +58,7 @@ G.Flow = {
   },
 
   gameOver() {
+    if (G.Team && G.Team.active) return G.Team.down();
     G.Sfx.play("defeat");
     G.Save.clear();
     G.S.phase = "end";

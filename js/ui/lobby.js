@@ -98,7 +98,9 @@ G.Lobby = {
         (hasSave ? btn("hbCont", "play", "ทำงานต่อ", "เวฟ " + saved.wave + " เลเวล " + (saved.level || 1), "primary") : "") +
         btn("hbStart", "file", "เริ่มเกมใหม่", "กรอกใบสมัครงาน", hasSave ? "" : "primary") +
         btn("hbShop", "shop", "ร้านสำนักงาน", "ซื้อที่มาและอัปเกรดถาวร") +
-        btn("hbSkills", "book", "ท่าต่างๆ", "รายการสกิลทั้งหมด") + "</div>" +
+        btn("hbSkills", "book", "ท่าต่างๆ", "รายการสกิลทั้งหมด") +
+        btn("hbTeam", "team", "เล่นเป็นทีม", "สูงสุด 4 คน ผลัดกันออกท่า") +
+        btn("hbAccount", "user", "บัญชี", G.Cloud.label()) + "</div>" +
       '<p class="hub-legal">เกมแฟนเมดไม่เป็นทางการ ไม่เกี่ยวข้องกับ Project Moon</p></div>' +
       '<div class="hub-slip"><h2>บัญชีผู้สมัคร</h2><dl>' +
         row("Ahn สะสม", M.ahn) + row("เล่นไปแล้ว", (M.runs || 0) + " รอบ") + row("ไปไกลสุด", "เวฟ " + (M.best || 0)) +
@@ -108,6 +110,9 @@ G.Lobby = {
     if (hasSave) G.$("hbCont").onclick = () => this.continueGame(saved);
     G.$("hbShop").onclick = () => { sel.shop = true; this.render(); };
     G.$("hbSkills").onclick = () => { sel.view = "skills"; this.render(); };
+    G.$("hbTeam").onclick = () => { sel.view = "team"; this.render(); };
+    G.$("hbAccount").onclick = () => { sel.view = "account"; this.render(); };
+    if (G.Cloud.connecting) lb.querySelectorAll(".hub-btn").forEach(b => b.disabled = true);   // รอรู้ก่อนว่าเป็นบัญชีไหน
   },
 
   /* ---------- สมุดท่า ---------- */
@@ -129,6 +134,8 @@ G.Lobby = {
     if (this.sel.shop) { this.sel.open = null; return this.renderShop(); }
     if (this.sel.view === "hub") return this.renderHub();
     if (this.sel.view === "skills") return this.renderSkills();
+    if (this.sel.view === "account") return G.OnlineUI.renderAccount();
+    if (this.sel.view === "team") return G.OnlineUI.renderTeam();
     const lb = G.$("lobby"), sel = this.sel;
     if (!G.originOwned(sel.origin, sel.sub)) { sel.origin = "backstreets"; sel.sub = null; }
     const reason = G.REASONS.find(r => r.id === sel.reason);
