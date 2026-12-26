@@ -10,4 +10,12 @@
      projectId: "xxxx",
      appId: "..."
    }; */
-G.FIREBASE_CONFIG = null;
+const firebaseConfig = {
+  apiKey: "AIzaSyCz1k3HQC9KtwKDVYw_HpRaLDUDwcbXLxg",
+  authDomain: "editing-cdeef.firebaseapp.com",
+  projectId: "editing-cdeef",
+  storageBucket: "editing-cdeef.firebasestorage.app",
+  messagingSenderId: "667371580406",
+  appId: "1:667371580406:web:e83b96cc7e713fc2c375d7",
+  measurementId: "G-BMGDJ2XC9M"
+};
