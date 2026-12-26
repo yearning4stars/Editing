@@ -73,7 +73,7 @@ G.Lobby = {
     lb.innerHTML = this.frame(
       '<div class="lb-head">' + this.logo() + '<div><h1>ร้านสำนักงาน</h1><small>ใช้ Ahn ที่สะสมจากการเล่นแต่ละรอบ</small></div><div class="lb-money">Ahn <b>' + G.Meta.ahn() + "</b></div></div>" +
       '<div class="lb-cols"><div class="lb-col">' + this.tab("ORIGIN", "ปลดล็อกที่มา") +
-        (() => { let last = "", h = ""; ents.forEach(e => { if (e.cat !== last) { last = e.cat; const o = G.ORIGINS.find(x => x.id === e.cat); h += '<div class="lb-cat">' + o.name + "</div>"; } h += card(G.icon("file"), e.name, e.perk, e.cost, G.Meta.hasJob(e), e.id, "job"); }); return h; })() + "</div>" +
+        (() => { let last = "", h = ""; ents.forEach(e => { if (e.cat !== last) { last = e.cat; const o = G.ORIGINS.find(x => x.id === e.cat); h += '<div class="lb-cat">' + o.name + "</div>"; } h += card(G.icon("file"), e.name, e.perk + (G.ORIGIN_SKILLS[e.id] ? "<br>สกิล: " + G.ORIGIN_SKILLS[e.id].name : ""), e.cost, G.Meta.hasJob(e), e.id, "job"); }); return h; })() + "</div>" +
       '<div class="lb-col">' + this.tab("REASON", "ปลดล็อกเหตุผล") +
         reasons.map(e => card(G.icon("file"), e.name, e.perk, e.cost, G.Meta.hasJob(e), e.id, "job")).join("") +
         this.tab("PERMANENT PERKS", "อัปเกรดถาวร") +
@@ -122,11 +122,14 @@ G.Lobby = {
   /* ---------- สมุดท่า ---------- */
   renderSkills() {
     const lb = G.$("lobby");
-    const rows = G.SKILLS.map(k => {
+    const sigs = G.originEntries().concat([{ id: "backstreets", name: "Backstreets", cost: 0 }]).filter((e, i, a) => a.findIndex(x => x.id === e.id) === i)
+      .sort((a, b) => (b.id === "backstreets") - (a.id === "backstreets"));
+    const all = G.SKILLS.concat(sigs.filter(e => G.ORIGIN_SKILLS[e.id]).map(e => Object.assign({ from: e.name, got: G.Meta.hasJob(e) }, G.ORIGIN_SKILLS[e.id])));
+    const rows = all.map(k => {
       let coins = ""; for (let i = 0; i < (k.coins || 0); i++) coins += "<i class='cn'></i>";
       return '<div class="sk-card' + (k.type ? " ty-" + k.type : " ty-none") + '"><div class="sk-cost">' + k.cost + "</div><div class='sk-body'><b>" + k.name + "</b>" +
         (k.type ? '<div><span class="t-' + k.type + '">' + G.TYPE_TH[k.type] + "</span>, พลัง " + k.power + " (+" + k.cp + "/หัว) <span class='coins'>" + coins + "</span></div>" : "") +
-        "<small>" + k.desc + "</small></div><div class='sk-meta'><span>ปลดล็อก LV " + k.unlock + "</span><span>คูลดาวน์ " + k.cd + "</span>" + (k.target === "all" ? "<span>ทุกตัว</span>" : "") + "</div></div>";
+        "<small>" + k.desc + "</small></div><div class='sk-meta'>" + (k.sig ? "<span>" + (k.got ? "" : G.icon("lock")) + k.from + "</span>" : "<span>ปลดล็อก LV " + k.unlock + "</span>") + "<span>คูลดาวน์ " + k.cd + "</span>" + (k.target === "all" ? "<span>ทุกตัว</span>" : "") + "</div></div>";
     }).join("");
     lb.innerHTML = '<div class="lb-bg"></div><div class="hub codex"><div class="hub-title"><h1>ท่าต่างๆ</h1><p>ตัวเลขมุมซ้ายบนคือพลังงานที่ใช้ เหรียญทอยหัวเพิ่มพลังตามโอกาสของ Sanity</p></div>' +
       '<div class="sk-list">' + rows + '</div><div class="hub-foot"><button id="lbBack">' + G.icon("back") + 'เมนูหลัก</button></div></div>';
@@ -165,7 +168,8 @@ G.Lobby = {
         (sel.open === "origin" ? '<div class="lb-menu down">' + G.ORIGINS.map(x => { const own = x.sub ? G.ORIGIN_SUBS[x.sub].some(s => G.originOwned(x.id, s.id)) : G.originOwned(x.id); return '<button class="lb-row' + (x.id === sel.origin ? " on" : "") + (own ? "" : " locked") + '" data-origin="' + x.id + '"' + (own ? "" : " data-locked=1") + "><span>" + (own ? "" : G.icon("lock")) + "<b>" + x.name + "</b></span><small>" + (x.sub ? (own ? "เลือกต่อ" : "เริ่มที่ " + Math.min(...G.ORIGIN_SUBS[x.sub].map(s => G.ORIGIN_COST[G.originKey(x.id, s.id)])) + " Ahn") : own ? x.perk : G.ORIGIN_COST[x.id] + " Ahn") + "</small></button>"; }).join("") + "</div>" : "") + "</div>" +
         (subs ? '<div class="lb-ocol"><button class="lb-select' + (sel.open === "sub" ? " open" : "") + '" data-open="sub"><span>' + (G.ORIGIN_SUBS[oDef.sub].find(x => x.id === origin.sub) || {}).name + "</span><i></i></button>" +
         (sel.open === "sub" ? '<div class="lb-menu down">' + subs.map(x => { const own = G.originOwned(sel.origin, x.id); return '<button class="lb-row' + (x.id === origin.sub ? " on" : "") + (own ? "" : " locked") + '" data-sub="' + x.id + '"' + (own ? "" : " data-locked=1") + "><span>" + (own ? "" : G.icon("lock")) + "<b>" + x.name + "</b></span><small>" + (own ? x.perk : G.ORIGIN_COST[G.originKey(sel.origin, x.id)] + " Ahn") + "</small></button>"; }).join("") + "</div>" : "") + "</div>" : "") + "</div>" +
-        '<div class="lb-note"><b>' + origin.name + "</b><br>" + origin.note + '<div class="perk">โบนัส: ' + origin.perk + "</div></div></div>" +
+        '<div class="lb-note"><b>' + origin.name + "</b><br>" + origin.note + '<div class="perk">โบนัส: ' + origin.perk + "</div>" +
+        (sk => sk ? '<div class="perk">สกิล: <b>' + sk.name + "</b>" + (sk.type ? " (" + G.TYPE_TH[sk.type] + ")" : "") + ", " + sk.desc + "</div>" : "")(G.ORIGIN_SKILLS[G.originKey(sel.origin, origin.sub)]) + "</div></div>" +
       '<div class="lb-cols">' +
         '<div class="lb-col">' + this.tab("REASON", "เหตุผลที่สมัครงานนี้") +
           '<button class="lb-select' + (sel.open === "reason" ? " open" : "") + '" data-open="reason"><span>' + reason.name + "</span><i></i></button>" +

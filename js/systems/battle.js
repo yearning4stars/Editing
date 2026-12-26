@@ -96,8 +96,9 @@ G.Battle = {
   /* ---------- ผู้เล่นเลือกการกระทำ ---------- */
   useSkill(skill) {
     const B = G.B, S = G.S;
-    if (!this.canAct() || B.busy || B.over || S.energy < skill.cost || (B.cd[skill.id] || 0) > 0) return;
+    if (!this.canAct() || B.busy || B.over || S.energy < skill.cost || (B.cd[skill.id] || 0) > 0 || S.ahn < (skill.payAhn || 0)) return;
     S.energy -= skill.cost;
+    if (skill.payAhn) S.ahn -= skill.payAhn;
     B.cd[skill.id] = skill.cd > 0 ? skill.cd + 1 : 0;
     B.plan = { kind: "skill", skill, target: B.target };
     this.resolveRound();
@@ -134,7 +135,10 @@ G.Battle = {
       const k = plan.skill;
       if (k.kind === "guard") { B.guard = 0.5; P.sanity(6); L("คุณตั้งท่าป้องกัน ดาเมจที่ได้รับลด 50%", "info"); }
       else if (k.kind === "heal") { P.heal(k.heal); P.sanity(k.sp); L("คุณสูดหายใจลึก HP +" + k.heal + ", Sanity +" + k.sp, "good"); }
-      else skill = k;
+      else {
+        if (k.kind !== "buff") skill = k;
+        this.useEffects(k, L);
+      }
     } else if (plan.kind === "item") {
       const it = G.ITEMS[plan.id], u = it.use || {};
       if (u.hp) P.heal(u.hp);
@@ -169,10 +173,54 @@ G.Battle = {
       else this.clash(skill, a.e, ev);
     }
 
+    if (S.hp > 0) this.tickDots(ev);
+
     B.endState = S.hp <= 0 ? "lose" : this.alive().length === 0 ? "win" : null;
     if (G.Team && G.Team.active) G.Team.commit(ev);     // ส่งผลให้เพื่อนในทีมก่อนเล่นอนิเมชัน
     G.Anim.play(ev, () => this.finishRound());
   },
+
+  /* ผลของท่าประจำที่มาที่เกิดทันทีตอนใช้ */
+  useEffects(k, L) {
+    const S = G.S, P = G.P, u = k.use || {};
+    if (u.hp) P.heal(u.hp);
+    if (u.sp) P.sanity(u.sp);
+    if (u.energy) P.energy(u.energy);
+    if (k.recoil) S.hp = Math.max(1, S.hp - k.recoil);
+    if (k.guard) G.B.guard = k.guard;
+    if (k.kind === "buff") L("คุณใช้ " + k.name + ": " + k.desc, "good");
+  },
+
+  /* รางวัลเมื่อท่าโจมตีเข้าเป้า + ฟื้นจากการดูดเลือด */
+  onLand(skill, total, ev) {
+    const P = G.P, S = G.S, w = skill.win || {};
+    if (w.sp) P.sanity(w.sp);
+    if (w.energy) P.energy(w.energy);
+    if (w.ahn) P.ahn(w.ahn);
+    if (skill.drain && total > 0) {
+      const hp0 = S.hp; P.heal(Math.round(total * skill.drain));
+      if (S.hp > hp0) ev.push({ t: "heal", amount: Math.round((S.hp - hp0) * 10) / 10, hpAfter: S.hp, maxHp: P.maxHp() });
+    }
+  },
+
+  /* เลือดไหล/ไฟ: เสียเลือดตอนจบรอบ */
+  tickDots(ev) {
+    this.alive().forEach(e => {
+      if (!e.dot) return;
+      const d = e.dot.n;
+      e.hp = Math.max(0, e.hp - d);
+      if (--e.dot.t <= 0) e.dot = null;
+      ev.push({ t: "dot", uid: e.uid, dmg: d, hpAfter: e.hp, maxHp: e.maxHp });
+      ev.push({ t: "log", text: e.name + " เลือดไหล -" + d, cls: "good" });
+      if (e.hp <= 0) { this.kill(e); ev.push({ t: "down", uid: e.uid }); }
+    });
+  },
+
+  /* พลังต่อเหรียญและโอกาสออกหัวของท่า (รวมเอฟเฟกต์พิเศษ) */
+  basePower(skill) {
+    return skill.power + G.P.atk() + (skill.low && G.S.hp < G.P.maxHp() * 0.4 ? skill.low : 0) + (skill.luck ? G.rnd(0, skill.luck) : 0);
+  },
+  headOdds(skill) { return Math.min(0.95, G.P.headChance() + (skill.head || 0)); },
 
   finishRound() {
     if (G.Team && G.Team.active) return G.Team.afterAnim();
@@ -191,6 +239,7 @@ G.Battle = {
       ev.push({ t: "guard", uid: e.uid });
       let total = 0;
       for (let i = 0; i < skill.coins && e.alive; i++) total += this.playerHit(skill, e, ev).dmg;
+      this.onLand(skill, total, ev);
       ev.push({ t: "log", text: e.name + " ตั้งรับ (" + sk.name + ") ดาเมจลด " + Math.round((1 - e.guardMult) * 100) + "% → ใส่ " + total + " ดาเมจ", cls: "info" });
       ev.push({ t: "reset" });
       return;
@@ -200,9 +249,9 @@ G.Battle = {
     ev.push({ t: "clash_begin", uid: e.uid, pName: skill.name, eName: sk.name, pCoins: pc, eCoins: ec, pType: skill.type, eType: sk.type });
     while (pc > 0 && ec > 0 && rounds++ < 30) {
       let pH = 0, eH = 0;
-      for (let i = 0; i < pc; i++) if (Math.random() < P.headChance()) pH++;
+      for (let i = 0; i < pc; i++) if (Math.random() < this.headOdds(skill)) pH++;
       for (let i = 0; i < ec; i++) if (Math.random() < 0.5) eH++;
-      const pP = skill.power + P.atk() + pH * skill.cp;
+      const pP = this.basePower(skill) + pH * skill.cp;
       const eP = (sk.power + eH * sk.cp) * e.scale;
       let w = Math.abs(pP - eP) < 0.05 ? "tie" : pP > eP ? "p" : "e";
       const round = { t: "clash_round", pPower: Math.round(pP * 10) / 10, ePower: Math.round(eP * 10) / 10, pHeads: pH, eHeads: eH, pCoins: pc, eCoins: ec, winner: w };
@@ -219,6 +268,7 @@ G.Battle = {
       P.sanity(3);
       let total = 0, killed = false;
       for (let i = 0; i < pc && !killed; i++) { const r = this.playerHit(skill, e, ev); total += r.dmg; killed = r.kill; }
+      this.onLand(skill, total, ev);
       ev.push({ t: "log", text: "Clash: " + skill.name + " ชนะ " + e.name + " (" + sk.name + ") → ใส่ " + total + " ดาเมจ", cls: "good" });
     } else if (winner === "e") {
       P.sanity(-2);
@@ -238,17 +288,21 @@ G.Battle = {
     this.alive().forEach(e => {
       for (let i = 0; i < skill.coins && e.alive; i++) total += this.playerHit(skill, e, ev).dmg;
     });
+    this.onLand(skill, total, ev);
     ev.push({ t: "log", text: "คุณใช้ " + skill.name + " ใส่ศัตรูทุกตัวรวม " + total + " ดาเมจ", cls: "good" });
     ev.push({ t: "reset" });
   },
 
   playerHit(skill, e, ev) {
     const P = G.P;
-    const head = Math.random() < P.headChance();
+    const head = Math.random() < this.headOdds(skill);
     const mult = e.res[skill.type];
-    const crit = Math.random() * 100 < P.critChance();
-    const gm = e.guardMult || 1;
-    const d = Math.max(1, Math.round((skill.power + P.atk() + (head ? skill.cp : 0)) * mult * gm * (crit ? P.critDmg() / 100 : 1)));
+    const crit = Math.random() * 100 < P.critChance() + (skill.crit || 0);
+    const gm = skill.pen ? 1 : e.guardMult || 1;
+    const bonus = (skill.opener && e.hp >= e.maxHp ? skill.opener : 1) * (skill.finish && e.hp <= e.maxHp / 2 ? skill.finish : 1);
+    const d = Math.max(1, Math.round((this.basePower(skill) + (head ? skill.cp : 0)) * mult * gm * bonus * (crit ? P.critDmg() / 100 : 1)));
+    if (skill.dot) e.dot = { n: skill.dot.n, t: skill.dot.t };
+    if (skill.weak && !e.weakened) { e.weakened = true; e.scale *= skill.weak; }
     e.hp = Math.max(0, e.hp - d);
     P.sanity(head ? 1 : -1);
     const kill = e.hp <= 0;
@@ -371,18 +425,19 @@ G.Battle = {
     const cons = Object.keys(S.inv).filter(id => G.ITEMS[id].type === "consumable");
     const row = document.createElement("div"); row.className = "battlerow"; box.appendChild(row);
     const cards = document.createElement("div"); cards.className = "skillrow"; row.appendChild(cards);
-    G.SKILLS.filter(k => k.unlock <= S.level).forEach(k => {
-      const cd = B.cd[k.id] || 0, noEn = S.energy < k.cost;
+    G.playerSkills(S).forEach(k => {
+      const cd = B.cd[k.id] || 0, noEn = S.energy < k.cost, noAhn = S.ahn < (k.payAhn || 0);
       const b = document.createElement("button");
-      b.className = "skill card" + (k.type ? " ty-" + k.type : " ty-none");
-      b.disabled = cd > 0 || noEn;
+      b.className = "skill card" + (k.type ? " ty-" + k.type : " ty-none") + (k.sig ? " sig" : "");
+      b.disabled = cd > 0 || noEn || noAhn;
       b.title = k.desc;
       let coins = "";
       for (let i = 0; i < (k.coins || 0); i++) coins += "<i class='cn'></i>";
       b.innerHTML = '<span class="cost">' + k.cost + "</span><b>" + k.name + "</b>" +
-        (k.type ? '<span class="t-' + k.type + '">' + G.TYPE_TH[k.type] + " " + (k.power + P.atk()) + "</span><span class='coins'>" + coins + "</span>" : "<span class='kind'>" + (k.kind === "guard" ? G.icon("guard") + "ป้องกัน" : G.icon("heart") + "ฟื้นฟู") + "</span>") +
+        (k.type ? '<span class="t-' + k.type + '">' + G.TYPE_TH[k.type] + " " + (k.power + P.atk()) + "</span><span class='coins'>" + coins + "</span>" : k.kind === "buff" ? "" : "<span class='kind'>" + (k.kind === "guard" ? G.icon("guard") + "ป้องกัน" : G.icon("heart") + "ฟื้นฟู") + "</span>") +
+        (k.sig && k.tags.length ? "<span class='sigfx'>" + k.tags.join("<br>") + "</span>" : "") +
         (k.cd ? "<small>CD " + k.cd + "</small>" : "") +
-        (cd > 0 ? '<em>CD ' + cd + "</em>" : noEn ? "<em>พลังไม่พอ</em>" : "");
+        (cd > 0 ? '<em>CD ' + cd + "</em>" : noEn ? "<em>พลังไม่พอ</em>" : noAhn ? "<em>Ahn ไม่พอ</em>" : "");
       b.onclick = () => this.useSkill(k);
       cards.appendChild(b);
     });

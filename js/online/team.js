@@ -130,7 +130,7 @@ G.Team = {
     const skill = G.Battle.pickSkill(e);
     const boss = e.boss ? G.WAVE_PLAN[wave - 1].boss : 0;
     return { uid: e.uid, id: boss ? "" : e.base.id, boss, sprite: e.sprite, name: e.name, hp: e.hp, maxHp: e.maxHp, init: e.init,
-      scale: e.scale, alive: e.alive, skill: e.base.skills.indexOf(skill), speed: e.init + G.rnd(0, 3) + Math.random() * 0.01 };
+      dot: e.dot || null, weakened: !!e.weakened, scale: e.scale, alive: e.alive, skill: e.base.skills.indexOf(skill), speed: e.init + G.rnd(0, 3) + Math.random() * 0.01 };
   },
   unpackEnemy(x) {
     let base = x.boss ? G.BOSSES[x.boss] : G.ENEMIES.find(e => e.id === x.id);
@@ -138,7 +138,7 @@ G.Team = {
     if (v) base = Object.assign({}, base, v);
     const skill = base.skills[x.skill] || base.skills[0];
     return { uid: x.uid, base, name: x.name, sprite: base.sprite, boss: !!x.boss, hp: x.hp, maxHp: x.maxHp, init: x.init, res: base.res,
-      alive: x.alive, scale: x.scale, skill, speed: x.speed, guardMult: skill.kind === "guard" ? skill.guard : 1 };
+      dot: x.dot ? Object.assign({}, x.dot) : null, weakened: x.weakened, alive: x.alive, scale: x.scale, skill, speed: x.speed, guardMult: skill.kind === "guard" ? skill.guard : 1 };
   },
 
   /* โหลดสถานะห้องลง G.S / G.B โดยมองผ่านตัวละครของ uid */

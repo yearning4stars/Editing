@@ -366,3 +366,8 @@ button.skill.card .coins{display:flex}
   #game:has(#scene .stage.photo) .wallet{grid-area:w}
   #game:has(#scene .stage.photo) .sec{border:0}
 }
+
+/* ท่าประจำที่มา */
+button.skill.card.sig{background:#33291c;box-shadow:inset 0 0 0 1px var(--brass)}
+button.skill.card .sigfx{display:block;font-size:.66rem;line-height:1.3;color:var(--brass)}
+@media(min-width:901px) and (min-height:521px){#dock:has(.battlerow){width:min(1200px,calc(100% - 16px))}}
