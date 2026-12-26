@@ -10,7 +10,7 @@
      projectId: "xxxx",
      appId: "..."
    }; */
-const firebaseConfig = {
+G.FIREBASE_CONFIG = {
   apiKey: "AIzaSyCz1k3HQC9KtwKDVYw_HpRaLDUDwcbXLxg",
   authDomain: "editing-cdeef.firebaseapp.com",
   projectId: "editing-cdeef",
