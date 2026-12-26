@@ -345,10 +345,10 @@ G.Battle = {
     G.UI.top();
 
     G.UI.setScene({
-      bg: B.bg, left: "player", pbar: { hp: S.hp, max: P.maxHp() },
-      caption: "ซอยหลังเมือง, " + (G.Team && G.Team.active ? "ตาที่ " : "รอบ ") + B.round,
+      bg: B.bg, left: "player", pbar: { hp: S.hp, max: P.maxHp() }, order: this.turnOrder().indexOf("p") + 1,
+      caption: (G.Team && G.Team.active ? "ตาที่ " : "รอบ ") + B.round,
       enemies: B.enemies.map(e => ({
-        uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss,
+        uid: e.uid, order: e.alive ? this.turnOrder().indexOf(e.uid) + 1 : 0, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss,
         selected: e.uid === B.target && e.alive, dead: !e.alive,
         skill: e.alive && e.skill ? { name: e.skill.name, type: e.skill.type, coins: e.skill.coins, guard: e.skill.kind === "guard", danger: this.isDanger(e, e.skill) } : null
       }))
@@ -358,10 +358,6 @@ G.Battle = {
       f.onclick = () => { const e = this.enemy(f.dataset.uid); if (e && e.alive && !B.busy) { B.target = e.uid; this.render(); } };
     });
 
-    const od = G.$("order"); od.hidden = false; od.innerHTML = this.orderPanel();
-    od.querySelectorAll(".oitem[data-id]").forEach(x => {
-      x.onclick = () => { const e = this.enemy(x.dataset.id); if (e && e.alive && !B.busy) { B.target = e.uid; this.render(); } };
-    });
     const ib = G.$("infobox"); ib.hidden = false; ib.innerHTML = this.targetInfo();
 
     if (this.canAct()) this.mainView(m);
@@ -405,34 +401,22 @@ G.Battle = {
     });
   },
 
-  /* แถบซ้าย: ลำดับความเร็ว + ท่าที่แต่ละฝ่ายเตรียมไว้ (คืนค่าเป็น HTML) */
-  orderPanel() {
-    const B = G.B, S = G.S, P = G.P;
-    const rows = [{ id: "p", speed: B.pSpeed }].concat(this.alive().map(e => ({ id: e.uid, speed: e.speed })));
-    rows.sort((a, b) => b.speed - a.speed);
-    let h = "<h3>ลำดับเทิร์น, " + (G.Team && G.Team.active ? "ตาที่ " : "รอบ ") + B.round + "</h3>";
-    rows.forEach(r => {
-      if (r.id === "p") {
-        h += '<div class="oitem me" data-id="p"><b>' + (this.canAct() ? "คุณ" : G.esc(S.name)) + '</b> <small>' + Math.floor(r.speed) + "</small>" + G.UI.bar("hp", S.hp, P.maxHp(), " ") + "</div>";
-      } else {
-        const e = this.enemy(r.id), sk = e.skill;
-        h += '<div class="oitem' + (r.id === B.target ? " tgt" : "") + '" data-id="' + e.uid + '"><b>' + e.name + "</b> <small>" + Math.floor(r.speed) + "</small>" +
-          G.UI.bar("ehp", e.hp, e.maxHp, " ") + (sk.kind === "guard" ? "<small class='sk'>" + G.icon("guard") + sk.name + "</small>" : "<small class='sk t-" + sk.type + "'>" + sk.name + " ×" + sk.coins + "</small>") + "</div>";
-      }
-    });
-    return h;
+  /* ลำดับออกท่าตามความเร็ว (โชว์เป็นเลขบนตัวละคร) */
+  turnOrder() {
+    return [{ id: "p", speed: G.B.pSpeed }].concat(this.alive().map(e => ({ id: e.uid, speed: e.speed })))
+      .sort((a, b) => b.speed - a.speed).map(r => r.id);
   },
 
-  /* กล่องข้อมูลเป้าหมาย + ท่าที่เป้าหมายเตรียมไว้ */
+  /* บรรทัดสรุปเป้าหมาย: ชื่อ, HP, จุดอ่อน, ดาเมจของท่าที่เตรียมไว้ (ตัวเลขละเอียดอยู่ใน tooltip) */
   targetInfo() {
     const e = this.enemy(G.B.target);
     if (!e) return "";
-    const sk = e.skill, r = this.dmgRange(e, sk);
-    if (sk.kind === "guard") return "<b>" + e.name + "</b> HP " + e.hp + "/" + e.maxHp + '<div class="intent">ท่าที่เตรียมไว้: <b>' + G.icon("guard") + sk.name + "</b>, ตั้งรับ ดาเมจที่ได้รับลด " + Math.round((1 - sk.guard) * 100) + "%, ไม่โจมตีรอบนี้ (ตีตรงๆ ไม่เกิด Clash)</div>";
-    const wk = Object.keys(e.res).map(k => G.TYPE_TH[k] + " ×" + e.res[k]).join(", ");
-    return "<b>" + e.name + "</b> HP " + e.hp + "/" + e.maxHp + ' <span class="weak">· ' + wk + "</span>" +
-      '<div class="intent">ท่าที่เตรียมไว้: <b class="t-' + sk.type + '">' + sk.name + "</b> (" + G.TYPE_TH[sk.type] + "), " + sk.coins + " เหรียญ, พลัง " +
-      Math.round(sk.power * e.scale * 10) / 10 + " (+" + Math.round(sk.cp * e.scale * 10) / 10 + "/หัว), ≈ " + r[0] + "–" + r[1] + "/เหรียญ</div>" +
-      '<div class="weak">โจมตีด้วยสกิลเดี่ยว = Clash กับท่านี้, คลิกศัตรูเพื่อเปลี่ยนเป้า</div>';
+    const sk = e.skill, head = "<b>" + e.name + "</b><span>HP " + e.hp + "/" + e.maxHp + "</span>";
+    if (sk.kind === "guard") return head + '<span class="intent">' + G.icon("guard") + "ตั้งรับ ลดดาเมจ " + Math.round((1 - sk.guard) * 100) + "%</span>";
+    const r = this.dmgRange(e, sk);
+    const weak = Object.keys(e.res).filter(k => e.res[k] > 1).map(k => G.TYPE_TH[k]).join(" ");
+    const tip = sk.name + " (" + G.TYPE_TH[sk.type] + ") พลัง " + Math.round(sk.power * e.scale * 10) / 10 + " +" + Math.round(sk.cp * e.scale * 10) / 10 + " ต่อหัว";
+    return head + (weak ? "<span>อ่อนต่อ" + weak + "</span>" : "") +
+      '<span class="intent" title="' + tip + '">ดาเมจ ' + r[0] + "–" + r[1] + " ×" + sk.coins + "</span>";
   }
 };

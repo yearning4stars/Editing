@@ -25,3 +25,6 @@
   G.Flow.reset();
   G.Cloud.init();
 })();
+
+/* ความสูงแผงล่างจริง → ใช้กำหนดตำแหน่งเท้าตัวละครบนฉากต่อสู้ ไม่ให้ถูกแผงบัง */
+if (window.ResizeObserver) new ResizeObserver(() => G.$("game").style.setProperty("--dock", G.$("dock").offsetHeight + "px")).observe(G.$("dock"));

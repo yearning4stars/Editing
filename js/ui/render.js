@@ -43,7 +43,7 @@ G.UI = {
     let h = '<div class="stage ' + (o.photo ? "photo" : o.bg || "bg-alley") + (o.dim ? " dim" : "") + '"' +
       (o.photo ? ' style="background-image:url(' + o.photo.img + ');background-position:' + (o.photo.pos || "center") + '"' : "") + ">";
     if (o.shop) h += '<div class="shopbox">' + this.art(o.shop, "shops") + "</div>";
-    if (o.left) h += '<div class="fig left">' + (o.pbar ? '<div class="bar hp pbar"><i style="width:' + Math.round(G.clamp(o.pbar.hp / o.pbar.max, 0, 1) * 100) + '%"></i></div>' : "") + this.art(o.left, "chars") + "</div>";
+    if (o.left) h += '<div class="fig left">' + (o.pbar ? '<div class="bar hp pbar"><i style="width:' + Math.round(G.clamp(o.pbar.hp / o.pbar.max, 0, 1) * 100) + '%"></i></div>' : "") + (o.order ? '<span class="ord">ที่ ' + o.order + "</span>" : "") + this.art(o.left, "chars") + "</div>";
     if (o.right) h += '<div class="fig right">' + this.art(o.right, "chars") + "</div>";
     if (o.npcs) {
       h += '<div class="enemies n' + Math.min(o.npcs.length, 4) + ' npcs">';
@@ -56,7 +56,7 @@ G.UI = {
       o.enemies.forEach(e => {
         const pct = Math.round(Math.max(0, e.hp) / e.max * 100);
         h += '<div class="efig' + (e.boss ? " boss" : "") + (e.selected ? " sel" : "") + (e.dead ? " dead" : "") + '" data-uid="' + e.uid + '">' +
-          '<div class="elabel">' + e.name + "</div>" +
+          '<div class="elabel">' + e.name + "</div>" + (e.order ? '<span class="ord">ที่ ' + e.order + "</span>" : "") +
           (e.skill ? (e.skill.guard ? '<div class="eskill t-guard">' + G.icon("guard") + e.skill.name + "</div>" : '<div class="eskill t-' + e.skill.type + '">' + (e.skill.danger ? G.icon("warn") : "") + e.skill.name + " ×" + e.skill.coins + "</div>") : "") +
           '<div class="bar ehp"><i style="width:' + pct + '%"></i></div>' +
           (G.POSES && G.POSES[e.sprite] ? this.poseArt(e.sprite, e.dead ? "death" : e.skill && e.skill.guard ? "guard" : "idle") : this.art(e.sprite, "chars")) + "</div>";
@@ -85,7 +85,8 @@ G.UI = {
     G.$("waveText").textContent = "เวฟ " + S.wave + " / " + G.CONFIG.MAX_WAVE;
     ["battle", "event", "rest"].forEach(p => G.$("ph-" + p).classList.toggle("on", S.phase === p));
     G.$("btnBag").disabled = S.phase === "battle" || S.phase === "end";
-    G.$("btnBag").innerHTML = G.icon("bag") + "<span>กระเป๋า" + (S.points > 0 ? " (" + S.points + ")" : "") + "</span>";
+    G.$("btnBag").innerHTML = G.icon("bag") + "<span>กระเป๋า</span>" + (S.points > 0 ? '<i class="badge">' + S.points + "</i>" : "");
+    G.$("btnBag").title = "กระเป๋า";
     const inBattle = S.phase === "battle" && G.B && !G.B.over;
     const sp = S.sp, spPct = Math.abs(sp) / 45 * 50;
     const hpPct = Math.max(0, Math.min(100, S.hp / P.maxHp() * 100));
@@ -97,7 +98,7 @@ G.UI = {
       '<div class="hudrow">' +
         '<div class="sec portrait">' + this.ball("hex") +
           '<div class="who"><b>' + (S.name || "ตัวเรา").replace(/</g, "&lt;") + '</b><small>LV ' + S.level + ", XP " + S.xp + "/" + P.xpNeed(S.level) + "</small>" +
-          '<small>เกราะ ' + P.armor() + " (-" + P.armorPct() + "%)</small></div></div>" +
+          (P.armor() ? '<small>เกราะ ' + P.armor() + " (-" + P.armorPct() + "%)</small>" : "") + "</div></div>" +
         '<div class="sec gauges">' +
           '<div class="gauge hp"><em>' + G.icon("heart") + 'HP</em><div class="track"><i style="width:' + hpPct + '%"></i></div><b>' + Math.round(S.hp * 10) / 10 + "<small>/" + P.maxHp() + "</small></b></div>" +
           '<div class="gauge sp"><em>' + G.icon("mind") + 'Sanity</em><div class="track"><u></u><i class="' + (sp < 0 ? "neg" : "pos") + '" style="' + (sp < 0 ? "right:50%" : "left:50%") + ";width:" + spPct + '%"></i></div><b>' + (sp > 0 ? "+" : "") + sp + "<small> หัว " + Math.round(P.headChance() * 100) + "%</small></b></div>" +

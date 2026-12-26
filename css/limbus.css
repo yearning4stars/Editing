@@ -303,3 +303,66 @@ button.skill.card .coins{display:flex}
 
 /* ภาพพื้นหลังเต็มจอ (ช่วงพักผ่อน) */
 #scene .stage.photo{background-size:cover;background-repeat:no-repeat}
+
+/* ================= หน้าจอเล่น: ข้อความน้อยลง แผงเตี้ยลง ตัวละครยืนบนพื้น ================= */
+#phases{display:none}
+.hudbtn{position:relative;min-width:38px}
+.hudbtn>span{display:none}
+.hudbtn .ic-svg{margin:0}
+.hudbtn .badge{position:absolute;right:-6px;top:-6px;min-width:17px;padding:0 4px;background:var(--brass);color:var(--ink);font:700 .72rem/17px var(--head);font-style:normal}
+
+#infobox{width:auto;max-width:56vw;display:flex;gap:14px;align-items:baseline;white-space:nowrap;padding:5px 14px;font-size:.85rem}
+#infobox[hidden]{display:none}
+
+/* ป้ายศัตรู: โชว์ชื่อเฉพาะเป้าหมาย */
+#scene .efig:not(.npc):not(.sel) .elabel{visibility:hidden}
+.ord{position:absolute;z-index:4;padding:0 4px;height:17px;white-space:nowrap;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:700 .72rem var(--head)}
+.efig .ord{left:0;top:28px}
+.fig .ord{left:0;bottom:calc(46% + 3% - 6px)}
+#scene .fig:has(.ord) .pbar{left:36px}
+.efig .ord{left:-12px}
+/* ฉากนี้ครึ่งล่างเป็นสีดำ: เลื่อนภาพลงให้ถนนอยู่ใต้เท้าตัวละคร */
+#scene .stage.bg-battle2{background-position:center 12%}
+
+/* เงาใต้เท้า + พื้นระดับเดียวกันทั้งสองฝั่ง */
+#scene .fig::after,#scene .efig:not(.npc)::after{content:"";position:absolute;left:8%;right:8%;bottom:-9px;height:20px;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.35) 60%,transparent);z-index:-1;pointer-events:none}
+#scene .fig .ball{margin-bottom:0}
+#scene .stage:is(.bg-battle1,.bg-battle2) .fig,#scene .stage:is(.bg-battle1,.bg-battle2) .enemies{bottom:min(calc(var(--dock,190px) + 34px),40%)!important;height:40%!important}
+@media(max-width:700px) and (min-height:521px){#scene .stage:is(.bg-battle1,.bg-battle2) .fig,#scene .stage:is(.bg-battle1,.bg-battle2) .enemies{height:28%!important}}
+
+/* แผงต่อสู้: แถวเดียวบนจอกว้าง */
+.sidebtns button small{display:inline;margin-left:5px}
+.sidebtns .ic-svg{display:inline-block;margin:0 .3em 0 0}
+@media(min-width:901px) and (min-height:521px){
+  #dock:has(.battlerow){display:flex;gap:10px;align-items:stretch;width:min(1120px,calc(100% - 16px));padding:6px 8px}
+  #dock:has(.battlerow) #statusbar{flex:0 0 310px;display:flex;align-items:center}
+  #dock:has(.battlerow) .hudrow{width:100%;grid-template-columns:1fr auto;grid-template-areas:"p w" "g g";gap:2px}
+  #dock:has(.battlerow) .sec{border:0;padding:0}
+  #dock:has(.battlerow) .portrait{grid-area:p;min-width:0}
+  #dock:has(.battlerow) .portrait .ball{display:none}
+  #dock:has(.battlerow) .who{flex-direction:row;gap:8px;align-items:baseline}
+  #dock:has(.battlerow) .wallet{grid-area:w;min-width:0}
+  #dock:has(.battlerow) .wallet small{display:none}
+  #dock:has(.battlerow) .wallet b{font-size:1.05rem}
+  #dock:has(.battlerow) .wallet b::after{content:" Ahn";font-size:.7rem;color:var(--dim)}
+  #dock:has(.battlerow) .gauges{grid-area:g;gap:2px}
+  #dock:has(.battlerow) .gauge{grid-template-columns:76px 1fr 78px}
+  #dock:has(.battlerow) #main{flex:1;min-width:0;margin:0}
+  #dock:has(.battlerow) .battlerow{margin:0;height:100%}
+  #dock:has(.battlerow) button.skill.card{min-height:80px;max-width:120px;flex-basis:92px;padding-top:12px}
+  #dock:has(.battlerow) .sidebtns{width:108px;gap:4px}
+  #dock:has(.battlerow) .sidebtns button{min-height:0;padding:2px 4px}
+}
+@media(max-width:900px){.sidebtns button small{display:none}}
+@media(max-width:700px),(max-height:520px){#infobox{display:none}}
+
+/* ช่วงพัก (ภาพห้อง/สนาม): ไม่วางลูกบอลลอยบนภาพ และย้ายแผงไปซ้ายให้เห็นฉาก */
+#scene .stage.photo .fig{display:none}
+@media(min-width:901px) and (min-height:521px){
+  #game:has(#scene .stage.photo) #dock{left:16px;transform:none;width:430px}
+  #game:has(#scene .stage.photo) .hudrow{grid-template-columns:1fr auto;grid-template-areas:"p w" "g g"}
+  #game:has(#scene .stage.photo) .portrait{grid-area:p}
+  #game:has(#scene .stage.photo) .gauges{grid-area:g}
+  #game:has(#scene .stage.photo) .wallet{grid-area:w}
+  #game:has(#scene .stage.photo) .sec{border:0}
+}
