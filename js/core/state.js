@@ -95,8 +95,8 @@ G.Meta = {
     const total = parts.reduce((a, p) => a + p[1], 0);
     d.ahn += total; d.runs++; d.best = Math.max(d.best || 0, S.wave); this.save();
     const unlocked = [];                                   // ความสำเร็จสำคัญของรอบเล่น
-    if ((won || S.wave > 5) && this.unlock("fixer")) unlocked.push(G.unlockLabel("fixer"));
-    if (won && this.unlock("wing:w")) unlocked.push(G.unlockLabel("wing:w"));
+    if ((won || S.wave > 5) && this.unlock("reason:fame")) unlocked.push(G.unlockLabel("reason:fame"));
+    if (won && this.unlock("reason:dream")) unlocked.push(G.unlockLabel("reason:dream"));
     return { parts, total, unlocked };
   }
 };
