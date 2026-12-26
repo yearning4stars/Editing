@@ -198,6 +198,18 @@ G.Anim = {
         break;
       }
 
+      case "flee": {
+        const f = this.fig(ctx, e.uid);
+        this.float(ctx, e.uid, "หนีไปแล้ว", "dmg");
+        if (f) {
+          G.UI.setPose(f, "moving");
+          if (f.animate) f.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(240px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" });
+          else f.style.visibility = "hidden";
+        }
+        await this.sleep(750);
+        break;
+      }
+
       case "dot": {
         const f = this.fig(ctx, e.uid);
         this.hurt(f);

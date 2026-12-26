@@ -130,7 +130,7 @@ G.Team = {
     const skill = G.Battle.pickSkill(e);
     const boss = e.boss ? G.WAVE_PLAN[wave - 1].boss : 0;
     return { uid: e.uid, id: boss ? "" : e.base.id, boss, sprite: e.sprite, name: e.name, hp: e.hp, maxHp: e.maxHp, init: e.init,
-      dot: e.dot || null, weakened: !!e.weakened, scale: e.scale, alive: e.alive, skill: e.base.skills.indexOf(skill), speed: e.init + G.rnd(0, 3) + Math.random() * 0.01 };
+      fleeIn: e.fleeIn == null ? null : e.fleeIn, fled: !!e.fled, dot: e.dot || null, weakened: !!e.weakened, scale: e.scale, alive: e.alive, skill: e.base.skills.indexOf(skill), speed: e.init + G.rnd(0, 3) + Math.random() * 0.01 };
   },
   unpackEnemy(x) {
     let base = x.boss ? G.BOSSES[x.boss] : G.ENEMIES.find(e => e.id === x.id);
@@ -138,7 +138,7 @@ G.Team = {
     if (v) base = Object.assign({}, base, v);
     const skill = base.skills[x.skill] || base.skills[0];
     return { uid: x.uid, base, name: x.name, sprite: base.sprite, boss: !!x.boss, hp: x.hp, maxHp: x.maxHp, init: x.init, res: base.res,
-      dot: x.dot ? Object.assign({}, x.dot) : null, weakened: x.weakened, alive: x.alive, scale: x.scale, skill, speed: x.speed, guardMult: skill.kind === "guard" ? skill.guard : 1 };
+      fleeIn: x.fleeIn, fled: x.fled, dot: x.dot ? Object.assign({}, x.dot) : null, weakened: x.weakened, alive: x.alive, scale: x.scale, skill, speed: x.speed, guardMult: skill.kind === "guard" ? skill.guard : 1 };
   },
 
   /* โหลดสถานะห้องลง G.S / G.B โดยมองผ่านตัวละครของ uid */
@@ -201,7 +201,7 @@ G.Team = {
   drawScene() {
     const B = G.B;
     G.UI.setScene({ bg: B.bg, left: "player", pbar: { hp: G.S.hp, max: G.P.maxHp() }, caption: "ตาของ " + this.nameOf(this.viewUid),
-      enemies: B.enemies.map(e => ({ uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss, dead: !e.alive,
+      enemies: B.enemies.filter(e => !e.fled).map(e => ({ uid: e.uid, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss, dead: !e.alive,
         skill: e.alive ? { name: e.skill.name, type: e.skill.type, coins: e.skill.coins, guard: e.skill.kind === "guard" } : null })) });
   },
 
@@ -281,6 +281,7 @@ G.Team = {
       const S = G.S = uid === this.me() ? keep : this.parse(chars[uid]);
       if (S.hp <= 0) S.hp = Math.ceil(G.P.maxHp() * 0.3);
       G.P.ahn(loot.ahn);
+      S.flags = Object.assign({}, S.flags, loot.flags);
       for (const id in loot.items) G.P.addItem(id, loot.items[id]);
       G.P.sanity(6);
       G.P.gainXp(loot.xp).forEach(m => notes.push(d.names[uid] + ": " + m));

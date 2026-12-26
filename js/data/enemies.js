@@ -18,12 +18,25 @@
 const RATS_POSES = { idle: 1, moving: 1, slash: 1, pierce: 1, blunt: 1, guard: 1, evade: 1, hurt: 1, death: 1 };   // ทุกท่าขนาดผืนภาพเท่ากัน
 G.POSES = {
   head_hooligan: { idle: 1, moving: 0.72, hurt: 0.72, guard: 0.68, death: 0.31 },
-  rats: RATS_POSES, rats_b: RATS_POSES, rats_c: RATS_POSES
+  rats: RATS_POSES, rats_b: RATS_POSES, rats_c: RATS_POSES,
+  // slash/evade มีปลายดาบต่ำกว่าเท้า ผืนภาพจึงสูงกว่า (ตำแหน่งชดเชยอยู่ใน css/limbus.css)
+  finn: { idle: 1, moving: 1, slash: 1.187, pierce: 1, blunt: 1, guard: 1, evade: 1.061, hurt: 1, death: 1 }
 };
 /* ภาพที่ผืนกว้างกว่าตัว (เผื่ออาวุธยื่น): กว้าง/สูง ของพื้นที่ที่ตัวละครกินจริงบนฉาก ส่วนเกินยื่นออกด้านข้างได้ */
-G.POSE_BOX = { rats: 0.66, rats_b: 0.66, rats_c: 0.66 };
+G.POSE_BOX = { rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66 };
 
 G.ENEMIES = [
+  /* Finn: ศัตรูตัวแรกของเกมเสมอ
+     flee = ถ้า HP ต่ำกว่า below แล้วยังรอดต่ออีก turns เทิร์น จะหนีไป (ผลบันทึกใน S.flags.finn = "fled" / "killed") */
+  { id: "finn", name: "Finn", sprite: "finn", tier: 1, hp: 21, init: 3, xp: 4, flee: { below: 0.5, turns: 3 },
+    res: { slash: 1, pierce: 1, blunt: 1.25 }, flavor: "Finn ฟิกเซอร์เกรด 9 หน้าใหม่ที่เพิ่งได้ใบอนุญาตมาไม่นาน",
+    skills: [
+      { name: "ฟันตามตำรา", type: "slash", coins: 2, power: 2, cp: 2, w: 3 },
+      { name: "ทุบด้วยสันดาบ", type: "blunt", coins: 1, power: 3, cp: 2, w: 2 },
+      { name: "แทงตรง", type: "pierce", coins: 2, power: 2, cp: 1, w: 2 },
+      { name: "ตั้งการ์ด", kind: "guard", guard: 0.5, type: "blunt", coins: 0, power: 0, cp: 0, w: 1 }
+    ],
+    drops: [{ id: "scrap", chance: 0.35, n: [1, 1] }, { id: "chipped_knife", chance: 0.3, n: [1, 1] }] },
   { id: "rats", name: "สมาชิก Rats", sprite: "rats", tier: 1, hp: 10, init: 4, xp: 3,
     res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "คนจรจัดไร้สังกัดที่ใช้ชื่อ Rats เดินกันเป็นกลุ่มเล็กๆ ในซอยหลัง",
     skills: [
@@ -141,7 +154,7 @@ G.BOSSES = {
 /* แผนแต่ละเวฟ (index 0 = เวฟ 1): squads = ทีมที่สุ่มได้ (ลิสต์ id ศัตรู บางทีมมีหลายกลุ่มรวมกัน)
    boss = เวฟบอส (squads = ลูกกระจ๊อกที่มากับบอส) */
 G.WAVE_PLAN = [
-  { squads: [["rats"], ["g9"], ["hooligan"]] },
+  { squads: [["finn"]] },   // เวฟแรกเจอ Finn เสมอ
   { squads: [["rats", "rats"], ["rats", "g9"], ["g9", "g9"], ["hooligan", "rats"]] },
   { squads: [["g8", "rats"], ["butcher", "g9"], ["iron", "rats"], ["hooligan", "g9"]] },
   { squads: [["g8", "butcher"], ["iron", "g8"], ["g7", "rats"], ["g8", "g7"]] },

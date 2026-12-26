@@ -173,7 +173,7 @@ G.Battle = {
       else this.clash(skill, a.e, ev);
     }
 
-    if (S.hp > 0) this.tickDots(ev);
+    if (S.hp > 0) { this.tickDots(ev); this.checkFlee(ev); }
 
     B.endState = S.hp <= 0 ? "lose" : this.alive().length === 0 ? "win" : null;
     if (G.Team && G.Team.active) G.Team.commit(ev);     // ส่งผลให้เพื่อนในทีมก่อนเล่นอนิเมชัน
@@ -215,6 +215,26 @@ G.Battle = {
       if (e.hp <= 0) { this.kill(e); ev.push({ t: "down", uid: e.uid }); }
     });
   },
+
+  /* ศัตรูที่หนีได้: เริ่มนับเมื่อ HP ต่ำกว่าเกณฑ์ รอดครบจำนวนเทิร์นก็หนี (ไม่ให้ XP, Ahn และของดรอป) */
+  checkFlee(ev) {
+    this.alive().forEach(e => {
+      const f = e.base.flee;
+      if (!f) return;
+      if (e.fleeIn == null) {
+        if (e.hp >= e.maxHp * f.below) return;
+        e.fleeIn = f.turns;
+        ev.push({ t: "log", text: e.name + " เริ่มถอดใจ ถ้ารอดอีก " + f.turns + " เทิร์นจะหนีไป", cls: "gold" });
+      } else if (--e.fleeIn <= 0) {
+        e.alive = false; e.fled = true;
+        this.setFlag(e.base.id, "fled");
+        ev.push({ t: "flee", uid: e.uid });
+        ev.push({ t: "log", text: e.name + " หนีไปได้", cls: "gold" });
+      }
+    });
+  },
+  /* ธงเนื้อเรื่อง เก็บคู่กับของที่ได้จากการต่อสู้ (โหมดทีมจึงได้ครบทุกคน) */
+  setFlag(k, v) { const L = G.B.loot; L.flags = Object.assign({}, L.flags, { [k]: v }); },
 
   /* พลังต่อเหรียญและโอกาสออกหัวของท่า (รวมเอฟเฟกต์พิเศษ) */
   basePower(skill) {
@@ -346,6 +366,7 @@ G.Battle = {
   kill(e) {
     const B = G.B, w = G.S.wave;
     e.alive = false;
+    if (e.base.flee) this.setFlag(e.base.id, "killed");
     B.loot.xp += e.base.xp + (e.boss ? 0 : w);
     B.loot.ahn += G.rnd(8, 14) + w * 2 + (e.boss ? 60 : 0);
     (e.base.drops || []).forEach(d => {
@@ -374,6 +395,7 @@ G.Battle = {
     if (!win) return G.Flow.gameOver();
     const L = B.loot;
     G.P.ahn(L.ahn);
+    S.flags = Object.assign({}, S.flags, L.flags);
     for (const id in L.items) G.P.addItem(id, L.items[id]);
     G.P.sanity(6);
     const lv = G.P.gainXp(L.xp);
@@ -387,7 +409,7 @@ G.Battle = {
     const m = G.UI.clearMain();
     G.UI.setScene({ left: "player", dim: true, bg: G.B.bg, caption: "ชัยชนะ" });
     const loot = Object.keys(L.items).map(id => G.ITEMS[id].name + " ×" + L.items[id]).join(", ") || "ไม่มี";
-    m.appendChild(G.el("<h2>ชัยชนะ</h2><p>Ahn +" + L.ahn + ", XP +" + L.xp + "</p><p>ของที่ได้: " + loot + "</p>" +
+    m.appendChild(G.el("<h2>ชัยชนะ</h2>" + (L.flags && L.flags.finn === "fled" ? "<p class='l-good'>Finn หนีไปได้</p>" : "") + "<p>Ahn +" + L.ahn + ", XP +" + L.xp + "</p><p>ของที่ได้: " + loot + "</p>" +
       lv.map(x => "<p class='l-gold'>" + x + "</p>").join("")));
     G.UI.addBtn(G.UI.btns(m), "ไปต่อที่เหตุการณ์", "", () => G.Event.start());
   },
@@ -401,7 +423,7 @@ G.Battle = {
     G.UI.setScene({
       bg: B.bg, left: "player", pbar: { hp: S.hp, max: P.maxHp() }, order: this.turnOrder().indexOf("p") + 1,
       caption: (G.Team && G.Team.active ? "ตาที่ " : "รอบ ") + B.round,
-      enemies: B.enemies.map(e => ({
+      enemies: B.enemies.filter(e => !e.fled).map(e => ({
         uid: e.uid, order: e.alive ? this.turnOrder().indexOf(e.uid) + 1 : 0, sprite: e.sprite, name: e.name, hp: e.hp, max: e.maxHp, boss: e.boss,
         selected: e.uid === B.target && e.alive, dead: !e.alive,
         skill: e.alive && e.skill ? { name: e.skill.name, type: e.skill.type, coins: e.skill.coins, guard: e.skill.kind === "guard", danger: this.isDanger(e, e.skill) } : null
@@ -466,7 +488,7 @@ G.Battle = {
   targetInfo() {
     const e = this.enemy(G.B.target);
     if (!e) return "";
-    const sk = e.skill, head = "<b>" + e.name + "</b><span>HP " + e.hp + "/" + e.maxHp + "</span>";
+    const sk = e.skill, head = "<b>" + e.name + "</b><span>HP " + e.hp + "/" + e.maxHp + "</span>" + (e.fleeIn ? '<span class="intent">หนีใน ' + e.fleeIn + " เทิร์น</span>" : "");
     if (sk.kind === "guard") return head + '<span class="intent">' + G.icon("guard") + "ตั้งรับ ลดดาเมจ " + Math.round((1 - sk.guard) * 100) + "%</span>";
     const r = this.dmgRange(e, sk);
     const weak = Object.keys(e.res).filter(k => e.res[k] > 1).map(k => G.TYPE_TH[k]).join(" ");
