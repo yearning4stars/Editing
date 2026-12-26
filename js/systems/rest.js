@@ -24,7 +24,7 @@ G.Rest = {
     const S = G.S;
     G.UI.top();
     const m = G.UI.clearMain();
-    G.UI.setScene({ shop: this.shop, left: "player", dim: true, caption: "ช่วงพักผ่อน" });
+    G.UI.setScene({ photo: G.REST_BG[this.shop], left: "player", caption: this.shop === "gym" ? "สนามฝึก" : "โรงแรม" });
     const done = S.restLeft <= 0;
     m.appendChild(G.el("<h2>" + G.icon("rest") + "พักผ่อน</h2><p>" + (done ? "คุณเลือก <b>" + (this.did ? this.did.label : "พักผ่อน") + "</b> แล้ว พร้อมไปเวฟถัดไป" : "เลือกทำได้ <b>เพียง 1 อย่าง</b>, ไม่เสีย Ahn") + "</p>"));
     const bt = G.UI.btns(m);

@@ -300,3 +300,6 @@ button.skill.card .coins{display:flex}
 .stage.art img{width:100%;height:100%;object-fit:cover;display:block}
 .ev-frame.has-art{aspect-ratio:16/9}
 .ev-frame.has-art .ev-cap{display:none}
+
+/* ภาพพื้นหลังเต็มจอ (ช่วงพักผ่อน) */
+#scene .stage.photo{background-size:cover;background-repeat:no-repeat}

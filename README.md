@@ -103,6 +103,9 @@ assets/
 ## ภาพประกอบเหตุการณ์
 วางไฟล์ 16:9 ใน `assets/events/` แล้วใส่ `img` (และ `pos` สำหรับจุดครอปการ์ด) ให้เหตุการณ์ใน `js/data/events.js`
 
+## ภาพพื้นหลังช่วงพักผ่อน
+ไฟล์ `assets/rest/before.webp` (ก่อนพัก), `after.webp` (หลังพัก), `training.webp` (หลังฝึก) ตั้งค่าที่ `G.REST_BG` ใน `js/data/rest.js`
+
 ## บัญชีและเล่นเป็นทีม
 
 ตั้งค่า Firebase ก่อนใช้งาน ดูขั้นตอนใน [ONLINE.md](ONLINE.md)
