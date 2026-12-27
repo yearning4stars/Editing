@@ -83,7 +83,7 @@ G.originOwned = (o, sub) => {
   return G.Meta.hasJob({ id: G.originKey(o, sub), cost: G.ORIGIN_COST[G.originKey(o, sub)] || 0 });
 };
 /* เหตุผลใช้คีย์ "reason:<id>" เก็บรวมกับที่มาใน G.Meta */
-G.reasonEntry = r => ({ id: "reason:" + r.id, name: r.name, perk: r.perk, cost: G.REASON_COST[r.id] || 0 });
+G.reasonEntry = r => ({ id: "reason:" + r.id, name: r.name, perk: r.perk, cost: G.REASON_HOW[r.id] ? 1 : 0 });   // cost = 1 แค่บอกว่ายังล็อก ซื้อไม่ได้
 G.reasonOwned = id => G.Meta.hasJob(G.reasonEntry(G.REASONS.find(r => r.id === id)));
 /* หาข้อมูลของสิ่งที่ปลดล็อกได้จากคีย์ (ที่มา หรือ เหตุผล) */
 G.unlockEntry = key => key.startsWith("reason:") ? G.reasonEntry(G.REASONS.find(r => r.id === key.slice(7))) : G.originEntries().find(e => e.id === key);

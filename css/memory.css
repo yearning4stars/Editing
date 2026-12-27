@@ -1,0 +1,70 @@
+/* ---------- ร้านสำนักงาน: กระดาษแผ่นเดียว พลิกหน้าได้ ---------- */
+.ledger-stage{position:absolute;inset:0;display:flex;overflow:auto;padding:14px 10px;perspective:1600px}
+.ledger{position:relative;margin:auto;width:min(940px,100%);background:#e7e4da;color:#1b1815;padding:16px 30px 12px;box-shadow:0 18px 50px rgba(0,0,0,.7);font-family:"Sarabun",system-ui,sans-serif;transform-origin:left center}
+.ledger.more::after{content:"";position:absolute;inset:6px -7px -7px 6px;background:#b9b5a8;z-index:-1;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.ledger header{display:flex;justify-content:space-between;align-items:end;gap:12px;border-bottom:3px double #1b1815;padding-bottom:6px}
+.ledger h1{margin:0;font:700 1.7rem/1.1 "Chakra Petch","Sarabun",sans-serif;color:#1b1815}
+.purse b{font:700 1.5rem "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums}
+.ledger-cols{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:36px;align-items:start;height:calc(var(--rows) * 52px + 8px);padding-top:4px}
+.ledger-head{height:52px;margin:0;display:flex;align-items:flex-end;padding-bottom:6px;font:700 1.05rem "Chakra Petch","Sarabun",sans-serif;color:#7a2a1c;border-bottom:2px solid #7a2a1c}
+.ledger-row{height:52px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #b9b4a4}
+.ledger-row .tx{flex:1;min-width:0}
+.ledger-row b{display:block;line-height:1.25;font-size:.98rem}
+.ledger-row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.76rem;color:#5d574a}
+.ledger-row button{flex:none;min-width:66px;padding:5px 10px;background:transparent;color:#1b1815;border:2px solid #1b1815;border-radius:0;font:700 1rem "Chakra Petch",sans-serif}
+.ledger-row button:hover:not(:disabled){background:#1b1815;color:#fff}
+.ledger-row button:disabled{border-color:#a9a494;color:#8d877a}
+.ledger-row .got{flex:none;min-width:66px;text-align:center;color:#9b2f20;border:2px solid #9b2f20;padding:1px 6px;font-weight:700;font-size:.8rem;transform:rotate(-7deg)}
+.ledger-row.owned .tx{opacity:.55}
+.ledger footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:3px double #1b1815;padding-top:8px}
+.ledger footer button{background:transparent;color:#1b1815;border:2px solid #1b1815;border-radius:0;padding:4px 16px;font:600 1rem "Chakra Petch",sans-serif}
+.ledger footer button:hover:not(:disabled){background:#1b1815;color:#fff}
+.ledger footer button:disabled{opacity:.3}
+.ledger nav{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.ledger.turn-next{animation:leaf-next .34s ease-out}
+.ledger.turn-prev{animation:leaf-prev .34s ease-out}
+@keyframes leaf-next{from{transform:rotateY(22deg);filter:brightness(.75)}to{transform:none;filter:none}}
+@keyframes leaf-prev{from{transform:rotateY(-16deg);filter:brightness(.75)}to{transform:none;filter:none}}
+
+/* ---------- ความทรงจำ (เลือกที่มา / เหตุผล) ---------- */
+.mem{position:absolute;inset:0;z-index:30;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:18px 4vw 16px;background:radial-gradient(ellipse at 50% 40%,rgba(38,30,24,.93),rgba(4,3,3,.98));color:#ece5d6;font-family:"Sarabun",system-ui,sans-serif;animation:mem-in .35s ease-out}
+@keyframes mem-in{from{opacity:0}}
+.mem-head{display:flex;gap:10px;align-items:start}
+.mem-head>div{flex:1}
+.mem h2{margin:0;font:700 clamp(1.3rem,3.4vw,2.1rem)/1.15 "Chakra Petch","Sarabun",sans-serif;color:#f4eddd}
+.mem-head p{margin:2px 0 0;color:#a89d88;font-size:.9rem}
+.mem-head button{background:transparent;color:#ece5d6;border:1px solid #6d6252;border-radius:0;padding:5px 16px}
+.mem-wall{overflow-y:auto;display:flex;flex-wrap:wrap;gap:20px 18px;justify-content:center;align-content:safe center;padding:12px 4px}
+.shard{width:158px;flex:none;background:#d9d2c1;color:#201b15;border:0;border-radius:0;padding:6px 6px 4px;transform:rotate(var(--tilt));box-shadow:0 8px 18px rgba(0,0,0,.6);transition:transform .2s,box-shadow .2s;animation:develop .7s ease-out backwards;animation-delay:calc(var(--i) * 45ms)}
+.shard .shot{display:block;height:92px;background-size:cover;filter:sepia(.85) brightness(.72) contrast(1.05);transition:filter .45s}
+.shard b{display:flex;gap:4px;align-items:center;justify-content:center;min-height:40px;font:600 .82rem/1.25 "Mali","Sarabun",sans-serif}
+.shard b .ic-svg{width:13px;height:13px;flex:none}
+.shard:hover:not(:disabled),.shard:focus-visible{background:#e8e2d3;color:#201b15;transform:rotate(0) translateY(-3px)}
+.shard:hover:not(:disabled) .shot{filter:sepia(.35) brightness(.9)}
+.shard.on,.shard.on:hover:not(:disabled){background:#f6f0e0;transform:rotate(0) scale(1.1);box-shadow:0 0 0 3px #c99a44,0 14px 30px rgba(0,0,0,.7);z-index:2}
+.shard.on .shot{filter:none}
+.shard.faded{background:#57524a;color:#cfc8ba}
+.shard.faded .shot{filter:grayscale(1) blur(4px) brightness(.45)}
+.shard.faded:hover:not(:disabled){background:#676156;color:#e6dfd0}
+.shard.faded:hover:not(:disabled) .shot{filter:grayscale(1) blur(2px) brightness(.6)}
+.shard.faded.on,.shard.faded.on:hover:not(:disabled){background:#6b655a;color:#fff}
+.shard.faded.on .shot{filter:grayscale(1) blur(2px) brightness(.65)}
+@keyframes develop{from{opacity:0;filter:brightness(2.6) blur(6px)}}
+.mem-story{display:flex;gap:20px;align-items:end;justify-content:space-between;border-top:1px solid #6d6252;padding-top:10px;min-height:112px}
+.mem-text h3{margin:0;font:600 1rem "Chakra Petch","Sarabun",sans-serif;color:#c99a44}
+.mem-text p{margin:2px 0 4px;font:500 clamp(1rem,2.2vw,1.35rem)/1.45 "Mali","Sarabun",sans-serif}
+.mem-facts{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:.85rem;color:#b9ae98}
+.mem-facts .how{color:#f0a48f}
+.mem-go{flex:none;min-width:150px;padding:11px 22px;background:#c99a44;color:#1c1409;border:0;border-radius:0;font:700 1.05rem "Chakra Petch","Sarabun",sans-serif}
+.mem-go:hover:not(:disabled){background:#e0b25a;color:#1c1409}
+.mem-go.alt{background:transparent;color:#ece5d6;border:2px solid #6d6252}
+
+@media(max-width:700px){
+  .ledger{padding:10px 14px}.ledger h1{font-size:1.2rem}.purse{font-size:.8rem}.purse b{font-size:1.1rem}
+  .mem{padding:10px 12px}
+  .mem-wall{gap:12px 10px;align-content:start}
+  .shard{width:calc(50% - 14px);max-width:158px}.shard .shot{height:70px}
+  .mem-story{flex-direction:column;align-items:stretch;gap:8px;min-height:0}
+}
+@media(max-height:520px){.mem{padding:8px 3vw;gap:4px}.shard{width:128px}.shard .shot{height:56px}.shard b{min-height:30px;font-size:.72rem}.mem-story{min-height:0;padding-top:4px}.mem-text p{font-size:.9rem;margin:0}}
+@media(prefers-reduced-motion:reduce){.shard,.mem,.ledger.turn-next,.ledger.turn-prev{animation:none}}

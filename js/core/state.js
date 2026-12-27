@@ -83,7 +83,7 @@ G.Meta = {
   /* ปลดล็อกฟรีจากเหตุการณ์/ความสำเร็จ คืน true เมื่อเพิ่งได้ใหม่ */
   unlock(key) { if (this.hasJob(G.unlockEntry(key))) return false; this.load().jobs.push(key); this.save(); return true; },
   hasPerk(id) { return this.load().perks.includes(id); },
-  buyJob(j) { const d = this.load(); if (this.hasJob(j) || d.ahn < j.cost) return false; d.ahn -= j.cost; d.jobs.push(j.id); this.save(); return true; },
+  buyJob(j) { const d = this.load(); if (String(j.id).startsWith("reason:") || this.hasJob(j) || d.ahn < j.cost) return false; d.ahn -= j.cost; d.jobs.push(j.id); this.save(); return true; },
   buyPerk(p) { const d = this.load(); if (this.hasPerk(p.id) || d.ahn < p.cost) return false; d.ahn -= p.cost; d.perks.push(p.id); this.save(); return true; },
   /* จ่ายเงินตอบแทนเมื่อจบรอบเล่น คืนค่ารายการที่ได้ */
   payout(S, won) {
@@ -96,6 +96,7 @@ G.Meta = {
     d.ahn += total; d.runs++; d.best = Math.max(d.best || 0, S.wave); this.save();
     const unlocked = [];                                   // ความสำเร็จสำคัญของรอบเล่น
     if ((won || S.wave > 5) && this.unlock("reason:fame")) unlocked.push(G.unlockLabel("reason:fame"));
+    if (!won && this.unlock("reason:lost")) unlocked.push(G.unlockLabel("reason:lost"));
     if (won && this.unlock("reason:dream")) unlocked.push(G.unlockLabel("reason:dream"));
     return { parts, total, unlocked };
   }

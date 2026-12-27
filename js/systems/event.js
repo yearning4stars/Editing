@@ -88,8 +88,8 @@ G.Event = {
             sub: "ทอย " + n + " เหรียญ ต้องออกหัวอย่างน้อย " + c.check.need + " (โอกาสสำเร็จ " + Math.round(this.chance(n, c.check.need) * 100) + "%)" + this.unlockHint(c),
             fn: () => this.resolveCheck(c, ev) };
         }
-        return { badge: sp || undefined, label: c.label, sub: this.fxText(c.fx) + (c.need && c.need.ahn > G.S.ahn ? " (Ahn ไม่พอ)" : ""),
-          disabled: c.need && c.need.ahn > G.S.ahn, fn: () => this.finish(c.text, c.fx, ev, c.label) };
+        return { badge: sp || undefined, label: c.label,
+          disabled: c.need && c.need.ahn > G.S.ahn, sub: this.fxText(c.fx) + (c.need && c.need.ahn > G.S.ahn ? " (Ahn ไม่พอ)" : "") + this.unlockHint(c), fn: () => this.finish(c.text, c.fx, ev, c.label) };
       })
     });
   },
@@ -141,8 +141,8 @@ G.Event = {
 
   /* บอกล่วงหน้าว่าตัวเลือกนี้ปลดล็อกอะไร (ถ้ายังไม่มี) */
   unlockHint(c) {
-    const k = c.win && c.win.fx && c.win.fx.unlock;
-    return k && !G.Meta.hasJob(G.unlockEntry(k)) ? "<br>สำเร็จแล้วปลดล็อก" + G.unlockLabel(k) : "";
+    const fx = c.check ? c.win.fx : c.fx, k = fx && fx.unlock;
+    return k && !G.Meta.hasJob(G.unlockEntry(k)) ? (c.check ? "<br>สำเร็จแล้วปลดล็อก" : "<br>ปลดล็อก") + G.unlockLabel(k) : "";
   },
 
   /* ---------- ผลลัพธ์ ---------- */
