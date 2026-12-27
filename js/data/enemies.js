@@ -20,8 +20,9 @@ const RATS_POSES = { idle: 1, moving: 1, slash: 1, pierce: 1, blunt: 1, guard: 1
 const G9_POSES = { idle: 1.201, death: 1.201 };
 const G8_POSES = { idle: 1.007, moving: 1.043, slash: 1.047, pierce: 1, blunt: 1, guard: 1, evade: 1.014, hurt: 1.004, death: 1.004 };
 const G8B_POSES = { idle: 1, moving: 1.032, slash: 1.036, pierce: 1, blunt: 1, guard: 1, evade: 1, hurt: 1, death: 1 };
+const G8C_POSES = { idle: 1, moving: 1, slash: 1, pierce: 1, blunt: 1, guard: 1, evade: 1, hurt: 1, death: 1 };
 G.POSES = {
-  g8: G8_POSES, g8_b: G8B_POSES,
+  g8: G8_POSES, g8_b: G8B_POSES, g8c: G8C_POSES,
   g9: G9_POSES, g9_b: G9_POSES, g9_c: G9_POSES,
   head_hooligan: { idle: 1, moving: 0.72, hurt: 0.72, guard: 0.68, death: 0.31 },
   rats: RATS_POSES, rats_b: RATS_POSES, rats_c: RATS_POSES,
@@ -29,7 +30,7 @@ G.POSES = {
   finn: { idle: 1, moving: 1, slash: 1.187, pierce: 1, blunt: 1, guard: 1, evade: 1.061, hurt: 1, death: 1 }
 };
 /* ภาพที่ผืนกว้างกว่าตัว (เผื่ออาวุธยื่น): กว้าง/สูง ของพื้นที่ที่ตัวละครกินจริงบนฉาก ส่วนเกินยื่นออกด้านข้างได้ */
-G.POSE_BOX = { g8: 0.66, g8_b: 0.66, rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66, g9: 0.66, g9_b: 0.66, g9_c: 0.66 };
+G.POSE_BOX = { g8: 0.66, g8_b: 0.66, g8c: 0.66, rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66, g9: 0.66, g9_b: 0.66, g9_c: 0.66 };
 
 G.ENEMIES = [
   /* Finn: ศัตรูตัวแรกของเกมเสมอ
@@ -97,6 +98,14 @@ G.ENEMIES = [
     /* หน้าตาสุ่ม: ผมเขียว (กระบอง) / ผมดำ (ดาบ) ท่าและค่าพลังเหมือนกัน */
     variants: [{ sprite: "g8" }, { sprite: "g8_b" }],
     drops: [{ id: "scrap", chance: 0.5, n: [1, 2] }, { id: "bandage", chance: 0.2, n: [1, 1] }] },
+  { id: "g8c", name: "Capable Fixer Grade 8", sprite: "g8c", tier: 2, hp: 34, init: 5, xp: 10,
+    res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "ฟิกเซอร์เกรด 8 ฝีมือดี ใช้ดาบคู่ได้คล่อง",
+    skills: [
+      { name: "ดาบคู่ไขว้", type: "slash", coins: 2, power: 3, cp: 2, w: 2 },
+      { name: "แทงซ้อน", type: "pierce", coins: 2, power: 3, cp: 2, w: 2 },
+      { name: "กระแทกด้าม", type: "blunt", coins: 1, power: 4, cp: 3, w: 1 }
+    ],
+    drops: [{ id: "scrap", chance: 0.6, n: [1, 2] }, { id: "bandage", chance: 0.25, n: [1, 1] }] },
   { id: "iron", name: "Brotherhood of Iron", sprite: "iron", tier: 2, hp: 36, init: 2, xp: 9,
     res: { slash: 0.5, pierce: 1.5, blunt: 1.25 }, flavor: "ผู้ดัดแปลงอวัยวะตัวเองเป็นหุ่นยนต์เพื่อเสริมความแกร่ง",
     skills: [
@@ -177,12 +186,12 @@ G.WAVE_PLAN = [
   { squads: [["finn"]] },   // เวฟแรกเจอ Finn เสมอ
   { squads: [["rats", "rats"], ["rats", "g9"], ["g9", "g9"], ["hooligan", "rats"]] },
   { squads: [["g8", "rats"], ["butcher", "g9"], ["iron", "rats"], ["hooligan", "g9"]] },
-  { squads: [["g8", "butcher"], ["iron", "g8"], ["g7", "rats"], ["g8", "g7"]] },
+  { squads: [["g8", "butcher"], ["g8c", "rats"], ["iron", "g8"], ["g7", "rats"], ["g8", "g7"]] },
   { boss: 5, squads: [["g8"], ["butcher"], ["iron"]] },
   { squads: [["g8", "hooligan", "rats"], ["butcher", "g9", "rats"], ["iron", "g9"]] },
-  { squads: [["g8", "butcher", "g9"], ["g7", "g8"], ["iron", "butcher", "rats"]] },
-  { squads: [["g7", "g8", "g9"], ["axe", "g8"], ["g7", "butcher", "rats"]] },
-  { squads: [["g6", "g8"], ["dogs", "g7"], ["axe", "g7"]] },
+  { squads: [["g8", "butcher", "g9"], ["g8c", "g9", "rats"], ["g7", "g8"], ["iron", "butcher", "rats"]] },
+  { squads: [["g7", "g8", "g9"], ["g8c", "g8"], ["axe", "g8"], ["g7", "butcher", "rats"]] },
+  { squads: [["g6", "g8"], ["g8c", "g7"], ["dogs", "g7"], ["axe", "g7"]] },
   { boss: 10, squads: [["zwei", "g8"], ["g6", "g7"], ["dogs", "g8"]] }
 ];
 
