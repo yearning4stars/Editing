@@ -21,7 +21,11 @@ const G9_POSES = { idle: 1.201, death: 1.201 };
 const G8_POSES = { idle: 1.007, moving: 1.043, slash: 1.047, pierce: 1, blunt: 1, guard: 1, evade: 1.014, hurt: 1.004, death: 1.004 };
 const G8B_POSES = { idle: 1, moving: 1.032, slash: 1.036, pierce: 1, blunt: 1, guard: 1, evade: 1, hurt: 1, death: 1 };
 const G8C_POSES = { idle: 1, moving: 1, slash: 1, pierce: 1, blunt: 1, guard: 1, evade: 1, hurt: 1, death: 1 };
+const IRON_POSES = { idle: 1.288, moving: 1.054, slash: 1.115, pierce: 1, blunt: 1.133, guard: 1.054, evade: 1.054, hurt: 1.068, death: 1.068 };
+const IRONB_POSES = { idle: 1.054, moving: 1.014, slash: 1.227, pierce: 1.014, blunt: 1.086, guard: 1.054, evade: 1.054, hurt: 1.065, death: 1.065 };
+const IRONC_POSES = { idle: 1.011, moving: 1.014, slash: 1.007, pierce: 1.007, blunt: 1.011, guard: 1.007, evade: 1.014, hurt: 1.025, death: 1.025 };
 G.POSES = {
+  iron: IRON_POSES, iron_b: IRONB_POSES, iron_c: IRONC_POSES,
   g8: G8_POSES, g8_b: G8B_POSES, g8c: G8C_POSES,
   g9: G9_POSES, g9_b: G9_POSES, g9_c: G9_POSES,
   head_hooligan: { idle: 1, moving: 0.72, hurt: 0.72, guard: 0.68, death: 0.31 },
@@ -30,7 +34,7 @@ G.POSES = {
   finn: { idle: 1, moving: 1, slash: 1.187, pierce: 1, blunt: 1, guard: 1, evade: 1.061, hurt: 1, death: 1 }
 };
 /* ภาพที่ผืนกว้างกว่าตัว (เผื่ออาวุธยื่น): กว้าง/สูง ของพื้นที่ที่ตัวละครกินจริงบนฉาก ส่วนเกินยื่นออกด้านข้างได้ */
-G.POSE_BOX = { g8: 0.66, g8_b: 0.66, g8c: 0.66, rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66, g9: 0.66, g9_b: 0.66, g9_c: 0.66 };
+G.POSE_BOX = { iron: 0.66, iron_b: 0.66, iron_c: 0.66, g8: 0.66, g8_b: 0.66, g8c: 0.66, rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66, g9: 0.66, g9_b: 0.66, g9_c: 0.66 };
 
 G.ENEMIES = [
   /* Finn: ศัตรูตัวแรกของเกมเสมอ
@@ -109,9 +113,13 @@ G.ENEMIES = [
   { id: "iron", name: "Brotherhood of Iron", sprite: "iron", tier: 2, hp: 36, init: 2, xp: 9,
     res: { slash: 0.5, pierce: 1.5, blunt: 1.25 }, flavor: "ผู้ดัดแปลงอวัยวะตัวเองเป็นหุ่นยนต์เพื่อเสริมความแกร่ง",
     skills: [
-      { name: "หมัดเหล็ก", type: "blunt", coins: 1, power: 5, cp: 3, w: 2 },
-      { name: "ใบมีดในแขน", type: "slash", coins: 3, power: 2, cp: 2, w: 2 }
+      { name: "ฟาดสันเลื่อย", type: "blunt", coins: 1, power: 5, cp: 3, w: 2 },
+      { name: "เลื่อยโซ่กวาด", type: "slash", coins: 3, power: 2, cp: 2, w: 2 },
+      { name: "กระทุ้งเลื่อย", type: "pierce", coins: 2, power: 3, cp: 2, w: 1 }
     ],
+    /* หน้าตาสุ่ม 3 แบบ ค่าพลังเหมือนกัน · volt = ตอนโจมตีมีสายฟ้าสีเหลือง (js/ui/anim.js) */
+    volt: true,
+    variants: [{ sprite: "iron" }, { sprite: "iron_b" }, { sprite: "iron_c" }],
     drops: [{ id: "scrap", chance: 0.75, n: [1, 2] }, { id: "shard", chance: 0.2, n: [1, 1] }] },
   { id: "butcher", name: "Backstreets Butchers", sprite: "butcher", tier: 2, hp: 31, init: 4, xp: 8,
     res: { slash: 1, pierce: 1, blunt: 1.25 }, flavor: "เชฟที่ล่าเนื้อคนมาทำอาหาร มีดโต๊ะเปื้อนเลือดไม่เคยล้าง",

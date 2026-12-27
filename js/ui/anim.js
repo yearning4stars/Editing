@@ -76,6 +76,31 @@ G.Anim = {
     setTimeout(() => d.remove(), 450);
   },
 
+  /* ศัตรูที่ตั้ง volt: true ใน enemies.js */
+  hasVolt(f) {
+    const img = f && f.querySelector("img.pose"); if (!img) return false;
+    return G.ENEMIES.some(e => e.volt && (e.variants || [e]).some(v => v.sprite === img.dataset.sprite));
+  },
+  volt(ctx, id) {
+    const f = this.fig(ctx, id); if (!f) return;
+    const sr = ctx.stage.getBoundingClientRect(), r = f.getBoundingClientRect();
+    const d = document.createElement("div");
+    d.className = "volt";
+    // สุ่มเส้นหยักสามเส้นแตกออกจากกลางตัว
+    const rnd = n => (Math.random() - 0.5) * n;
+    let path = "";
+    for (let k = 0; k < 3; k++) {
+      const ang = Math.random() * 6.28; let x = 55 + rnd(14), y = 55 + rnd(14);
+      path += "M" + x.toFixed(0) + " " + y.toFixed(0);
+      for (let i = 1; i <= 4; i++) { x += Math.cos(ang) * 11 + rnd(14); y += Math.sin(ang) * 11 + rnd(14); path += "L" + x.toFixed(0) + " " + y.toFixed(0); }
+    }
+    d.innerHTML = '<svg viewBox="0 0 110 110" width="110" height="110"><path d="' + path + '"/></svg>';
+    d.style.left = (r.left + r.width / 2 - sr.left) + "px";
+    d.style.top = (r.top - sr.top + r.height * 0.55) + "px";
+    ctx.root.appendChild(d);
+    setTimeout(() => d.remove(), 450);
+  },
+
   setBar(ctx, id, hp, max) {
     const pct = Math.round(Math.max(0, hp) / max * 100) + "%";
     const f = this.fig(ctx, id);
@@ -177,6 +202,7 @@ G.Anim = {
         }
         if (e.from !== "p") G.UI.setPose(attacker, e.type);
         this.strike(attacker, e.to === "p" ? -1 : 1);
+        if (this.hasVolt(attacker)) { this.volt(ctx, e.from); if (!e.dodged) this.volt(ctx, e.to); }
         await this.sleep(110);
         if (e.dodged) {
           G.Sfx.play("dodge");
