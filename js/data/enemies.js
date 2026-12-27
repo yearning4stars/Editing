@@ -18,7 +18,9 @@
 const RATS_POSES = { idle: 1, moving: 1, slash: 1, pierce: 1, blunt: 1, guard: 1, evade: 1, hurt: 1, death: 1 };   // ทุกท่าขนาดผืนภาพเท่ากัน
 /* Fixer เกรด 9 มีภาพท่าเดียว (ผืนสูงกว่าปกติเพราะอาวุธลากต่ำกว่าเท้า) */
 const G9_POSES = { idle: 1.201, death: 1.201 };
+const G8_POSES = { idle: 1.007, moving: 1.014, slash: 1, pierce: 1, blunt: 1.047, guard: 1, evade: 1.004, hurt: 1.043, death: 1.043 };
 G.POSES = {
+  g8: G8_POSES,
   g9: G9_POSES, g9_b: G9_POSES, g9_c: G9_POSES,
   head_hooligan: { idle: 1, moving: 0.72, hurt: 0.72, guard: 0.68, death: 0.31 },
   rats: RATS_POSES, rats_b: RATS_POSES, rats_c: RATS_POSES,
@@ -26,7 +28,7 @@ G.POSES = {
   finn: { idle: 1, moving: 1, slash: 1.187, pierce: 1, blunt: 1, guard: 1, evade: 1.061, hurt: 1, death: 1 }
 };
 /* ภาพที่ผืนกว้างกว่าตัว (เผื่ออาวุธยื่น): กว้าง/สูง ของพื้นที่ที่ตัวละครกินจริงบนฉาก ส่วนเกินยื่นออกด้านข้างได้ */
-G.POSE_BOX = { rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66, g9: 0.66, g9_b: 0.66, g9_c: 0.66 };
+G.POSE_BOX = { g8: 0.66, rats: 0.66, rats_b: 0.66, rats_c: 0.66, finn: 0.66, g9: 0.66, g9_b: 0.66, g9_c: 0.66 };
 
 G.ENEMIES = [
   /* Finn: ศัตรูตัวแรกของเกมเสมอ

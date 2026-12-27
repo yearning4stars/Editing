@@ -378,3 +378,12 @@ button.skill.card .sigfx{display:block;font-size:.66rem;line-height:1.3;color:va
 
 /* Fixer เกรด 9: อาวุธลากต่ำกว่าเท้า */
 .efig .posebox img.pose[data-sprite^="g9"]{bottom:-20.1%}
+.efig .posebox img.pose[data-sprite="g8"]{bottom:-.7%}
+.efig .posebox img.pose[data-sprite="g8"][data-pose="moving"]{bottom:-1.4%}
+.efig .posebox img.pose[data-sprite="g8"][data-pose="blunt"]{bottom:-4.7%}
+.efig .posebox img.pose[data-sprite="g8"][data-pose="evade"]{bottom:-.4%}
+.efig .posebox img.pose[data-sprite="g8"][data-pose="hurt"]{bottom:-4.3%}
+.efig .posebox img.pose[data-sprite="g8"][data-pose="death"]{bottom:-4.3%}
+.efig .posebox img.pose[data-sprite="g8"][data-pose="slash"]{bottom:0%}
+.efig .posebox img.pose[data-sprite="g8"][data-pose="pierce"]{bottom:0%}
+.efig .posebox img.pose[data-sprite="g8"][data-pose="guard"]{bottom:0%}
