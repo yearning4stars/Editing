@@ -239,7 +239,7 @@ G.Anim = {
       case "dot": {
         const f = this.fig(ctx, e.uid);
         this.hurt(f);
-        this.float(ctx, e.uid, "-" + e.dmg + " เลือดไหล", "dmg");
+        this.float(ctx, e.uid, "-" + e.dmg + " " + (e.label || "เลือดไหล"), "dmg");
         this.setBar(ctx, e.uid, e.hpAfter, e.maxHp);
         await this.sleep(420);
         break;

@@ -28,7 +28,7 @@ G.Rest = {
     const done = S.restLeft <= 0;
     m.appendChild(G.el("<h2>" + G.icon("rest") + "พักผ่อน</h2><p>" + (done ? "คุณเลือก <b>" + (this.did ? this.did.label : "พักผ่อน") + "</b> แล้ว พร้อมไปเวฟถัดไป" : "เลือกทำได้ <b>เพียง 1 อย่าง</b>, ไม่เสีย Ahn") + "</p>"));
     const bt = G.UI.btns(m);
-    if (!done) G.REST_ACTIONS.forEach(a => G.UI.addBtn(bt, G.icon(a.id === "gym" ? "train" : "sleep") + a.label, a.sub, () => this.act(a)));
+    if (!done) G.REST_ACTIONS.filter(a => !a.only || a.only === G.Assoc.id()).forEach(a => G.UI.addBtn(bt, G.icon(a.id === "gym" ? "train" : a.only ? "book" : "sleep") + a.label, a.sub, () => this.act(a)));
     const nb = G.UI.btns(m);
     G.UI.addBtn(nb, G.icon("bag") + "กระเป๋า", S.points > 0 ? "มีแต้มอัปเกรด " + S.points : "", () => G.Inventory.open());
     G.UI.addBtn(nb, S.wave >= G.CONFIG.MAX_WAVE ? "จบวันสุดท้าย" : "จบการพัก ไปเวฟถัดไป", "", () => G.Flow.nextWave(), !done);
@@ -56,11 +56,11 @@ G.Rest = {
     const showInfo = (r) => {
       const it = G.ITEMS[r.id];
       const need = Object.keys(r.need).map(id => '<div class="' + (P.count(id) >= r.need[id] ? "l-good" : "l-bad") + '">' + C.icon(id) + " " + G.ITEMS[id].name + " " + P.count(id) + "/" + r.need[id] + "</div>").join("");
-      f.info.innerHTML = "<b>" + it.name + (r.n > 1 ? " ×" + r.n : "") + "</b><div>" + it.desc + "</div>" + need + (r.fee ? "<div>ค่าแรง " + r.fee + " Ahn</div>" : "");
+      f.info.innerHTML = "<b>" + it.name + (r.n > 1 ? " ×" + r.n : "") + "</b><div>" + it.desc + "</div>" + need + (r.fee ? "<div>ค่าแรง " + P.fee(r) + " Ahn</div>" : "");
     };
     G.RECIPES.forEach(r => {
       const ok = P.canCraft(r);
-      const c = C.card({ id: r.id, count: r.n, price: r.fee || 0, priceLabel: r.fee ? r.fee : "ฟรี", dim: !ok, on: this.craftSel === r.id, sub: ok ? "กดเพื่อคราฟ" : "วัตถุดิบไม่พอ",
+      const c = C.card({ id: r.id, count: r.n, price: P.fee(r), priceLabel: r.fee ? P.fee(r) : "ฟรี", dim: !ok, on: this.craftSel === r.id, sub: ok ? "กดเพื่อคราฟ" : "วัตถุดิบไม่พอ",
         fn: () => { if (this.craftSel === r.id && ok) { P.craft(r); G.Save.save(); this.renderCraft(); } else { this.craftSel = r.id; this.renderCraft(); } } });
       f.grid.appendChild(c);
     });

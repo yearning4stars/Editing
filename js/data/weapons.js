@@ -71,3 +71,41 @@ G.RECIPES.push(
   { id: "fine_sword", n: 1, need: { scrap: 3, shard: 1 }, fee: 20 },
   { id: "iron_spear", n: 1, need: { scrap: 4, chipped_knife: 1 }, fee: 20 }
 );
+
+/* หมัด (Cinq ทิศ East, Hana, Dieci) และ ดาบกับโล่ (Zwei) — ทุกที่มาเลือกได้ */
+(function () {
+  const atk = (id, name, type, power, coins, cp, cost, cd, unlock, desc, fx) =>
+    Object.assign({ id, name, type, power, coins, cp, cost, cd, unlock, target: "one", desc }, fx);
+  G.WEAPONS.fist = {
+    name: "หมัด", item: "hand_wraps", main: "str", scale: "dex", note: "ต่อยรัว จังหวะดี",
+    why: "STR เพิ่มดาเมจทุกท่า ส่วน DEX เพิ่มดาเมจ ความเร็ว และการหลบ",
+    skills: [
+      atk("fs_jab", "ต่อยตรง", "blunt", 2, 3, 1, 0, 0, 1, "3 เหรียญ เบาแต่ต่อเนื่อง"),
+      atk("fs_palm", "ฝ่ามือผลัก", "blunt", 4, 2, 2, 1, 1, 2, "ศัตรูอ่อนแรง 10%", { weak: 0.9 }),
+      atk("fs_flow", "กระบวนท่าต่อเนื่อง", "blunt", 2, 4, 2, 2, 2, 3, "4 เหรียญ, ออกหัว +10%", { head: 0.1 }),
+      atk("fs_sweep", "เตะกวาด", "blunt", 3, 2, 2, 3, 3, 4, "โจมตีทุกตัว (ไม่เกิด Clash)", { target: "all" })
+    ]
+  };
+  G.WEAPONS.shield = {
+    name: "ดาบและโล่", item: "sword_shield", main: "con", scale: "con", sub: "str", note: "รับแล้วสวน",
+    why: "CON เพิ่มทั้ง HP และดาเมจ ส่วน STR เพิ่มดาเมจทุกท่า",
+    skills: [
+      atk("sh_cut", "ฟันหลังโล่", "slash", 3, 2, 2, 0, 0, 1, "ลดดาเมจที่ได้รับ 15%", { guard: 0.85 }),
+      atk("sh_bash", "กระแทกโล่", "blunt", 4, 2, 2, 1, 2, 2, "ลดดาเมจที่ได้รับ 40%", { guard: 0.6 }),
+      atk("sh_thrust", "แทงสวน", "pierce", 6, 1, 6, 2, 2, 3, "ลดดาเมจที่ได้รับ 30%", { guard: 0.7 }),
+      atk("sh_wall", "กำแพงโล่", "blunt", 3, 2, 2, 3, 3, 4, "ทุกตัว, ลดดาเมจ 50%", { target: "all", guard: 0.5 })
+    ]
+  };
+  Object.assign(G.ITEMS, {
+    hand_wraps:   { name: "ผ้าพันมือ",     type: "equip", slot: "weapon", price: 0,  mods: { atk: 1 }, desc: "ดาเมจ +1" },
+    sword_shield: { name: "ดาบกับโล่เก่า",  type: "equip", slot: "weapon", price: 0,  mods: { atk: 1 }, desc: "ดาเมจ +1" },
+    iron_knuckle: { name: "สนับมือเหล็ก",   type: "equip", slot: "weapon", price: 70, mods: { atk: 3, dex: 1 }, desc: "ดาเมจ +3, DEX +1 (คราฟ)" },
+    tower_shield: { name: "ดาบกับโล่หนา",   type: "equip", slot: "weapon", price: 80, mods: { atk: 3, def: 1 }, desc: "ดาเมจ +3, เกราะ +1 (คราฟ)" }
+  });
+  [["fist", ["hand_wraps", "iron_knuckle"]], ["shield", ["sword_shield", "tower_shield"]]].forEach(([kind, ids]) =>
+    ids.forEach(id => { const it = G.ITEMS[id]; it.kind = kind; it.desc += ", ท่าสาย" + G.WEAPONS[kind].name; }));
+  G.RECIPES.push(
+    { id: "iron_knuckle", n: 1, need: { scrap: 3, gang_token: 2 }, fee: 20 },
+    { id: "tower_shield", n: 1, need: { scrap: 5, torn_cloak: 2 }, fee: 25 }
+  );
+})();
