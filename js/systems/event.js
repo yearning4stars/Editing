@@ -17,7 +17,8 @@ G.Event = {
       delete S.parcel; G.P.ahn(90); G.log("ส่งพัสดุถึงมือแล้ว ได้ค่าส่ง Ahn +90", "gold");
     }
     const mine = G.Assoc.id();
-    const all = G.EVENTS.map((e, i) => i).filter(i => { const o = G.EVENTS[i].only; return !o || (mine && (o === "any" || o === mine)); });
+    const now = S.pre ? "pre" : "post";
+    const all = G.EVENTS.map((e, i) => i).filter(i => { const e = G.EVENTS[i], o = e.only; return (!e.when || e.when === now) && (!o || (mine && (o === "any" || o === mine))); });
     let pool = all.filter(i => !G.usedEvents.includes(i));
     if (pool.length < 3) { G.usedEvents = []; pool = all.slice(); }
     this.offer = [];
