@@ -13,7 +13,7 @@ G.P = {
   stat(k) { return G.S.stats[k] + this.mod(k); },
   maxHp() { return 50 + this.stat("con") * 6 + (G.S.level - 1) * 5 + this.mod("hp"); },
   maxEnergy() { return 6 + Math.floor(this.stat("int") / 3); },
-  atk() { return this.stat("str") + this.mod("atk"); },
+  atk() { const w = G.weaponOf(G.S); return this.stat("str") + this.mod("atk") + (w ? Math.floor(this.stat(w.scale) / 2) : 0); },
   armor() { return this.mod("def"); },
   armorPct() { return Math.min(40, this.armor() * 6); },     // เกราะลดดาเมจต่อเหรียญ (สูงสุด 40%)
   initiative() { return this.stat("dex") + G.rnd(3, 6); },

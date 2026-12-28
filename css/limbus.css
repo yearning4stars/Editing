@@ -421,3 +421,16 @@ button.skill.card .sigfx{display:block;font-size:.66rem;line-height:1.3;color:va
 @keyframes volt{0%{opacity:0}15%{opacity:.85}40%{opacity:.3}60%{opacity:.75}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.volt{animation-timing-function:ease-out}}
 .lb-select em{font-style:normal;font-size:.75rem;color:#7a2a1c;font-weight:700;flex:none}
+
+/* เลือกอาวุธเริ่มต้น */
+.wp-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px}
+.wp-row button{padding:4px 2px;border-radius:0;font-family:"Sarabun",system-ui,sans-serif;font-weight:700;background:#d6d5ce;color:#141112;border:1px solid #141112}
+.wp-row button:hover:not(:disabled){background:#c4c3bb;color:#141112}
+.wp-row button[aria-pressed="true"],.wp-row button[aria-pressed="true"]:hover:not(:disabled){background:#141112;color:#fff;border-color:#141112}
+.lb-cols>.lb-col{flex:1;min-width:0}
+.wp-moves{display:flex;flex-wrap:wrap;gap:2px 12px;font-weight:700}
+.lb-weapon .wp-moves .t-slash{color:#8f241a}.lb-weapon .wp-moves .t-pierce{color:#1d5a8c}.lb-weapon .wp-moves .t-blunt{color:#7d5608}
+.wp-moves small{font-weight:400;color:#555}
+.wp-hint{margin:0 0 6px}
+.strow.rec{box-shadow:inset 3px 0 0 #c99a44;padding-left:8px}
+.strow em{font-style:normal;font-size:.75rem;color:#c99a44;font-weight:700}

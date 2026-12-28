@@ -78,7 +78,10 @@ G.ORIGIN_SKILLS = (function () {
 G.originSkill = S => G.ORIGIN_SKILLS[G.originKey(S.origin, S.originSub)] || G.ORIGIN_SKILLS[S.origin] || null;
 /* สกิลที่ตัวละครใช้ได้ตอนนี้: ท่ากลางตามเลเวล + ท่าประจำที่มา (ต่อจากตั้งรับ) */
 G.playerSkills = S => {
-  const out = G.SKILLS.filter(k => k.unlock <= S.level), own = G.originSkill(S);
+  // ชุดท่าตามอาวุธที่ถือ (ตั้งรับ/กลั้นใจใช้ได้ทุกอาวุธ) · มือเปล่าใช้ชุดกลาง
+  const w = G.weaponOf(S), shared = id => G.SKILLS.find(k => k.id === id);
+  const set = w ? [w.skills[0], shared("guard")].concat(w.skills.slice(1), shared("mend")) : G.SKILLS;
+  const out = set.filter(k => k.unlock <= S.level), own = G.originSkill(S);
   if (own) out.splice(2, 0, own);
   return out;
 };

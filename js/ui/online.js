@@ -1,7 +1,7 @@
 "use strict";
 /* หน้าจอบัญชี ห้องทีม และแถบสมาชิกระหว่างเล่น */
 G.OnlineUI = {
-  msg: "", busy: false, typed: "", pick: { origin: "backstreets", reason: "nochoice" },
+  msg: "", busy: false, typed: "", pick: { origin: "backstreets", reason: "nochoice", weapon: "sword" },
 
   page(title, sub, body) {
     const lb = G.$("lobby");
@@ -88,14 +88,16 @@ G.OnlineUI = {
     this.page("ห้อง " + G.esc(T.code), "ส่งรหัสนี้ให้เพื่อนที่จะมาเล่นด้วย", '<ol class="on-team">' + rows + "</ol>" +
       '<label>ที่มาของตัวละคร<select id="onOrigin">' + opt(origins, pick.origin) + "</select></label>" +
       '<label>เหตุผลที่สมัครงาน<select id="onReason">' + opt(G.REASONS.filter(r => G.reasonOwned(r.id)), pick.reason) + "</select></label>" +
+      '<label>อาวุธติดตัว<select id="onWeapon">' + Object.keys(G.WEAPONS).map(k => '<option value="' + k + '"' + (k === pick.weapon ? " selected" : "") + ">" + G.WEAPONS[k].name + " (ควรอัพ " + G.weaponBuild(G.WEAPONS[k]) + ")</option>").join("") + "</select></label>" +
       '<div class="on-row"><button id="onReady"' + (d.ready[me] ? "" : ' class="primary"') + ">" + (d.ready[me] ? "บันทึกตัวละครใหม่" : "พร้อม") + "</button>" +
       (d.host === me ? '<button id="onStart" class="' + (all ? "primary" : "") + '"' + (all ? "" : " disabled") + ">เริ่มเกม</button>" : "") +
       '<button id="onLeave">ออกจากห้อง</button></div>');
     G.$("onOrigin").onchange = e => pick.origin = e.target.value;
     G.$("onReason").onchange = e => pick.reason = e.target.value;
+    G.$("onWeapon").onchange = e => pick.weapon = e.target.value;
     G.$("onReady").onclick = () => this.run(() => {
       const [o, sub] = pick.origin.split(":");
-      return T.setChar({ name: G.Cloud.name, reason: G.REASONS.find(r => r.id === pick.reason), origin: G.originEffect(o, sub) });
+      return T.setChar({ name: G.Cloud.name, weapon: pick.weapon, reason: G.REASONS.find(r => r.id === pick.reason), origin: G.originEffect(o, sub) });
     });
     if (d.host === me) G.$("onStart").onclick = () => this.run(() => T.startRun());
     G.$("onLeave").onclick = () => this.run(() => T.leave());

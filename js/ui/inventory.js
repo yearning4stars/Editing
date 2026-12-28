@@ -70,10 +70,14 @@ G.Inventory = {
         "<div class='scard'><em>หลบ</em><b>" + P.dodge() + "%</b></div></div>";
       f.grid.innerHTML = h;
       const list = f.grid.querySelector(".statlist");
+      const w = G.weaponOf(S);
+      if (w) list.appendChild(G.el("<p class='wp-hint'>ถือ" + w.name + " ควรอัพ <b>" + G.weaponBuild(w) + "</b> · " + G.statTh(w.scale) + " ทุก 2 แต้ม ดาเมจ +1</p>"));
       G.STATS.forEach(x => {
         const row = document.createElement("div"); row.className = "strow";
         const bonus = P.mod(x.k);
-        row.innerHTML = "<span><b>" + x.th + ": " + P.stat(x.k) + "</b>" + (bonus ? " <small>(+" + bonus + " อุปกรณ์)</small>" : "") + "<small>" + x.desc + "</small></span>";
+        const rec = w && [w.main, w.scale, w.sub].includes(x.k);
+        if (rec) row.classList.add("rec");
+        row.innerHTML = "<span><b>" + x.th + ": " + P.stat(x.k) + "</b>" + (rec ? " <em>แนะนำ</em>" : "") + (bonus ? " <small>(+" + bonus + " อุปกรณ์)</small>" : "") + "<small>" + x.desc + "</small></span>";
         if (S.points > 0) {
           const b = document.createElement("button");
           b.className = "small"; b.textContent = "+";

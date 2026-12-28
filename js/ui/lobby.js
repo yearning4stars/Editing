@@ -1,7 +1,7 @@
 "use strict";
 /* หน้า Lobby: ใบสมัครงาน (กระดาษ 3 มิติที่เอียงตามเมาส์) + ร้านสำนักงาน (ใช้ Ahn สะสม) */
 G.Lobby = {
-  sel: { origin: "backstreets", sub: null, reason: "nochoice", name: "", shop: false, view: "hub", from: "hub" },
+  sel: { origin: "backstreets", sub: null, reason: "nochoice", name: "", weapon: "sword", shop: false, view: "hub", from: "hub" },
   cam: { x: 0, y: 0, tx: 0, ty: 0, last: 0, raf: 0 },
 
   open() {
@@ -99,12 +99,13 @@ G.Lobby = {
     const lb = G.$("lobby");
     const sigs = G.originEntries().concat([{ id: "backstreets", name: "Backstreets", cost: 0 }]).filter((e, i, a) => a.findIndex(x => x.id === e.id) === i)
       .sort((a, b) => (b.id === "backstreets") - (a.id === "backstreets"));
-    const all = G.SKILLS.concat(sigs.filter(e => G.ORIGIN_SKILLS[e.id]).map(e => Object.assign({ from: e.name, got: G.Meta.hasJob(e) }, G.ORIGIN_SKILLS[e.id])));
+    const byWeapon = Object.keys(G.WEAPONS).reduce((a, k) => a.concat(G.WEAPONS[k].skills.map(s => Object.assign({ weapon: G.WEAPONS[k].name }, s))), []);
+    const all = byWeapon.concat(G.SKILLS.filter(k => k.id === "guard" || k.id === "mend"), sigs.filter(e => G.ORIGIN_SKILLS[e.id]).map(e => Object.assign({ from: e.name, got: G.Meta.hasJob(e) }, G.ORIGIN_SKILLS[e.id])));
     const rows = all.map(k => {
       let coins = ""; for (let i = 0; i < (k.coins || 0); i++) coins += "<i class='cn'></i>";
       return '<div class="sk-card' + (k.type ? " ty-" + k.type : " ty-none") + '"><div class="sk-cost">' + k.cost + "</div><div class='sk-body'><b>" + k.name + "</b>" +
         (k.type ? '<div><span class="t-' + k.type + '">' + G.TYPE_TH[k.type] + "</span>, พลัง " + k.power + " (+" + k.cp + "/หัว) <span class='coins'>" + coins + "</span></div>" : "") +
-        "<small>" + k.desc + "</small></div><div class='sk-meta'>" + (k.sig ? "<span>" + (k.got ? "" : G.icon("lock")) + k.from + "</span>" : "<span>ปลดล็อก LV " + k.unlock + "</span>") + "<span>คูลดาวน์ " + k.cd + "</span>" + (k.target === "all" ? "<span>ทุกตัว</span>" : "") + "</div></div>";
+        "<small>" + k.desc + "</small></div><div class='sk-meta'>" + (k.sig ? "<span>" + (k.got ? "" : G.icon("lock")) + k.from + "</span>" : "<span>" + (k.weapon ? k.weapon + ", " : "") + "LV " + k.unlock + "</span>") + "<span>คูลดาวน์ " + k.cd + "</span>" + (k.target === "all" ? "<span>ทุกตัว</span>" : "") + "</div></div>";
     }).join("");
     lb.innerHTML = '<div class="lb-bg"></div><div class="hub codex"><div class="hub-title"><h1>ท่าต่างๆ</h1><p>ตัวเลขมุมซ้ายบนคือพลังงานที่ใช้ เหรียญทอยหัวเพิ่มพลังตามโอกาสของ Sanity</p></div>' +
       '<div class="sk-list">' + rows + '</div><div class="hub-foot"><button id="lbBack">' + G.icon("back") + 'เมนูหลัก</button></div></div>';
@@ -143,7 +144,7 @@ G.Lobby = {
         (subs ? '<div class="lb-ocol"><button class="lb-select" data-open="sub"><span>' + (subs.find(x => x.id === origin.sub) || {}).name + "</span><em>เปิดความทรงจำ</em></button></div>" : "") + "</div>" +
         '<div class="lb-note"><b>' + origin.name + "</b><br>" + origin.note + '<div class="perk">โบนัส: ' + origin.perk + "</div>" +
         (sk => sk ? '<div class="perk">สกิล: <b>' + sk.name + "</b>" + (sk.type ? " (" + G.TYPE_TH[sk.type] + ")" : "") + ", " + sk.desc + "</div>" : "")(G.ORIGIN_SKILLS[G.originKey(sel.origin, origin.sub)]) + "</div></div>" +
-      '<div class="lb-cols">' +
+      '<div class="lb-cols">' + this.weaponPick(sel.weapon) +
         '<div class="lb-col">' + this.tab("REASON", "เหตุผลที่สมัครงานนี้") +
           '<button class="lb-select" data-open="reason"><span>' + reason.name + "</span><em>เปิดความทรงจำ</em></button>" +
           '<div class="lb-note"><b>' + reason.name + "</b><br>" + reason.note + '<div class="perk">โบนัส: ' + reason.perk + "</div></div>" +
@@ -155,6 +156,7 @@ G.Lobby = {
         '<button id="lbSubmit" class="primary">ยื่นใบสมัคร</button></div></div>');
 
     lb.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { this.keepName(); G.Memory.open(b.dataset.open); });
+    this.bindWeapon();
     lb.onclick = null;
     G.$("lbShop").onclick = () => { this.keepName(); sel.shop = true; this.render(); };
     G.$("lbMenu").onclick = () => { this.keepName(); sel.view = "hub"; this.render(); };
@@ -162,6 +164,24 @@ G.Lobby = {
     const clr = G.$("lbPhClear"); if (clr) clr.onclick = e => { e.preventDefault(); this.keepName(); G.Avatar.clear(); this.render(); };
     G.$("lbSubmit").onclick = () => this.submit();
     if (hasSave) G.$("lbContinue").onclick = () => this.continueGame(saved);
+  },
+
+  /* เลือกอาวุธเริ่มต้น: บอกสายที่ควรอัพ และชื่อท่าทั้งชุด */
+  weaponPick(cur) {
+    const w = G.WEAPONS[cur];
+    return '<div class="lb-col lb-weapon">' + this.tab("WEAPON", "อาวุธติดตัว") + '<div class="wp-row" role="group" aria-label="อาวุธติดตัว">' +
+      Object.keys(G.WEAPONS).map(k => '<button type="button" data-weapon="' + k + '" aria-pressed="' + (k === cur) + '">' + G.WEAPONS[k].name + "</button>").join("") + "</div>" +
+      '<div class="lb-note"><b>ควรอัพ ' + G.weaponBuild(w) + "</b> (" + w.note + ")<br>" + w.why +
+      '<div class="wp-moves">' + w.skills.map(k => '<span class="t-' + k.type + '" title="' + k.desc + '">' + k.name + (k.unlock > 1 ? " <small>LV " + k.unlock + "</small>" : "") + "</span>").join("") + "</div></div></div>";
+  },
+  bindWeapon() {
+    const lb = G.$("lobby");
+    lb.querySelectorAll("[data-weapon]").forEach(b => b.onclick = () => {
+      this.sel.weapon = b.dataset.weapon;
+      lb.querySelector(".lb-weapon").outerHTML = this.weaponPick(this.sel.weapon);
+      this.bindWeapon();
+      lb.querySelector('[data-weapon="' + this.sel.weapon + '"]').focus({ preventScroll: true });
+    });
   },
 
   keepName() { const i = G.$("lbName"); if (i) this.sel.name = i.value; },
@@ -174,7 +194,7 @@ G.Lobby = {
     const stamp = document.createElement("div");
     stamp.className = "lb-stamp"; stamp.textContent = "รับเข้าทำงาน";
     lb.appendChild(stamp); G.Sfx.play("stamp");
-    setTimeout(() => { this.close(); G.Flow.begin({ name, reason, origin: G.originEffect(this.sel.origin, this.sel.sub) }); }, 900);
+    setTimeout(() => { this.close(); G.Flow.begin({ name, reason, weapon: this.sel.weapon, origin: G.originEffect(this.sel.origin, this.sel.sub) }); }, 900);
   },
 
   continueGame(saved) {
