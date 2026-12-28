@@ -14,6 +14,8 @@ G.Inventory = {
     G.UI.top();
     // วาดหน้าปัจจุบันใหม่ให้ตัวเลขตรงกับสถานะล่าสุด
     if (G.S.phase === "rest") G.Rest.render();
+    const hp = G.S.phase === "prep" && document.querySelector("#eventview .ev-top .r b");
+    if (hp) hp.textContent = Math.round(G.S.hp) + "/" + G.P.maxHp();
   },
 
   tab: "items",
@@ -29,10 +31,11 @@ G.Inventory = {
       if (!ids.length) f.grid.appendChild(G.el("<p class='dim'>กระเป๋าว่าง</p>"));
       ids.forEach(id => {
         const it = G.ITEMS[id];
-        const act = it.type === "equip" ? "แตะซ้ำ = สวมใส่" : it.type === "consumable" ? "แตะซ้ำ = ใช้" : "วัสดุ";
-        f.grid.appendChild(C.card({ id, count: S.inv[id], on: this.inspect === id, sub: act, fn: () => {
+        const locked = it.type === "equip" && P.unmet(id).length > 0;
+        const act = locked ? P.reqText(id) : it.type === "equip" ? "แตะซ้ำ = สวมใส่" : it.type === "consumable" ? "แตะซ้ำ = ใช้" : "วัสดุ";
+        f.grid.appendChild(C.card({ id, count: S.inv[id], on: this.inspect === id, sub: act, dim: locked, fn: () => {
           if (this.inspect === id) {
-            if (it.type === "equip") { P.equip(id); this.inspect = null; }
+            if (it.type === "equip") { if (P.equip(id)) this.inspect = null; }
             else if (it.type === "consumable") { this.useOutside(id); return; }
           } else this.inspect = id;
           this.render();
@@ -41,7 +44,7 @@ G.Inventory = {
       const id = this.inspect;
       if (id && G.ITEMS[id]) {
         const types = { material: "วัสดุ", consumable: "ของใช้", equip: "อุปกรณ์" }, it = G.ITEMS[id];
-        f.info.innerHTML = "<b>" + it.name + "</b> <small>(" + types[it.type] + ")</small><div>" + it.desc + "</div>" + (it.price ? "<small>ราคาขาย " + P.sellPrice(id) + " Ahn</small>" : "");
+        f.info.innerHTML = "<b>" + it.name + "</b> <small>(" + types[it.type] + ")</small><div>" + it.desc + "</div>" + (it.type === "equip" ? P.reqHtml(id) : "") + (it.price ? "<small>ราคาขาย " + P.sellPrice(id) + " Ahn</small>" : "");
       }
     } else if (this.tab === "equip") {
       G.SLOTS.forEach(sl => {

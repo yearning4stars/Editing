@@ -3,6 +3,12 @@
 G.Event = {
   offer: [],
 
+  /* เหตุการณ์ก่อนสู้ (S.pre) — หลังชนะการต่อสู้จะเป็นเหตุการณ์หลังสู้ */
+  before() {
+    G.S.pre = true;
+    this.start();
+  },
+
   start() {
     const S = G.S;
     S.phase = "event";
@@ -17,12 +23,15 @@ G.Event = {
     this.offer = [];
     while (this.offer.length < 3) this.offer.push(pool.splice(G.rnd(0, pool.length - 1), 1)[0]);
     // เวฟคู่การันตีว่ามีร้านค้า/โรงช่างโผล่ 1 ใบให้เลือก
-    if (S.wave % 2 === 0 && !this.offer.some(i => G.EVENTS[i].kind)) {
+    if (!S.pre && S.wave % 2 === 0 && !this.offer.some(i => G.EVENTS[i].kind)) {
       const ks = G.EVENTS.map((e, i) => e.kind ? i : -1).filter(i => i >= 0);
       this.offer[G.rnd(0, 2)] = ks[G.rnd(0, ks.length - 1)];
     }
+    G.Save.save();
     this.renderOffer();
   },
+
+  when() { return G.S.pre ? "เหตุการณ์ก่อนสู้" : "เหตุการณ์หลังสู้"; },
 
   /* ---------- โครงหน้าเหตุการณ์ (ซ้าย: ภาพ / ขวา: ข้อความ + ตัวเลือก) ---------- */
   view(o) {
@@ -32,7 +41,7 @@ G.Event = {
     G.$("game").classList.add("evmode");
     const ev = G.$("eventview"); ev.hidden = false;
     ev.innerHTML =
-      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>' + G.icon("event") + 'เหตุการณ์</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
+      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>' + G.icon("event") + this.when() + '</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
       "</b></span><span>Ahn <b class='l-gold'>" + S.ahn + "</b></span><span>Sanity <b>" + S.sp + "</b> (หัว " + Math.round(P.headChance() * 100) + "%)</span></div>" +
       '<div class="ev-body"><div class="ev-frame' + (o.scene.img ? " has-art" : "") + '"><div class="ev-scene">' + G.UI.stage(o.scene) + '</div><div class="ev-cap">' + (o.scene.caption || "") + "</div></div>" +
       '<div class="ev-side"><h2 class="ev-title">' + o.title + '</h2><div class="ev-text">' + (o.text || "") + '</div><div class="ev-choices" id="evChoices"></div></div></div>';
@@ -57,7 +66,7 @@ G.Event = {
     const ev = G.$("eventview"); ev.hidden = false;
     const cols = ["c1", "c2", "c3"];
     ev.innerHTML =
-      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>' + G.icon("event") + 'เหตุการณ์</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
+      '<div class="ev-top"><b>เวฟ ' + S.wave + " / " + G.CONFIG.MAX_WAVE + '</b><span>' + G.icon("event") + this.when() + '</span><span class="r">HP <b>' + Math.round(S.hp) + "/" + P.maxHp() +
       "</b></span><span>Ahn <b class='l-gold'>" + S.ahn + "</b></span><span>Sanity <b>" + S.sp + "</b></span></div>" +
       '<div class="wt"><div class="wt-title">ไปทางไหนต่อ?</div><div class="wt-cards">' +
       this.offer.map((i, k) => {
@@ -181,17 +190,26 @@ G.Event = {
     this.result(ev, label, '<div class="ev-text">' + text + (eff ? "<div class='gain'>" + eff + "</div>" : "") + "</div>", text + (eff ? " (" + eff + ")" : ""), "info", 0);
   },
 
-  /* หน้าผลลัพธ์ (ฝั่งขวา) แล้วกดไปพักผ่อน */
+  /* หน้าผลลัพธ์ (ฝั่งขวา): ก่อนสู้ → เข้าต่อสู้, หลังสู้ → พักผ่อน */
   result(ev, label, html, logText, cls, delay) {
     const S = G.S;
     G.log(logText, cls);
     if (S.hp <= 0) return G.Flow.gameOver();
-    S.phase = "rest"; S.restLeft = G.CONFIG.RESTS_PER_WAVE;
+    let next;
+    if (S.pre) {
+      S.phase = "prep";          // รอเข้าสู้ ยังเปิดกระเป๋าเปลี่ยนอุปกรณ์ได้
+      const team = G.Team && G.Team.active;
+      next = [{ label: team ? "พร้อมเข้าสู่การต่อสู้" : "เข้าสู่การต่อสู้", fn: () => team ? G.Team.ready() : G.Battle.start() },
+        { label: "เปิดกระเป๋า", fn: () => G.Inventory.open() }];
+    } else {
+      S.phase = "rest"; S.restLeft = G.CONFIG.RESTS_PER_WAVE;
+      next = [{ label: "ไปต่อที่ช่วงพักผ่อน", fn: () => G.Rest.start() }];
+    }
     G.Save.save();
-    const v = this.view({ scene: { left: "player", right: ev.npc, caption: ev.title, img: ev.img }, title: label, text: "", choices: [{ label: "ไปต่อที่ช่วงพักผ่อน", fn: () => G.Rest.start() }] });
+    const v = this.view({ scene: { left: "player", right: ev.npc, caption: ev.title, img: ev.img }, title: label, text: "", choices: next });
     const side = v.querySelector(".ev-side"), txt = side.querySelector(".ev-text");
     txt.outerHTML = html;
-    const btn = side.querySelector(".ev-choice");
-    if (delay) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, delay); }
+    const btns = side.querySelectorAll(".ev-choice");
+    if (delay) btns.forEach(b => { b.disabled = true; setTimeout(() => { b.disabled = false; }, delay); });
   }
 };

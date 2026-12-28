@@ -107,7 +107,11 @@ G.Team = {
     await G.Cloud.db.runTransaction(async tx => {
       const d = (await tx.get(ref)).data();
       if (d.host !== me || d.status !== "lobby" || !d.uids.every(u => d.chars[u])) return;
-      tx.update(ref, Object.assign({ status: "playing", runId: String(Date.now()), won: false, last: "" }, this.battleFor(d, 1, d.chars)));
+      // เวฟ 0 = ต่างคนต่างเจอเหตุการณ์ก่อนสู้ของเวฟ 1 ครบแล้วจึงเริ่มต่อสู้
+      const chars = {};
+      d.uids.forEach(u => { chars[u] = JSON.stringify(Object.assign(this.parse(d.chars[u]), { phase: "event", pre: true, wave: 1 })); });
+      tx.update(ref, { status: "playing", runId: String(Date.now()), won: false, last: "", phase: "town", wave: 0,
+        chars, ready: {}, turnUid: "", turnAt: this.now(), seq: d.seq + 1 });
     });
   },
 
@@ -285,7 +289,7 @@ G.Team = {
       for (const id in loot.items) G.P.addItem(id, loot.items[id]);
       G.P.sanity(6);
       G.P.gainXp(loot.xp).forEach(m => notes.push(d.names[uid] + ": " + m));
-      S.phase = "event"; S.wave = d.wave;
+      S.phase = "event"; S.pre = false; S.wave = d.wave;
       chars[uid] = JSON.stringify(S);
     });
     G.S = keep;
@@ -304,16 +308,26 @@ G.Team = {
     this.viewUid = me; G.B = null;
     G.S = this.char(d, me);
     if (G.S.phase === "rest") return G.Rest.start();
+    if (G.S.phase === "event" && G.S.pre) return G.Event.start();
     G.UI.top();
+    if (G.S.phase === "prep") {            // กลับเข้ามาหลังจบเหตุการณ์ก่อนสู้แล้ว
+      const p = G.UI.clearMain();
+      G.UI.setScene({ left: "player", dim: true, caption: "ก่อนสู้" });
+      p.appendChild(G.el("<h2>เวฟ " + G.S.wave + "</h2><p>เตรียมตัวให้พร้อม ครบทุกคนแล้วจึงเริ่มต่อสู้</p>"));
+      const bt = G.UI.btns(p);
+      G.UI.addBtn(bt, "พร้อมเข้าสู่การต่อสู้", "", () => this.ready());
+      G.UI.addBtn(bt, "เปิดกระเป๋า", "", () => G.Inventory.open());
+      return;
+    }
     const m = G.UI.clearMain();
     G.UI.setScene({ left: "player", dim: true, caption: "ชัยชนะ" });
-    m.appendChild(G.el("<h2>ผ่านเวฟ " + d.wave + "</h2><p>ต่อไปต่างคนต่างเลือกเหตุการณ์และพักผ่อน ครบทุกคนแล้วจึงเข้าเวฟถัดไป</p>"));
+    m.appendChild(G.el("<h2>ผ่านเวฟ " + d.wave + "</h2><p>ต่อไปต่างคนต่างเลือกเหตุการณ์หลังสู้ พักผ่อน แล้วเจอเหตุการณ์ก่อนสู้ของเวฟถัดไป ครบทุกคนจึงเริ่มต่อสู้</p>"));
     G.UI.addBtn(G.UI.btns(m), "ไปต่อที่เหตุการณ์", "", () => G.Event.start());
   },
 
   showWaiting(d) {
     this.viewUid = this.me();
-    G.S = this.char(d, this.me()); G.S.wave = d.wave; G.S.phase = "end";      // ล็อกกระเป๋าระหว่างรอ
+    G.S = this.char(d, this.me()); G.S.wave = d.wave || 1; G.S.phase = "end";      // ล็อกกระเป๋าระหว่างรอ
     G.$("overlay").hidden = true;
     G.UI.top();
     const m = G.UI.clearMain();
@@ -367,7 +381,7 @@ G.Team = {
     const me = this.me();
     this.viewUid = me;
     const S = this.char(d, me);
-    S.wave = d.wave; S.phase = "end"; G.S = S; G.B = null;
+    S.wave = d.wave || 1; S.phase = "end"; G.S = S; G.B = null;
     let pay = "";
     const paidKey = G.Store.key("citydays_paid"), run = this.code + ":" + d.runId;
     if (localStorage.getItem(paidKey) !== run) {     // จ่ายค่าตอบแทนครั้งเดียวต่อรอบ
@@ -381,7 +395,7 @@ G.Team = {
     G.UI.top();
     const m = G.UI.clearMain();
     G.UI.setScene({ left: "player", dim: true, caption: d.won ? "อีกวันหนึ่งใน The City" : "ซอยมืด" });
-    m.appendChild(G.el("<h2>" + (d.won ? "ทีมรอดครบ 10 เวฟ" : "ทีมล้มในเวฟ " + d.wave) + "</h2>" + pay));
+    m.appendChild(G.el("<h2>" + (d.won ? "ทีมรอดครบ 10 เวฟ" : "ทีมล้มในเวฟ " + (d.wave || 1)) + "</h2>" + pay));
     G.UI.addBtn(G.UI.btns(m), "กลับหน้าเมนู", "", () => G.Flow.reset());
   }
 };

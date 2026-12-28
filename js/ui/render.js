@@ -83,7 +83,8 @@ G.UI = {
   top() {
     const S = G.S, P = G.P;
     G.$("waveText").textContent = "เวฟ " + S.wave + " / " + G.CONFIG.MAX_WAVE;
-    ["battle", "event", "rest"].forEach(p => G.$("ph-" + p).classList.toggle("on", S.phase === p));
+    const at = S.phase === "prep" || (S.phase === "event" && S.pre) ? "pre" : S.phase;
+    ["pre", "battle", "event", "rest"].forEach(p => G.$("ph-" + p).classList.toggle("on", at === p));
     G.$("btnBag").disabled = S.phase === "battle" || S.phase === "end";
     G.$("btnBag").innerHTML = G.icon("bag") + "<span>กระเป๋า</span>" + (S.points > 0 ? '<i class="badge">' + S.points + "</i>" : "");
     G.$("btnBag").title = "กระเป๋า";

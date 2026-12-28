@@ -16,7 +16,7 @@ G.Flow = {
     G.S = this.makeChar(app);
     G.log(app.name + " ผ่านการคัดเลือก" + ", เหตุผล: " + app.reason.name, "info");
     G.log("คุณคือคนธรรมดาคนหนึ่งใน The City ช่วงเวลาที่ Limbus Company ก้าวเข้าสู่ Canto 10 โลกรอบตัวไม่สงบ แต่ชีวิตก็ต้องไปต่อ", "info");
-    G.Battle.start();
+    G.Event.before();
   },
 
   /* สร้างตัวละครจากใบสมัคร (ใช้ทั้งเล่นเดี่ยวและเล่นเป็นทีม) */
@@ -46,17 +46,20 @@ G.Flow = {
       if (old && old !== "simple_sword" && old !== w.item) G.P.addItem(old);
       S.equip.weapon = w.item;
     }
+    // ของที่ได้ติดตัวมาตั้งแต่ต้น สวมได้เสมอแม้ค่าสถานะไม่ถึงเกณฑ์
+    const gifts = Object.values(o.equip).concat(G.PERKS.filter(pk => G.Meta.hasPerk(pk.id)).flatMap(pk => Object.values(pk.effect.equip || {})));
+    S.fit = gifts.filter(Boolean);
     G.P.clampHp();
     G.S = before;
     return S;
   },
 
+  /* จบการพัก: ขึ้นเวฟใหม่ แล้วเจอเหตุการณ์ก่อนสู้ */
   nextWave() {
-    if (G.Team && G.Team.active) return G.Team.ready();
-    if (G.S.wave >= G.CONFIG.MAX_WAVE) return this.victory();
+    const team = G.Team && G.Team.active;
+    if (G.S.wave >= G.CONFIG.MAX_WAVE) return team ? G.Team.ready() : this.victory();
     G.S.wave++;
-    G.Save.save();
-    G.Battle.start();
+    G.Event.before();
   },
 
   /* ข้อความสรุปเงินสะสมที่ได้รับ */

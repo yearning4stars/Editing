@@ -69,9 +69,26 @@ G.P = {
     if (item.slot !== "charm") return item.slot;
     return ["charm1", "charm2", "charm3"].find(s => !G.S.equip[s]) || "charm1";
   },
+  /* ค่าสถานะที่ยังไม่ถึงเกณฑ์ของอุปกรณ์ชิ้นนั้น (ว่าง = สวมได้) */
+  unmet(id) {
+    const req = G.ITEMS[id].req || {};
+    if ((G.S.fit || []).includes(id)) return [];
+    return Object.keys(req).filter(k => G.S.stats[k] < req[k]);
+  },
+  reqText(id) {
+    const req = G.ITEMS[id].req;
+    return req ? "ต้อง " + Object.keys(req).map(k => G.statTh(k) + " " + req[k]).join(", ") : "";
+  },
+  reqHtml(id) {
+    const req = G.ITEMS[id].req;
+    if (!req) return "";
+    if ((G.S.fit || []).includes(id)) return "<div class='l-good'>ของติดตัว สวมได้เสมอ</div>";
+    const bad = this.unmet(id);
+    return "<div>ต้องมี " + Object.keys(req).map(k => "<b class='" + (bad.includes(k) ? "l-bad" : "l-good") + "'>" + G.statTh(k) + " " + req[k] + "</b> (มี " + G.S.stats[k] + ")").join(", ") + "</div>";
+  },
   equip(id) {
     const item = G.ITEMS[id];
-    if (!item || item.type !== "equip" || !this.removeItem(id)) return false;
+    if (!item || item.type !== "equip" || this.unmet(id).length || !this.removeItem(id)) return false;
     const slot = this.slotFor(item);
     const old = G.S.equip[slot];
     if (old) this.addItem(old);

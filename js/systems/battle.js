@@ -416,7 +416,7 @@ G.Battle = {
     G.log("ชนะ! Ahn +" + L.ahn + ", XP +" + L.xp, "good");
     lv.forEach(m => G.log(m, "gold"));
     G.Sfx.play("victory"); if (lv.length) G.Sfx.play("levelup", 900);
-    S.phase = "event";
+    S.phase = "event"; S.pre = false;
     G.Save.save();
 
     G.UI.top();

@@ -56,7 +56,7 @@ G.Rest = {
     const showInfo = (r) => {
       const it = G.ITEMS[r.id];
       const need = Object.keys(r.need).map(id => '<div class="' + (P.count(id) >= r.need[id] ? "l-good" : "l-bad") + '">' + C.icon(id) + " " + G.ITEMS[id].name + " " + P.count(id) + "/" + r.need[id] + "</div>").join("");
-      f.info.innerHTML = "<b>" + it.name + (r.n > 1 ? " ×" + r.n : "") + "</b><div>" + it.desc + "</div>" + need + (r.fee ? "<div>ค่าแรง " + P.fee(r) + " Ahn</div>" : "");
+      f.info.innerHTML = "<b>" + it.name + (r.n > 1 ? " ×" + r.n : "") + "</b><div>" + it.desc + "</div>" + (it.type === "equip" ? P.reqHtml(r.id) : "") + need + (r.fee ? "<div>ค่าแรง " + P.fee(r) + " Ahn</div>" : "");
     };
     G.RECIPES.forEach(r => {
       const ok = P.canCraft(r);
@@ -88,13 +88,13 @@ G.Rest = {
     if (!ids.length) f.grid.appendChild(G.el("<p class='dim'>ไม่มีของให้ขาย</p>"));
     ids.forEach(id => {
       const it = G.ITEMS[id], price = buy ? it.price : P.sellPrice(id);
-      f.grid.appendChild(C.card({ id, count: buy ? 0 : S.inv[id], price, disabled: buy && S.ahn < price, on: this.shopSel === id, sub: buy ? "" : "ขาย",
+      f.grid.appendChild(C.card({ id, count: buy ? 0 : S.inv[id], price, disabled: buy && S.ahn < price, on: this.shopSel === id, sub: buy ? P.reqText(id) : "ขาย",
         fn: () => {
           if (this.shopSel === id) { if (buy) P.buy(id); else P.sell(id); G.Save.save(); }
           else this.shopSel = id;
           this.renderShop();
         } }));
     });
-    if (this.shopSel && G.ITEMS[this.shopSel]) f.info.innerHTML = "<b>" + G.ITEMS[this.shopSel].name + "</b><div>" + G.ITEMS[this.shopSel].desc + "</div><div class='gold'>แตะซ้ำเพื่อ" + (buy ? "ซื้อ" : "ขาย") + "</div>";
+    if (this.shopSel && G.ITEMS[this.shopSel]) f.info.innerHTML = "<b>" + G.ITEMS[this.shopSel].name + "</b><div>" + G.ITEMS[this.shopSel].desc + "</div>" + (G.ITEMS[this.shopSel].type === "equip" ? P.reqHtml(this.shopSel) : "") + "<div class='gold'>แตะซ้ำเพื่อ" + (buy ? "ซื้อ" : "ขาย") + "</div>";
   }
 };
