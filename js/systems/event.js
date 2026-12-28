@@ -7,8 +7,13 @@ G.Event = {
     const S = G.S;
     S.phase = "event";
     // สุ่ม 3 เหตุการณ์ที่ยังไม่เจอ (เจอหมดแล้วเริ่มวนใหม่)
-    let pool = G.EVENTS.map((e, i) => i).filter(i => !G.usedEvents.includes(i));
-    if (pool.length < 3) { G.usedEvents = []; pool = G.EVENTS.map((e, i) => i); }
+    if (S.parcel && S.wave >= S.parcel) {        // พัสดุของ Devyat' ถึงปลายทาง
+      delete S.parcel; G.P.ahn(90); G.log("ส่งพัสดุถึงมือแล้ว ได้ค่าส่ง Ahn +90", "gold");
+    }
+    const mine = G.Assoc.id();
+    const all = G.EVENTS.map((e, i) => i).filter(i => { const o = G.EVENTS[i].only; return !o || (mine && (o === "any" || o === mine)); });
+    let pool = all.filter(i => !G.usedEvents.includes(i));
+    if (pool.length < 3) { G.usedEvents = []; pool = all.slice(); }
     this.offer = [];
     while (this.offer.length < 3) this.offer.push(pool.splice(G.rnd(0, pool.length - 1), 1)[0]);
     // เวฟคู่การันตีว่ามีร้านค้า/โรงช่างโผล่ 1 ใบให้เลือก
@@ -153,6 +158,7 @@ G.Event = {
     if (fx.hp) t.push((fx.hp > 0 ? "+" : "") + fx.hp + " HP");
     if (fx.sp) t.push((fx.sp > 0 ? "+" : "") + fx.sp + " Sanity");
     if (fx.points) t.push("แต้มอัปเกรด +" + fx.points);
+    if (fx.parcel) t.push("อีก " + fx.parcel + " เวฟ ได้ 90 Ahn");
     Object.keys(fx.stats || {}).forEach(k => t.push(this.statTh(k) + " +" + fx.stats[k]));
     Object.keys(fx.items || {}).forEach(id => t.push(G.ITEMS[id].name + " ×" + fx.items[id]));
     return t.join(", ");
@@ -163,6 +169,7 @@ G.Event = {
     if (fx.hp) fx.hp > 0 ? G.P.heal(fx.hp) : G.P.dmg(-fx.hp);
     if (fx.sp) G.P.sanity(fx.sp);
     if (fx.points) G.S.points += fx.points;
+    if (fx.parcel) G.S.parcel = G.S.wave + fx.parcel;
     Object.keys(fx.stats || {}).forEach(k => G.S.stats[k] += fx.stats[k]);
     Object.keys(fx.items || {}).forEach(id => G.P.addItem(id, fx.items[id]));
     G.P.clampHp();

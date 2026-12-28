@@ -115,3 +115,45 @@ G.Assoc = {
     return Object.assign({}, k, { power: k.power + spent });
   }
 };
+
+/* 4 ทิศ + Section ของ Association
+   Section เริ่มที่ 6 เลื่อนขึ้น 1 ขั้นทุก 3 เลเวล (เลขน้อย = เก่งกว่า) ยิ่งสูง Ahn จากการสู้ยิ่งมาก
+   โบนัสทิศ North ยังไม่มีข้อมูลเนื้อเรื่อง ตั้งไว้ชั่วคราว */
+G.DIRS = {
+  west:  { name: "West",  note: "แนวยุโรปตะวันตก", perk: "รับดาเมจ −10%", taken: 0.9 },
+  north: { name: "North", note: "ทิศเหนือ", perk: "พลังท่า +1", power: 1 },
+  east:  { name: "East",  note: "แนวเอเชียตะวันออก", perk: "ออกหัว +5%", head: 0.05 },
+  south: { name: "South", note: "พัฒนาช้ากว่าทิศอื่น", perk: "โบนัสสู้ไม่มี แต่เริ่มด้วย Ahn +40", ahn: 40 }
+};
+/* สไตล์เฉพาะของบาง Association ในแต่ละทิศ (แทนโบนัสทิศปกติ) · first = ยังไม่ได้ออกท่าในการต่อสู้นี้ */
+G.DIR_STYLE = {
+  "zwei:south": { perk: "ปลอมตัวกลมกลืน: ท่าแรกของการต่อสู้ ดาเมจ ×1.5", mult: c => c.first ? 1.5 : 1 },
+  "zwei:west":  { perk: "อัศวินองครักษ์: รับดาเมจ −20%", taken: () => 0.8 },
+  "shi:south":  { perk: "คาตานะปรับตามสถานการณ์: HP เกินครึ่ง พลัง +1, ต่ำกว่าครึ่ง รับดาเมจ −20%", power: c => c.high ? 1 : 0, taken: c => c.high ? 1 : 0.8 },
+  "shi:east":   { perk: "Bowblade ยิงเปิด: เทิร์นแรกรับดาเมจ −50%", taken: c => c.first ? 0.5 : 1 },
+  "cinq:south": { perk: "ดาบดวลหมวกขนนก: ถือดาบ พลัง +1", power: c => c.weapon === "sword" ? 1 : 0 },
+  "cinq:west":  { perk: "ดาบดวลผ้าคลุม: ถือดาบ พลัง +1", power: c => c.weapon === "sword" ? 1 : 0 },
+  "cinq:east":  { perk: "กระบวนท่ากำไลหยก: ใช้หมัด พลัง +1", power: c => c.weapon === "fist" ? 1 : 0 },
+  "liu:south":  { perk: "ง้าว ทวน และลูกเตะ: ถือหอก ดาบ หรือหมัด พลัง +1", power: c => ["spear", "sword", "fist"].includes(c.weapon) ? 1 : 0 }
+};
+
+Object.assign(G.Assoc, {
+  section(S) { S = S || G.S; return Math.max(1, 6 - Math.floor((S.level - 1) / 3)); },
+  dirKey(S) { S = S || G.S; return this.id(S) && G.DIRS[S.dir] ? S.dir : null; },
+  style(id, dir) { return G.DIR_STYLE[id + ":" + dir] || null; },
+  perkOf(id, dir) { const s = this.style(id, dir); return s ? s.perk : G.DIRS[dir].perk; },
+  /* ค่าโบนัสจากทิศ: kind = power / mult / taken / head */
+  dirBonus(kind, fallback) {
+    const dir = this.dirKey(); if (!dir) return fallback;
+    const s = this.style(this.id(), dir);
+    if (!s) return G.DIRS[dir][kind] == null ? fallback : G.DIRS[dir][kind];
+    if (!s[kind]) return fallback;
+    const st = this.state();
+    return s[kind]({ first: st.n === 0, high: G.S.hp >= G.P.maxHp() / 2, weapon: G.weaponKind(G.S) });
+  },
+  power(k) { return this.call("power", 0, k) + this.dirBonus("power", 0); },
+  mult(k, e) { return this.call("mult", 1, k, e) * this.dirBonus("mult", 1); },
+  taken() { return this.call("taken", 1) * this.dirBonus("taken", 1); },
+  head() { return this.dirBonus("head", 0); },
+  winAhn() { return this.id() ? (6 - this.section()) * 3 : 0; }
+});

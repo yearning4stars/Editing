@@ -1,7 +1,7 @@
 "use strict";
 /* หน้า Lobby: ใบสมัครงาน (กระดาษ 3 มิติที่เอียงตามเมาส์) + ร้านสำนักงาน (ใช้ Ahn สะสม) */
 G.Lobby = {
-  sel: { origin: "backstreets", sub: null, reason: "nochoice", name: "", weapon: "sword", shop: false, view: "hub", from: "hub" },
+  sel: { origin: "backstreets", sub: null, reason: "nochoice", name: "", weapon: "sword", dir: "west", shop: false, view: "hub", from: "hub" },
   cam: { x: 0, y: 0, tx: 0, ty: 0, last: 0, raf: 0 },
 
   open() {
@@ -144,7 +144,7 @@ G.Lobby = {
         '<button class="lb-select" data-open="origin"><span>' + oDef.name + "</span><em>เปิดความทรงจำ</em></button></div>" +
         (subs ? '<div class="lb-ocol"><button class="lb-select" data-open="sub"><span>' + (subs.find(x => x.id === origin.sub) || {}).name + "</span><em>เปิดความทรงจำ</em></button></div>" : "") + "</div>" +
         '<div class="lb-note"><b>' + origin.name + "</b><br>" + origin.note + '<div class="perk">โบนัส: ' + origin.perk + "</div>" +
-        this.originMoves(sel.origin, origin.sub) + "</div></div>" +
+        this.originMoves(sel.origin, origin.sub) + "</div>" + (sel.origin === "association" ? this.dirPick(origin.sub) : "") + "</div>" +
       '<div class="lb-cols">' + this.weaponPick(sel.weapon) +
         '<div class="lb-col">' + this.tab("REASON", "เหตุผลที่สมัครงานนี้") +
           '<button class="lb-select" data-open="reason"><span>' + reason.name + "</span><em>เปิดความทรงจำ</em></button>" +
@@ -159,6 +159,8 @@ G.Lobby = {
     lb.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { this.keepName(); G.Memory.open(b.dataset.open); });
     this.bindWeapon();
     lb.onclick = null;
+    lb.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => { this.keepName(); sel.dir = b.dataset.dir; this.render(); });
+
     G.$("lbShop").onclick = () => { this.keepName(); sel.shop = true; this.render(); };
     G.$("lbMenu").onclick = () => { this.keepName(); sel.view = "hub"; this.render(); };
     G.$("lbFile").onchange = e => { const f = e.target.files[0]; if (!f) return; this.keepName(); G.Avatar.fromFile(f, ok => { if (!ok) alert("เปิดไฟล์รูปนี้ไม่ได้"); this.render(); }); };
@@ -173,6 +175,13 @@ G.Lobby = {
     if (a) return '<div class="perk">' + a.about + "<br>ท่า: <b>" + a.skills.map(k => k.name).join(", ") + "</b></div>";
     const sk = G.ORIGIN_SKILLS[G.originKey(id, sub)];
     return sk ? '<div class="perk">สกิล: <b>' + sk.name + "</b>" + (sk.type ? " (" + G.TYPE_TH[sk.type] + ")" : "") + ", " + sk.desc + "</div>" : "";
+  },
+
+  /* ทิศของ Association */
+  dirPick(sub) {
+    const cur = this.sel.dir;
+    return '<div class="wp-row dirs" role="group" aria-label="ทิศ">' + Object.keys(G.DIRS).map(k => '<button type="button" data-dir="' + k + '" aria-pressed="' + (k === cur) + '">' + G.DIRS[k].name + "</button>").join("") +
+      '</div><div class="lb-note"><b>' + G.DIRS[cur].note + "</b>: " + G.Assoc.perkOf(sub, cur) + "<br>เริ่มที่ Section 6 เลื่อนขั้นทุก 3 เลเวล</div>";
   },
 
   /* เลือกอาวุธเริ่มต้น: บอกสายที่ควรอัพ และชื่อท่าทั้งชุด */
@@ -203,7 +212,7 @@ G.Lobby = {
     const stamp = document.createElement("div");
     stamp.className = "lb-stamp"; stamp.textContent = "รับเข้าทำงาน";
     lb.appendChild(stamp); G.Sfx.play("stamp");
-    setTimeout(() => { this.close(); G.Flow.begin({ name, reason, weapon: this.sel.weapon, origin: G.originEffect(this.sel.origin, this.sel.sub) }); }, 900);
+    setTimeout(() => { this.close(); G.Flow.begin({ name, reason, weapon: this.sel.weapon, dir: this.sel.dir, origin: G.originEffect(this.sel.origin, this.sel.sub) }); }, 900);
   },
 
   continueGame(saved) {

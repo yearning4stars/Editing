@@ -39,6 +39,7 @@ G.Flow = {
       Object.keys(e.inv || {}).forEach(id => S.inv[id] = (S.inv[id] || 0) + e.inv[id]);
       Object.keys(e.equip || {}).forEach(slot => { if (!S.equip[slot]) S.equip[slot] = e.equip[slot]; else G.P.addItem(e.equip[slot]); });
     });
+    if (o.id === "association" && G.DIRS[app.dir]) { S.dir = app.dir; S.ahn += G.DIRS[app.dir].ahn || 0; }
     const w = G.WEAPONS[app.weapon];
     if (w) {                                      // อาวุธที่เลือกถือไว้ในมือ อาวุธจากที่มา/อัปเกรดเก็บเข้ากระเป๋า
       const old = S.equip.weapon;

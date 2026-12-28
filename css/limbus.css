@@ -444,3 +444,5 @@ button.skill.card .sigfx{display:block;font-size:.66rem;line-height:1.3;color:va
 #dock #main:has(.ascbar) .ascbar{margin:0}
 #dock #main:has(.ascbar) .battlerow{height:auto;flex:1;margin:0}
 .wp-row{grid-template-columns:repeat(3,1fr)}
+.wp-row.dirs{grid-template-columns:repeat(4,1fr);margin-top:6px}
+.ascbar b{color:#ece5d6;font-weight:700;margin-right:6px}

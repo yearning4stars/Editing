@@ -248,7 +248,7 @@ G.Battle = {
   basePower(skill) {
     return skill.power + G.P.atk() + G.Assoc.power(skill) + (skill.low && G.S.hp < G.P.maxHp() * 0.4 ? skill.low : 0) + (skill.luck ? G.rnd(0, skill.luck) : 0);
   },
-  headOdds(skill) { return Math.min(0.95, G.P.headChance() + (skill.head || 0)); },
+  headOdds(skill) { return Math.min(0.95, G.P.headChance() + (skill.head || 0) + G.Assoc.head()); },
 
   finishRound() {
     if (G.Team && G.Team.active) return G.Team.afterAnim();
@@ -382,7 +382,7 @@ G.Battle = {
     e.alive = false;
     if (e.base.flee) this.setFlag(e.base.id, "killed");
     B.loot.xp += e.base.xp + (e.boss ? 0 : w);
-    B.loot.ahn += G.rnd(8, 14) + w * 2 + (e.boss ? 60 : 0);
+    B.loot.ahn += G.rnd(8, 14) + w * 2 + (e.boss ? 60 : 0) + G.Assoc.winAhn();
     (e.base.drops || []).forEach(d => {
       if (Math.random() < d.chance) {
         const n = G.rnd(d.n[0], d.n[1]);
@@ -487,18 +487,22 @@ G.Battle = {
   /* แถบความสามารถ Association: ปุ่มสลับโหมด (ไม่เสียเทิร์น) หรือข้อความสถานะ */
   assocBar(box, row) {
     const d = G.Assoc.def();
-    if (!d || !(d.chips || d.info)) return;
+    const dir = G.Assoc.dirKey();
+    if (!d && !dir) return;
     const st = G.Assoc.state(), bar = document.createElement("div");
     bar.className = "ascbar";
-    (d.chips || []).forEach(c => {
+    const tag = G.el("<b>Section " + G.Assoc.section() + (dir ? " " + G.DIRS[dir].name : "") + "</b>");
+    if (dir) tag.title = G.Assoc.perkOf(G.Assoc.id(), dir);
+    bar.appendChild(tag);
+    ((d && d.chips) || []).forEach(c => {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = c.label; b.title = c.note;
       b.disabled = G.S.level < c.unlock; b.setAttribute("aria-pressed", st.pick === c.id);
       b.onclick = () => { st.pick = c.id; this.render(); };
       bar.appendChild(b);
     });
-    const cur = d.chips && d.chips.find(c => c.id === st.pick);
-    bar.appendChild(G.el("<span>" + (cur ? cur.note : d.info(st)) + "</span>"));
+    const cur = d && d.chips && d.chips.find(c => c.id === st.pick);
+    bar.appendChild(G.el("<span>" + (cur ? cur.note : d && d.info ? d.info(st) : "") + "</span>"));
     box.insertBefore(bar, row);
   },
 

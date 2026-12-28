@@ -1,7 +1,7 @@
 "use strict";
 /* หน้าจอบัญชี ห้องทีม และแถบสมาชิกระหว่างเล่น */
 G.OnlineUI = {
-  msg: "", busy: false, typed: "", pick: { origin: "backstreets", reason: "nochoice", weapon: "sword" },
+  msg: "", busy: false, typed: "", pick: { origin: "backstreets", reason: "nochoice", weapon: "sword", dir: "west" },
 
   page(title, sub, body) {
     const lb = G.$("lobby");
@@ -89,15 +89,17 @@ G.OnlineUI = {
       '<label>ที่มาของตัวละคร<select id="onOrigin">' + opt(origins, pick.origin) + "</select></label>" +
       '<label>เหตุผลที่สมัครงาน<select id="onReason">' + opt(G.REASONS.filter(r => G.reasonOwned(r.id)), pick.reason) + "</select></label>" +
       '<label>อาวุธติดตัว<select id="onWeapon">' + Object.keys(G.WEAPONS).map(k => '<option value="' + k + '"' + (k === pick.weapon ? " selected" : "") + ">" + G.WEAPONS[k].name + " (ควรอัพ " + G.weaponBuild(G.WEAPONS[k]) + ")</option>").join("") + "</select></label>" +
+      '<label>ทิศ (เฉพาะที่มา Association)<select id="onDir">' + Object.keys(G.DIRS).map(k => '<option value="' + k + '"' + (k === pick.dir ? " selected" : "") + ">" + G.DIRS[k].name + " (" + G.DIRS[k].note + ")</option>").join("") + "</select></label>" +
       '<div class="on-row"><button id="onReady"' + (d.ready[me] ? "" : ' class="primary"') + ">" + (d.ready[me] ? "บันทึกตัวละครใหม่" : "พร้อม") + "</button>" +
       (d.host === me ? '<button id="onStart" class="' + (all ? "primary" : "") + '"' + (all ? "" : " disabled") + ">เริ่มเกม</button>" : "") +
       '<button id="onLeave">ออกจากห้อง</button></div>');
     G.$("onOrigin").onchange = e => pick.origin = e.target.value;
     G.$("onReason").onchange = e => pick.reason = e.target.value;
     G.$("onWeapon").onchange = e => pick.weapon = e.target.value;
+    G.$("onDir").onchange = e => pick.dir = e.target.value;
     G.$("onReady").onclick = () => this.run(() => {
       const [o, sub] = pick.origin.split(":");
-      return T.setChar({ name: G.Cloud.name, weapon: pick.weapon, reason: G.REASONS.find(r => r.id === pick.reason), origin: G.originEffect(o, sub) });
+      return T.setChar({ name: G.Cloud.name, weapon: pick.weapon, dir: pick.dir, reason: G.REASONS.find(r => r.id === pick.reason), origin: G.originEffect(o, sub) });
     });
     if (d.host === me) G.$("onStart").onclick = () => this.run(() => T.startRun());
     G.$("onLeave").onclick = () => this.run(() => T.leave());
