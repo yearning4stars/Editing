@@ -8,6 +8,9 @@
    dodge      หลบ               heal        ฟื้นฟู              down        ศัตรูล้ม
    hurt_p     ผู้เล่นโดนตี       victory     ชนะการต่อสู้        defeat      แพ้
    levelup    เลเวลอัป          pass        เช็กค่าสถานะผ่าน    fail        เช็กไม่ผ่าน
+   swing_*    ง้างอาวุธ (sword knife club spear fist shield slash pierce blunt)
+   w_*        กระทบตามอาวุธ (sword knife club spear fist shield)
+   spark block guard zap bleed
    buy        ซื้อ/ขาย          craft       คราฟ                stamp       ประทับใบสมัคร */
 G.SFX_FILES = {
   // hit_blunt: "assets/sfx/hit_blunt.mp3",

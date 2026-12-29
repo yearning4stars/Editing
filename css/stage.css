@@ -71,11 +71,6 @@
 .floatnum.heal{color:#7be08e}
 .floatnum.dodge{color:#9ad7ff}
 
-/* เอฟเฟกต์การโจมตี */
-.fx{position:absolute;z-index:19;width:90px;height:90px;transform:translate(-50%,-50%);pointer-events:none}
-.fx-slash::before{content:"";position:absolute;left:-10%;top:48%;width:120%;height:5px;background:linear-gradient(90deg,transparent,#fff,transparent);transform:rotate(-38deg);box-shadow:0 0 12px #ff8a7a;animation:slashfx .35s ease-out forwards}
-.fx-pierce::before{content:"";position:absolute;left:-30%;top:46%;width:150%;height:6px;background:linear-gradient(90deg,transparent,#aee1ff 70%,#fff);box-shadow:0 0 10px #6fb3e0;animation:piercefx .3s ease-out forwards}
-.fx-blunt::before{content:"";position:absolute;inset:10%;border:5px solid #ffd37a;border-radius:50%;box-shadow:0 0 14px #e8c06a;animation:bluntfx .38s ease-out forwards}
 
 .skipbtn{position:absolute;right:16px;top:100px;z-index:21;opacity:.9}
 .efig.dead{transition:opacity .5s}
@@ -84,9 +79,6 @@
 @keyframes breakpip{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(15deg);color:#e07a6b}100%{transform:scale(.7);opacity:.35}}
 @keyframes sparkle{0%{transform:scale(.6);filter:brightness(3)}60%{transform:scale(1.35)}100%{transform:scale(1);filter:none}}
 @keyframes floatup{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-52px}}
-@keyframes slashfx{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:0;clip-path:inset(0 0 0 0)}}
-@keyframes piercefx{from{opacity:1;transform:translateX(-40px)}to{opacity:0;transform:translateX(30px)}}
-@keyframes bluntfx{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
 
 /* ---------- มือถือแนวตั้ง ---------- */
 @media(max-width:700px) and (min-height:521px){

@@ -64,18 +64,6 @@ G.Anim = {
     setTimeout(() => d.remove(), 1100);
   },
 
-  /* เอฟเฟกต์ฟัน/แทง/ทุบบนตัวเป้าหมาย */
-  fx(ctx, id, type) {
-    const f = this.fig(ctx, id); if (!f) return;
-    const sr = ctx.stage.getBoundingClientRect(), r = f.getBoundingClientRect();
-    const d = document.createElement("div");
-    d.className = "fx fx-" + (type || "slash");
-    d.style.left = (r.left + r.width / 2 - sr.left) + "px";
-    d.style.top = (r.top - sr.top + r.height * 0.55) + "px";
-    ctx.root.appendChild(d);
-    setTimeout(() => d.remove(), 450);
-  },
-
   /* ศัตรูที่ตั้ง volt: true ใน enemies.js */
   hasVolt(f) {
     const img = f && f.querySelector("img.pose"); if (!img) return false;
@@ -122,6 +110,7 @@ G.Anim = {
 
       case "heal":
         G.Sfx.play("heal");
+        G.Fx.heal(ctx, "p");
         this.setBar(ctx, "p", e.hpAfter, e.maxHp);
         this.float(ctx, "p", "+" + e.amount, "heal");
         await this.sleep(500);
@@ -171,6 +160,7 @@ G.Anim = {
           if (pips.length) pips[pips.length - 1].classList.add("broken");
           this.shake(ctx, e.winner === "p" ? ctx.clashUid : "p", 4);
         }
+        G.Sfx.play("spark"); G.Fx.clash(ctx, "p", ctx.clashUid);
         if (e.bothBreak) ov.querySelectorAll(".pips").forEach(p => { const x = p.querySelectorAll(".pip:not(.broken)"); if (x.length) x[x.length - 1].classList.add("broken"); });
         await this.sleep(850);
         sides.forEach(s => s.classList.remove("win", "lose"));
@@ -201,8 +191,11 @@ G.Anim = {
           await this.sleep(280);
         }
         if (e.from !== "p") G.UI.setPose(attacker, e.type);
+        const kind = e.from === "p" ? G.weaponKind(G.S) : null, type = e.type || "slash";
         this.strike(attacker, e.to === "p" ? -1 : 1);
-        if (this.hasVolt(attacker)) { this.volt(ctx, e.from); if (!e.dodged) this.volt(ctx, e.to); }
+        G.Sfx.play("swing_" + (kind || type));
+        G.Fx.swing(ctx, e.from, e.to, kind, type);
+        if (this.hasVolt(attacker)) { G.Sfx.play("zap"); this.volt(ctx, e.from); if (!e.dodged) this.volt(ctx, e.to); }
         await this.sleep(110);
         if (e.dodged) {
           G.Sfx.play("dodge");
@@ -210,9 +203,11 @@ G.Anim = {
           this.dodge(target);
         } else {
           G.Sfx.play("hit_" + (e.type || "slash"));
-          if (e.crit) G.Sfx.play("crit", 80);
+          if (kind) G.Sfx.play("w_" + kind);
           if (e.to === "p") G.Sfx.play("hurt_p", 60);
-          this.fx(ctx, e.to, e.type);
+          G.Fx.hit(ctx, e.to, kind, type, e.from);
+          if (e.guarded) { G.Sfx.play("block"); G.Fx.block(ctx, e.to); }
+          if (e.crit) { G.Sfx.play("crit", 80); G.Fx.crit(ctx, e.to); }
           this.hurt(target);
           if (e.to !== "p" && target) { G.UI.setPose(target, e.hpAfter > 0 ? "hurt" : "death"); }
           const txt = "-" + e.dmg + (e.guarded ? " (กัน)" : "") + (e.crit ? " CRIT!" : "") + (e.mult > 1 ? " จุดอ่อน" : e.mult < 1 ? " ต้านทาน" : "");
@@ -239,6 +234,7 @@ G.Anim = {
       case "dot": {
         const f = this.fig(ctx, e.uid);
         this.hurt(f);
+        G.Sfx.play("bleed"); G.Fx.drip(ctx, e.uid);
         this.float(ctx, e.uid, "-" + e.dmg + " " + (e.label || "เลือดไหล"), "dmg");
         this.setBar(ctx, e.uid, e.hpAfter, e.maxHp);
         await this.sleep(420);
@@ -255,6 +251,7 @@ G.Anim = {
 
       case "down": {
         G.Sfx.play("down");
+        G.Fx.down(ctx, e.uid);
         const f = this.fig(ctx, e.uid);
         if (f) { f.classList.add("dead"); G.UI.setPose(f, "death"); }
         document.querySelectorAll('.oitem[data-id="' + e.uid + '"]').forEach(x => x.classList.add("dead"));
