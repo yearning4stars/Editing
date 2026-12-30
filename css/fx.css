@@ -12,3 +12,7 @@
 .v-hex{width:96px;height:108px;background:var(--c);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 8%,7% 29%,7% 71%,50% 92%,93% 71%,93% 29%,50% 8%);filter:drop-shadow(0 0 8px var(--c))}
 .v-plus{width:14px;height:14px;background:#7be08e;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
 .v-flash{inset:0;left:0!important;top:0!important;transform:none;background:#ffe2b0}
+
+/* ปุ่มเปิด/ปิดเพลงในหน้าลอบบี้ */
+#musicToggle{position:fixed;right:10px;bottom:10px;z-index:60;font-size:.8rem;padding:4px 10px;opacity:.85}
+#musicToggle[hidden]{display:none}

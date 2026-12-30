@@ -15,3 +15,8 @@
 G.SFX_FILES = {
   // hit_blunt: "assets/sfx/hit_blunt.mp3",
 };
+
+/* เพลงประกอบจากไฟล์ (ไม่บังคับ) ใช้แทนเพลงสังเคราะห์ · ชื่อ: menu battle boss event rest */
+G.MUSIC_FILES = {
+  // battle: "assets/music/battle.mp3",
+};

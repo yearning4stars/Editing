@@ -13,6 +13,19 @@
   G.$("optVol").oninput = e => { G.Sfx.setVol(e.target.value / 100); };
   G.$("optVol").onchange = () => G.Sfx.play("coin");
 
+  // เพลงประกอบ: เริ่มได้หลังผู้เล่นแตะจอครั้งแรก (ข้อกำหนดของเบราว์เซอร์) + ตัวเลื่อนและปุ่มปิดในหน้าลอบบี้
+  G.Music.init();
+  document.addEventListener("keydown", () => G.Sfx.unlock(), true);
+  const toggle = document.createElement("button");
+  toggle.id = "musicToggle";
+  document.body.appendChild(toggle);
+  let last = G.Music.vol || 0.45;
+  const sync = () => { G.$("optMusic").value = Math.round(G.Music.vol * 100); toggle.textContent = G.Music.vol > 0 ? "เพลง: เปิด" : "เพลง: ปิด"; };
+  G.$("optMusic").oninput = e => { G.Music.setVol(e.target.value / 100); sync(); };
+  toggle.onclick = () => { if (G.Music.vol > 0) { last = G.Music.vol; G.Music.setVol(0); } else G.Music.setVol(last); sync(); };
+  sync();
+  setInterval(() => { toggle.hidden = G.$("lobby").hidden; }, 300);
+
   // ตัวเลือกเปิด/ปิดอนิเมชันการต่อสู้ (จำค่าไว้)
   try { G.Settings.anim = localStorage.getItem("citydays_anim") !== "0"; } catch (e) {}
   G.$("optAnim").checked = G.Settings.anim;
