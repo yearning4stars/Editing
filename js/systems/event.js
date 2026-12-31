@@ -91,7 +91,11 @@ G.Event = {
   pick(idx) {
     const ev = G.EVENTS[idx];
     if (!G.usedEvents.includes(idx)) G.usedEvents.push(idx);
-    if (ev.kind) return this.pickShop(ev);
+    if (ev.kind) this.pickShop(ev); else this.showChoices(ev);
+    G.Dialogue.play(G.Talk.event(ev));
+  },
+
+  showChoices(ev) {
     this.view({
       scene: { left: "player", right: ev.npc, caption: ev.title, img: ev.img },
       title: ev.title, text: ev.text,

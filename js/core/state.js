@@ -5,7 +5,7 @@ G.B = null;            // สถานะการต่อสู้ปัจจ
 G.usedEvents = [];
 
 /* ตั้งค่าผู้เล่น (ไม่เกี่ยวกับเซฟเกม) */
-G.Settings = { anim: true };
+G.Settings = { anim: true, talk: true };
 
 G.newGame = () => ({
   wave: 1, phase: "battle",

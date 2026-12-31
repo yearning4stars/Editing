@@ -34,6 +34,14 @@
     try { localStorage.setItem("citydays_anim", e.target.checked ? "1" : "0"); } catch (err) {}
   };
 
+  // เปิด/ปิดฉากบทสนทนา (จำค่าไว้)
+  try { G.Settings.talk = localStorage.getItem("citydays_talk") !== "0"; } catch (e) {}
+  G.$("optTalk").checked = G.Settings.talk;
+  G.$("optTalk").onchange = e => {
+    G.Settings.talk = e.target.checked;
+    try { localStorage.setItem("citydays_talk", e.target.checked ? "1" : "0"); } catch (err) {}
+  };
+
   // เริ่มที่หน้า Lobby เสมอ (ถ้ามีเซฟจะมีปุ่ม "ทำงานต่อ")
   G.Flow.reset();
   G.Cloud.init();

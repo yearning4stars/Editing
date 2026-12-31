@@ -21,7 +21,9 @@ G.Battle = {
     S.energy = Math.min(G.CONFIG.START_ENERGY, G.P.maxEnergy());
     G.log("— เวฟ " + wave + ": เจอ " + enemies.map(e => e.name).join(", ") + " —", "gold");
     G.log(enemies[enemies.length - 1].base.flavor, "info");
-    this.newRound();
+    G.UI.clearMain(); G.UI.top();
+    G.UI.setScene({ bg: G.B.bg, left: "player", caption: "เผชิญหน้า" });
+    G.Dialogue.play(G.Talk.battle(enemies, wave, "before"), () => this.newRound());
   },
 
   /* สุ่มทีมศัตรูของเวฟ */
@@ -426,6 +428,7 @@ G.Battle = {
     m.appendChild(G.el("<h2>ชัยชนะ</h2>" + (L.flags && L.flags.finn === "fled" ? "<p class='l-good'>Finn หนีไปได้</p>" : "") + "<p>Ahn +" + L.ahn + ", XP +" + L.xp + "</p><p>ของที่ได้: " + loot + "</p>" +
       lv.map(x => "<p class='l-gold'>" + x + "</p>").join("")));
     G.UI.addBtn(G.UI.btns(m), "ไปต่อที่เหตุการณ์", "", () => G.Event.start());
+    G.Dialogue.play(G.Talk.battle(B.enemies, S.wave, "after"));
   },
 
   /* ---------- วาดหน้าจอต่อสู้ (ช่วงเลือกท่า) ---------- */

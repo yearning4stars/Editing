@@ -1,0 +1,46 @@
+/* ฉากสนทนา (js/ui/dialogue.js) */
+#talk{position:absolute;inset:0;z-index:55;overflow:hidden;background:#000;cursor:pointer;user-select:none;-webkit-user-select:none;animation:tk-in .25s ease-out}
+@keyframes tk-in{from{opacity:0}}
+.tk-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.55) sepia(.25)}
+#talk::after{content:"";position:absolute;inset:8px;border:2px solid rgba(201,151,63,.45);box-shadow:inset 0 0 90px 30px #000c;pointer-events:none}
+.tk-place{position:absolute;right:20px;top:18px;z-index:3;font:600 .85rem var(--head);color:var(--paper);background:#000b;padding:3px 14px}
+.tk-place:empty{display:none}
+
+.tk-cast{position:absolute;inset:0}
+.tk-fig{position:absolute;bottom:0;height:88%;transform:translateX(-50%);display:flex;align-items:flex-end;transition:filter .25s,transform .25s;filter:brightness(.3)}
+.tk-fig img{height:100%;width:auto;max-width:none;display:block}
+.tk-fig.on{filter:none;transform:translateX(-50%) scale(1.03);transform-origin:bottom;z-index:1}
+.tk-p{left:22%}
+.tk-n{left:77%}
+.tk-e2{left:55%}
+/* ภาพที่ไม่มี Talking Sprite: ใช้ภาพตัวจิ๋วในฉากต่อสู้ (chibi) หรือเงาดำ (shade) */
+.tk-fig.chibi{height:52%;bottom:24%}
+.tk-fig.shade img{filter:brightness(0) opacity(.85) drop-shadow(0 0 6px rgba(201,151,63,.55))}
+.tk-fig.shade.on img{filter:brightness(0) drop-shadow(0 0 3px #e8c27a) drop-shadow(0 0 14px rgba(201,151,63,.8))}
+.tk-fig.small{height:60%}
+
+.tk-box{position:absolute;left:0;right:0;bottom:0;z-index:2;min-height:30%;padding:12px max(6vw,20px) max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#000d 28%,#000 100%)}
+.tk-name{display:inline-block;margin-bottom:6px;padding:2px 34px 4px 14px;background:linear-gradient(90deg,#000 70%,transparent);border-bottom:1px solid var(--brass)}
+.tk-name small{display:block;font-size:.72rem;color:var(--dim)}
+.tk-name b{font:700 1.35rem var(--head);color:var(--paper)}
+.tk-text{margin:0;padding-left:14px;max-width:60ch;font-size:clamp(1rem,2.2vw,1.35rem);line-height:1.7;color:#f2eee4;white-space:pre-wrap}
+.tk-box.narr .tk-text{color:var(--dim);font-style:italic;padding-top:34px}
+.tk-next{display:inline-block;width:9px;height:9px;margin-left:14px;transform:rotate(45deg);background:var(--brass);visibility:hidden}
+.tk-next.on{visibility:visible;animation:tk-blink 1s steps(2) infinite}
+@keyframes tk-blink{50%{opacity:.2}}
+
+.tk-choices{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;width:min(520px,88vw);display:flex;flex-direction:column;gap:10px}
+.tk-choices button{padding:11px 18px;background:rgba(14,10,11,.94);border:1px solid var(--brass);color:var(--paper);font:500 1rem "Sarabun",sans-serif;cursor:pointer}
+.tk-choices button:hover,.tk-choices button:focus-visible{background:var(--brass);color:var(--ink)}
+.tk-btn{position:absolute;z-index:4;bottom:max(14px,env(safe-area-inset-bottom));right:18px;background:#000c;border:1px solid var(--brass);color:var(--brass);font:700 .9rem var(--head);padding:5px 14px;cursor:pointer}
+.tk-auto{right:112px}
+.tk-btn[aria-pressed="true"]{background:var(--brass);color:var(--ink)}
+
+@media (max-width:600px){
+  .tk-fig{height:66%;bottom:20%}
+  .tk-fig.chibi{height:30%;bottom:34%}
+  .tk-fig.small{height:44%}
+  .tk-p{left:24%}.tk-n{left:76%}.tk-e2{left:52%}
+  .tk-box{padding-bottom:62px}
+}
+@media (prefers-reduced-motion:reduce){ #talk,.tk-next.on{animation:none} .tk-fig{transition:none} }

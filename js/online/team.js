@@ -228,6 +228,11 @@ G.Team = {
       }
     }
     G.Battle.render();
+    const talk = d.runId + ":" + d.wave;      // บทพูดก่อนสู้: แต่ละเครื่องเล่นครั้งเดียวตอนเริ่มการต่อสู้
+    if (talk !== this.talkKey) {
+      this.talkKey = talk;
+      if (B.round === 1 && B.enemies.every(e => e.alive && e.hp >= e.maxHp)) G.Dialogue.play(G.Talk.battle(B.enemies, d.wave, "before"));
+    }
   },
 
   /* ---------- ส่งผลตาของเรา ---------- */
@@ -323,6 +328,8 @@ G.Team = {
     G.UI.setScene({ left: "player", dim: true, caption: "ชัยชนะ" });
     m.appendChild(G.el("<h2>ผ่านเวฟ " + d.wave + "</h2><p>ต่อไปต่างคนต่างเลือกเหตุการณ์หลังสู้ พักผ่อน แล้วเจอเหตุการณ์ก่อนสู้ของเวฟถัดไป ครบทุกคนจึงเริ่มต่อสู้</p>"));
     G.UI.addBtn(G.UI.btns(m), "ไปต่อที่เหตุการณ์", "", () => G.Event.start());
+    const won = this.parse(d.battle);
+    if (won) G.Dialogue.play(G.Talk.battle(won.enemies.map(x => this.unpackEnemy(x)), d.wave, "after"));
   },
 
   showWaiting(d) {

@@ -17,6 +17,11 @@
 - **กระเป๋า/อุปกรณ์:** สวมอุปกรณ์ 8 ช่อง ใช้แต้มอัปเกรดใส่ STR/DEX/CON/INT/FTH/LCK
 - เซฟอัตโนมัติด้วย localStorage
 
+## ฉากบทสนทนา (Talking Sprite)
+- เล่นก่อนสู้ หลังชนะ และตอนเลือกเหตุการณ์ · แตะจอ/Space/Enter ไปต่อ · AUTO · SKIP (Esc) · ปิดได้ที่เมนูตั้งค่า
+- บทพูดอยู่ใน `js/data/dialogues.js` · ตัวระบบ `js/ui/dialogue.js` + `css/dialogue.css`
+- ภาพอยู่ใน `assets/talk/` — ตอนนี้มี `player`, `broker`, `jacket` · เพิ่มภาพศัตรูโดยตั้งชื่อตาม sprite (เช่น `finn.png`, `rats.png`)
+
 ## โครงสร้างโฟลเดอร์
 ```
 index.html

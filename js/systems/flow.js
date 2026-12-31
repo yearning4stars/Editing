@@ -3,6 +3,7 @@
 G.Flow = {
   /* กลับไปหน้า Lobby (ใบสมัคร) */
   reset() {
+    G.Dialogue.close();
     if (G.Team && G.Team.active) G.Team.detach();
     G.UI.setScene({ dim: true });
     G.Lobby.open();
