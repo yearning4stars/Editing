@@ -20,7 +20,7 @@
 ## ฉากบทสนทนา (Talking Sprite)
 - เล่นก่อนสู้ หลังชนะ และตอนเลือกเหตุการณ์ · แตะจอ/Space/Enter ไปต่อ · AUTO · SKIP (Esc) · ปิดได้ที่เมนูตั้งค่า
 - บทพูดอยู่ใน `js/data/dialogues.js` · ตัวระบบ `js/ui/dialogue.js` + `css/dialogue.css`
-- ภาพอยู่ใน `assets/talk/` — ตอนนี้มี `player`, `broker`, `jacket` · เพิ่มภาพศัตรูโดยตั้งชื่อตาม sprite (เช่น `finn.png`, `rats.png`)
+- ภาพอยู่ใน `assets/talk/` — ตอนนี้มี `player`, `broker`, `jacket`, `worker`, `finn`, `rats`, `rats_b`, `butcher`, `butcher_b`, `dogs` · เพิ่มภาพศัตรูโดยตั้งชื่อตาม sprite (เช่น `g9.png`, `iron.png`)
 
 ## โครงสร้างโฟลเดอร์
 ```

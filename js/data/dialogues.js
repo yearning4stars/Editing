@@ -12,10 +12,10 @@ G.TALK_NPC = {
   vendor:     { name: "พ่อค้าเสื้อดำ", title: "คนขายของ", art: "jacket" },
   gang:       { name: "คนเสื้อดำ", title: "คนแถวนี้", art: "jacket" },
   shopkeeper: { name: "เจ้าของร้าน", title: "คนท้องถิ่น", art: "broker", shade: true },
-  scrap:      { name: "ช่างเก็บของเก่า", title: "คนท้องถิ่น", art: "player", shade: true },
-  child:      { name: "เด็ก", title: "เด็กในซอย", art: "player", shade: true, small: true },
+  scrap:      { name: "ช่างเก็บของเก่า", title: "คนท้องถิ่น", art: "worker" },
+  child:      { name: "เด็ก", title: "เด็กในซอย", art: "worker", shade: true, small: true },
   light:      { name: "???", title: "", art: "broker", shade: true },
-  books:      { name: "เสียงในหัว", title: "", art: "player", shade: true }
+  books:      { name: "เสียงในหัว", title: "", art: "worker", shade: true }
 };
 
 /* ---------- ก่อนสู้ / หลังชนะ: คีย์ = id ศัตรูหัวหน้ากลุ่ม หรือ "boss5" / "boss10" ---------- */
@@ -513,7 +513,9 @@ G.Talk = {
     const fallback = posed ? { src: "assets/chars/" + e.sprite + "_idle.png", cls: "chibi" }
       : svg ? { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), cls: "chibi" }
       : { src: this.talkArt("jacket"), cls: "shade" };
-    return { src: this.talkArt(e.sprite), fallback };
+    // Butchers มี 2 หน้าตา สลับตามเวฟ (ก่อนสู้กับหลังชนะจึงเป็นคนเดียวกัน)
+    const id = e.sprite === "butcher" && G.S && G.S.wave % 2 === 0 ? "butcher_b" : e.sprite;
+    return { src: this.talkArt(id), fallback };
   },
 
   /* enemies = รายการศัตรูของการต่อสู้ (ต้องมี sprite, name, boss, fled และ base.id หรือ id) · when = "before" | "after" */
