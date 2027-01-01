@@ -98,7 +98,7 @@ G.Dialogue = {
       b.onclick = e => {
         e.stopPropagation();
         box.hidden = true; this.choosing = false;
-        this.queue = ["p:" + o.say].concat(o.then || [], this.queue);
+        this.queue = [o.act ? "-:คุณ" + o.say : "p:" + o.say].concat(o.then || [], this.queue);
         this.advance();
       };
       box.appendChild(b);
