@@ -39,7 +39,7 @@ G.POSE_BOX = { iron: 0.66, iron_b: 0.66, iron_c: 0.66, g8: 0.66, g8_b: 0.66, g8c
 G.ENEMIES = [
   /* Finn: ศัตรูตัวแรกของเกมเสมอ
      flee = ถ้า HP ต่ำกว่า below แล้วยังรอดต่ออีก turns เทิร์น จะหนีไป (ผลบันทึกใน S.flags.finn = "fled" / "killed") */
-  { id: "finn", name: "Finn", sprite: "finn", tier: 1, hp: 21, init: 3, xp: 4, flee: { below: 0.5, turns: 3 },
+  { id: "finn", faction: "fixer", name: "Finn", sprite: "finn", tier: 1, hp: 21, init: 3, xp: 4, flee: { below: 0.5, turns: 3 },
     res: { slash: 1, pierce: 1, blunt: 1.25 }, flavor: "Finn ฟิกเซอร์เกรด 9 หน้าใหม่ที่เพิ่งได้ใบอนุญาตมาไม่นาน",
     skills: [
       { name: "ฟันตามตำรา", type: "slash", coins: 2, power: 2, cp: 2, w: 3 },
@@ -48,7 +48,7 @@ G.ENEMIES = [
       { name: "ตั้งการ์ด", kind: "guard", guard: 0.5, type: "blunt", coins: 0, power: 0, cp: 0, w: 1 }
     ],
     drops: [{ id: "scrap", chance: 0.35, n: [1, 1] }, { id: "chipped_knife", chance: 0.3, n: [1, 1] }] },
-  { id: "rats", name: "สมาชิก Rats", sprite: "rats", tier: 1, hp: 10, init: 4, xp: 3,
+  { id: "rats", faction: "rats", name: "สมาชิก Rats", sprite: "rats", tier: 1, hp: 10, init: 4, xp: 3,
     res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "คนจรจัดไร้สังกัดที่ใช้ชื่อ Rats เดินกันเป็นกลุ่มเล็กๆ ในซอยหลัง",
     skills: [
       { name: "แทงมีดสั้น", type: "pierce", coins: 2, power: 2, cp: 1, w: 3 },
@@ -64,7 +64,7 @@ G.ENEMIES = [
       ] }
     ],
     drops: [{ id: "torn_cloak", chance: 0.6, n: [1, 1] }, { id: "gang_token", chance: 0.35, n: [1, 2] }] },
-  { id: "g9", name: "ฟิกเซอร์เกรด 9", sprite: "g9", tier: 1, hp: 21, init: 3, xp: 4,
+  { id: "g9", faction: "fixer", name: "ฟิกเซอร์เกรด 9", sprite: "g9", tier: 1, hp: 21, init: 3, xp: 4,
     res: { slash: 1, pierce: 1, blunt: 1.25 }, flavor: "ฟิกเซอร์เกรดต่ำสุด ฝีมืออาจพอๆ กับ Rats หรือแย่กว่า",
     skills: [
       { name: "ฟาดไม้ตะปู", type: "blunt", coins: 2, power: 2, cp: 2, w: 2 },
@@ -84,7 +84,7 @@ G.ENEMIES = [
     ],
     drops: [{ id: "scrap", chance: 0.35, n: [1, 1] }, { id: "chipped_knife", chance: 0.3, n: [1, 1] }] },
 
-  { id: "hooligan", name: "Head Hooligan", sprite: "head_hooligan", tier: 1, hp: 23, init: 3, xp: 4,
+  { id: "hooligan", faction: "hooligan", name: "Head Hooligan", sprite: "head_hooligan", tier: 1, hp: 23, init: 3, xp: 4,
     res: { slash: 1, pierce: 1, blunt: 0.75 }, flavor: "หัวโจกอันธพาลหน้ากากแดง ถือกระบองหนามเดินนำลูกกระจ๊อกในซอยหลัง",
     skills: [
       { name: "Hit", type: "blunt", coins: 2, power: 2, cp: 2, w: 3 },
@@ -93,7 +93,7 @@ G.ENEMIES = [
     ],
     drops: [{ id: "spiked_bat", chance: 0.07, n: [1, 1] }, { id: "torn_cloak", chance: 0.5, n: [1, 1] }, { id: "gang_token", chance: 0.3, n: [1, 2] }] },
 
-  { id: "g8", name: "ฟิกเซอร์เกรด 8", sprite: "g8", tier: 2, hp: 30, init: 4, xp: 7,
+  { id: "g8", faction: "fixer", name: "ฟิกเซอร์เกรด 8", sprite: "g8", tier: 2, hp: 30, init: 4, xp: 7,
     res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "สมัครเล่นการต่อสู้นิดหน่อย พอมีหมัดมีมีดติดตัว",
     skills: [
       { name: "ฟันสวน", type: "slash", coins: 2, power: 3, cp: 2, w: 2 },
@@ -102,7 +102,7 @@ G.ENEMIES = [
     /* หน้าตาสุ่ม: ผมเขียว (กระบอง) / ผมดำ (ดาบ) ท่าและค่าพลังเหมือนกัน */
     variants: [{ sprite: "g8" }, { sprite: "g8_b" }],
     drops: [{ id: "scrap", chance: 0.5, n: [1, 2] }, { id: "bandage", chance: 0.2, n: [1, 1] }] },
-  { id: "g8c", name: "Capable Fixer Grade 8", sprite: "g8c", tier: 2, hp: 34, init: 5, xp: 10,
+  { id: "g8c", faction: "fixer", name: "Capable Fixer Grade 8", sprite: "g8c", tier: 2, hp: 34, init: 5, xp: 10,
     res: { slash: 1, pierce: 1.25, blunt: 1 }, flavor: "ฟิกเซอร์เกรด 8 ฝีมือดี ใช้ดาบคู่ได้คล่อง",
     skills: [
       { name: "ดาบคู่ไขว้", type: "slash", coins: 2, power: 3, cp: 2, w: 2 },
@@ -110,7 +110,7 @@ G.ENEMIES = [
       { name: "กระแทกด้าม", type: "blunt", coins: 1, power: 4, cp: 3, w: 1 }
     ],
     drops: [{ id: "scrap", chance: 0.6, n: [1, 2] }, { id: "bandage", chance: 0.25, n: [1, 1] }] },
-  { id: "iron", name: "Brotherhood of Iron", sprite: "iron", tier: 2, hp: 36, init: 2, xp: 9,
+  { id: "iron", faction: "iron", name: "Brotherhood of Iron", sprite: "iron", tier: 2, hp: 36, init: 2, xp: 9,
     res: { slash: 0.5, pierce: 1.5, blunt: 1.25 }, flavor: "ผู้ดัดแปลงอวัยวะตัวเองเป็นหุ่นยนต์เพื่อเสริมความแกร่ง",
     skills: [
       { name: "ฟาดสันเลื่อย", type: "blunt", coins: 1, power: 5, cp: 3, w: 2 },
@@ -121,7 +121,7 @@ G.ENEMIES = [
     volt: true,
     variants: [{ sprite: "iron" }, { sprite: "iron_b" }, { sprite: "iron_c" }],
     drops: [{ id: "scrap", chance: 0.75, n: [1, 2] }, { id: "shard", chance: 0.2, n: [1, 1] }] },
-  { id: "butcher", name: "Backstreets Butchers", sprite: "butcher", tier: 2, hp: 31, init: 4, xp: 8,
+  { id: "butcher", faction: "butcher", name: "Backstreets Butchers", sprite: "butcher", tier: 2, hp: 31, init: 4, xp: 8,
     res: { slash: 1, pierce: 1, blunt: 1.25 }, flavor: "เชฟที่ล่าเนื้อคนมาทำอาหาร มีดโต๊ะเปื้อนเลือดไม่เคยล้าง",
     skills: [
       { name: "สับด้วยมีดโต๊ะ", type: "slash", coins: 2, power: 3, cp: 3, w: 2 },
@@ -129,14 +129,14 @@ G.ENEMIES = [
     ],
     drops: [{ id: "chipped_knife", chance: 0.5, n: [1, 1] }, { id: "bandage", chance: 0.25, n: [1, 1] }] },
 
-  { id: "g7", name: "ฟิกเซอร์เกรด 7", sprite: "g7", tier: 3, hp: 35, init: 4, xp: 11,
+  { id: "g7", faction: "fixer", name: "ฟิกเซอร์เกรด 7", sprite: "g7", tier: 3, hp: 35, init: 4, xp: 11,
     res: { slash: 0.75, pierce: 1.25, blunt: 1 }, flavor: "ฟิกเซอร์ที่มีฝีมือนิดหน่อย รับงานเก็บหัวเป็นอาชีพ",
     skills: [
       { name: "แทงหอก", type: "pierce", coins: 3, power: 2, cp: 2, w: 2 },
       { name: "เหวี่ยงดาบ", type: "slash", coins: 2, power: 3, cp: 3, w: 2 }
     ],
     drops: [{ id: "scrap", chance: 0.5, n: [1, 2] }, { id: "sharp_knife", chance: 0.08, n: [1, 1] }] },
-  { id: "axe", name: "Axe Gang", sprite: "axegang", tier: 3, hp: 40, init: 2, xp: 12,
+  { id: "axe", faction: "axe", name: "Axe Gang", sprite: "axegang", tier: 3, hp: 40, init: 2, xp: 12,
     res: { slash: 1, pierce: 1, blunt: 1.25 }, flavor: "แก๊งชวนซิ่งที่ใช้ขวานใหญ่สองมือ",
     skills: [
       { name: "ฟันขวานสองมือ", type: "slash", coins: 1, power: 6, cp: 5, w: 2 },
@@ -144,14 +144,14 @@ G.ENEMIES = [
     ],
     drops: [{ id: "scrap", chance: 0.6, n: [1, 2] }, { id: "spiked_bat", chance: 0.06, n: [1, 1] }] },
 
-  { id: "g6", name: "ฟิกเซอร์เกรด 6", sprite: "g6", tier: 4, hp: 46, init: 5, xp: 15,
+  { id: "g6", faction: "fixer", name: "ฟิกเซอร์เกรด 6", sprite: "g6", tier: 4, hp: 46, init: 5, xp: 15,
     res: { slash: 0.75, pierce: 1, blunt: 1.25 }, flavor: "ฟิกเซอร์มีฝีมือจริง ไม่ใช่คนที่ควรเจอตอนตัวเปล่า",
     skills: [
       { name: "ฟันต่อเนื่อง", type: "slash", coins: 3, power: 3, cp: 2, w: 2 },
       { name: "แทงทะลวง", type: "pierce", coins: 2, power: 4, cp: 3, w: 2 }
     ],
     drops: [{ id: "scrap", chance: 0.6, n: [1, 2] }, { id: "tonic", chance: 0.2, n: [1, 1] }] },
-  { id: "dogs", name: "สมาชิก Stray Dogs", sprite: "dogs", tier: 4, hp: 42, init: 6, xp: 14,
+  { id: "dogs", faction: "dogs", name: "สมาชิก Stray Dogs", sprite: "dogs", tier: 4, hp: 42, init: 6, xp: 14,
     res: { slash: 1.25, pierce: 1, blunt: 0.75 }, flavor: "อดีต The Middle ที่ตกอับตกต่ำ ไม่มีอาวุธเหลือแล้ว ใช้ร่างกายตัวเองต่อยตี",
     skills: [
       { name: "ต่อยรัว", type: "blunt", coins: 3, power: 2, cp: 2, w: 2 },
@@ -160,7 +160,7 @@ G.ENEMIES = [
     ],
     drops: [{ id: "gang_token", chance: 0.5, n: [1, 2] }, { id: "bandage", chance: 0.25, n: [1, 1] }] },
 
-  { id: "zwei", name: "Zwei South Section 6", sprite: "zwei", tier: 5, hp: 52, init: 3, xp: 20,
+  { id: "zwei", faction: "fixer", name: "Zwei South Section 6", sprite: "zwei", tier: 5, hp: 52, init: 3, xp: 20,
     res: { slash: 0.75, pierce: 1.25, blunt: 1 }, flavor: "ทีมในสังกัด Zwei Association หน่วยที่อ่อนที่สุดของสมาคม แต่ก็เก่งที่สุดในซอยนี้",
     skills: [
       { name: "กระแทกโล่", type: "blunt", coins: 2, power: 4, cp: 3, w: 2 },
@@ -188,19 +188,20 @@ G.BOSSES = {
         drops: [{ id: "shard", chance: 1, n: [2, 3] }] }
 };
 
-/* แผนแต่ละเวฟ (index 0 = เวฟ 1): squads = ทีมที่สุ่มได้ (ลิสต์ id ศัตรู บางทีมมีหลายกลุ่มรวมกัน)
+/* แผนแต่ละเวฟ (index 0 = เวฟ 1): squads = ทีมที่สุ่มได้ (ลิสต์ id ศัตรู)
+   ศัตรูในทีมเดียวกันต้องมี faction เดียวกันเสมอ (Zwei นับเป็นฝั่ง fixer)
    boss = เวฟบอส (squads = ลูกกระจ๊อกที่มากับบอส) */
 G.WAVE_PLAN = [
   { squads: [["finn"]] },   // เวฟแรกเจอ Finn เสมอ
-  { squads: [["rats", "rats"], ["rats", "g9"], ["g9", "g9"], ["hooligan", "rats"]] },
-  { squads: [["g8", "rats"], ["butcher", "g9"], ["iron", "rats"], ["hooligan", "g9"]] },
-  { squads: [["g8", "butcher"], ["g8c", "rats"], ["iron", "g8"], ["g7", "rats"], ["g8", "g7"]] },
-  { boss: 5, squads: [["g8"], ["butcher"], ["iron"]] },
-  { squads: [["g8", "hooligan", "rats"], ["butcher", "g9", "rats"], ["iron", "g9"]] },
-  { squads: [["g8", "butcher", "g9"], ["g8c", "g9", "rats"], ["g7", "g8"], ["iron", "butcher", "rats"]] },
-  { squads: [["g7", "g8", "g9"], ["g8c", "g8"], ["axe", "g8"], ["g7", "butcher", "rats"]] },
-  { squads: [["g6", "g8"], ["g8c", "g7"], ["dogs", "g7"], ["axe", "g7"]] },
-  { boss: 10, squads: [["zwei", "g8"], ["g6", "g7"], ["dogs", "g8"]] }
+  { squads: [["rats", "rats"], ["rats", "rats", "rats"], ["g9", "g9"], ["hooligan"]] },
+  { squads: [["rats", "rats", "rats"], ["g9", "g8"], ["hooligan", "hooligan"], ["iron"], ["butcher"]] },
+  { squads: [["g8", "g7"], ["g8c", "g8"], ["g7", "g9"], ["iron", "iron"], ["butcher", "butcher"]] },
+  { boss: 5, squads: [["hooligan"], ["rats", "rats", "rats"]] },
+  { squads: [["g9", "g9", "g9"], ["g8", "g8"], ["hooligan", "hooligan", "hooligan"], ["iron", "iron"], ["butcher", "butcher"]] },
+  { squads: [["g8c", "g8", "g9"], ["g7", "g8"], ["iron", "iron"], ["butcher", "butcher"], ["hooligan", "hooligan", "hooligan"]] },
+  { squads: [["g7", "g8", "g9"], ["g8c", "g8"], ["axe", "axe"], ["iron", "iron"]] },
+  { squads: [["g6", "g8"], ["g8c", "g7"], ["dogs", "dogs"], ["axe", "axe"]] },
+  { boss: 10, squads: [["zwei", "g8"], ["g6", "g7"], ["dogs", "dogs"]] }
 ];
 
 /* การปรับตัวเลขตามเวฟ (ไม่นับบอส): hp = เลือด · atk = พลังของท่าศัตรู */

@@ -9,10 +9,10 @@
 G.TALK_PLAYER = "player";
 /* NPC ในเหตุการณ์ (คีย์ = npc ใน events.js): art = ไฟล์ใน assets/talk, shade = แสดงเป็นเงาดำ */
 G.TALK_NPC = {
-  signboard:  { name: "นายหน้า", title: "คนติดต่องาน", art: "broker" },
+  signboard:  { name: "นายหน้า", title: "คนติดต่องาน", art: "manager" },
   vendor:     { name: "พ่อค้าเสื้อดำ", title: "คนขายของ", art: "jacket" },
   gang:       { name: "คนเสื้อดำ", title: "คนแถวนี้", art: "jacket" },
-  shopkeeper: { name: "เจ้าของร้าน", title: "คนท้องถิ่น", art: "broker", shade: true },
+  shopkeeper: { name: "เจ้าของร้าน", title: "คนท้องถิ่น", art: "elder" },
   scrap:      { name: "ช่างเก็บของเก่า", title: "คนท้องถิ่น", art: "worker" },
   child:      { name: "เด็ก", title: "เด็กในซอย", art: "worker", shade: true, small: true },
   light:      { name: "???", title: "", art: "broker", shade: true },

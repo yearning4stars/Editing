@@ -40,7 +40,8 @@
   .tk-fig{height:66%;bottom:20%}
   .tk-fig.chibi{height:30%;bottom:34%}
   .tk-fig.small{height:44%}
-  .tk-p{left:24%}.tk-n{left:76%}.tk-e2{left:52%}
+  .tk-p{left:24%}.tk-n{left:70%}.tk-e2{left:52%}
+  .tk-fig img{max-width:60vw;object-fit:contain;object-position:bottom}
   .tk-box{padding-bottom:62px}
 }
 @media (prefers-reduced-motion:reduce){ #talk,.tk-next.on{animation:none} .tk-fig{transition:none} }
